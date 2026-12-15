@@ -48,7 +48,7 @@ Copy-Item .env.example .env
 ```
 
 Buka browser di **`http://127.0.0.1:5000`**.
-
+ 
 ### Akun Demo Siap Pakai
 Di halaman Landing atau Login (`/auth/login`), klik tombol **"Masuk Akun Demo (Zaki — Ganjil 2026)"** (atau login manual dengan `zaki@unu-jogja.ac.id` / `lectryx2026` setelah menekan demo 1x).
 
