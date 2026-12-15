@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Ruang Kelas — Lectryx{% endblock %}
+{% block page_title %}Ruang Kelas{% endblock %}
+
+{% block content %}
+<div class="space-y-5" x-data="{ joinModal: false }">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="text-[13px] text-black/60">Ikuti pengumuman dosen, forum diskusi kelas, dan daftar tugas tiap mata kuliah.</p>
+    <button type="button" @click="joinModal = true" class="rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#611CA3]">
+      + Gabung Kelas (Kode)
+    </button>
+  </div>
+
+  <div class="grid gap-5 lg:grid-cols-12">
+    <!-- Daftar Kelas -->
+    <aside class="lg:col-span-4 space-y-2">
+      {% for c in courses %}
+        <a href="/kelas/{{ c.id }}"
+           class="block rounded-[16px] border p-4 transition {{ 'bg-[#7523C0] text-white border-[#7523C0]' if selected_course and selected_course.id == c.id else 'bg-white text-black border-black/[0.09] hover:border-[#7523C0]/40' }}">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold opacity-80">{{ c.code }}</span>
+            <span class="text-[11px] opacity-80">{{ c.day_name }}, {{ c.time_range }}</span>
+          </div>
+          <p class="mt-1 text-[15px] font-extrabold">{{ c.name }}</p>
+          <p class="text-[11.5px] opacity-80">{{ c.lecturer }}</p>
+        </a>
+      {% else %}
+        <div class="rounded-[18px] bg-[#F7F7F7] p-6 text-center text-[13px] text-black/55">Belum ada kelas terdaftar.</div>
+      {% endfor %}
+    </aside>
+
+    <!-- Isi Ruang Kelas (Stream & Classwork) -->
+    <div class="lg:col-span-8 space-y-4">
+      {% if selected_course %}
+        <div class="rounded-[20px] bg-black p-6 text-white space-y-2">
+          <span class="rounded-full bg-[#7523C0] px-2.5 py-0.5 text-[10px] font-bold">{{ selected_course.code }} • {{ selected_course.room }}</span>
+          <h2 class="text-[22px] font-extrabold">{{ selected_course.name }}</h2>
+          <p class="text-[13px] text-white/80">{{ selected_course.lecturer }} • {{ selected_course.day_name }}, {{ selected_course.time_range }}</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex gap-2">
+          <a href="/kelas/{{ selected_course.id }}?tab=stream" class="rounded-full px-4 py-1.5 text-[12px] font-semibold {{ 'bg-[#7523C0] text-white' if tab == 'stream' else 'bg-[#F7F7F7] text-black/70' }}">Forum Kelas</a>
+          <a href="/kelas/{{ selected_course.id }}?tab=tasks" class="rounded-full px-4 py-1.5 text-[12px] font-semibold {{ 'bg-[#7523C0] text-white' if tab == 'tasks' else 'bg-[#F7F7F7] text-black/70' }}">Tugas Kelas ({{ class_tasks|length }})</a>
+          <a href="/vault/course/{{ selected_course.id }}" class="rounded-full bg-[#F7F7F7] px-4 py-1.5 text-[12px] font-semibold text-black/70 hover:text-[#7523C0]">Materi Kelas →</a>
+        </div>
+
+        {% if tab == 'stream' %}
+          <!-- Form Kirim ke Forum -->
+          <form method="POST" action="/kelas/{{ selected_course.id }}/post" class="rounded-[18px] border border-black/[0.09] bg-white p-4 space-y-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="text" name="title" required placeholder="Judul pengumuman atau pertanyaan kelas..." class="w-full rounded-[10px] border border-black/[0.12] px-3 py-2 text-[13px] focus:border-[#7523C0] focus:outline-none" />
+            <textarea name="content" rows="2" required placeholder="Tulis pesan untuk forum kelas..." class="w-full rounded-[10px] border border-black/[0.12] p-3 text-[13px] focus:border-[#7523C0] focus:outline-none"></textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[12px] font-semibold text-white">Kirim ke Forum</button>
+            </div>
+          </form>
+
+          <div class="space-y-3">
+            {% for post in posts %}
+              <article class="rounded-[18px] border border-black/[0.08] bg-white p-5 space-y-2">
+                <div class="flex items-center justify-between text-[11px] text-black/55">
+                  <span class="font-bold text-[#7523C0]">{{ post.author.name }}</span>
+                  <span>{{ post.created_at.strftime('%d %b %Y %H:%M') }}</span>
+                </div>
+                <h3 class="text-[15px] font-bold text-black">{{ post.title }}</h3>
+                <p class="text-[13px] text-black/75 leading-relaxed">{{ post.content }}</p>
+              </article>
+            {% else %}
+              <p class="rounded-[16px] bg-[#F7F7F7] p-6 text-center text-[13px] text-black/55">Belum ada kiriman di forum kelas ini.</p>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="space-y-2.5">
+            {% for t in class_tasks %}
+              <div class="rounded-[16px] border border-black/[0.08] bg-white p-4 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[14px] font-bold text-black">{{ t.title }}</p>
+                  <p class="text-[11.5px] text-black/55">{{ t.source_label }} • Tenggat: {{ t.due_date.strftime('%d %b %Y %H:%M') }}</p>
+                </div>
+                <span class="rounded-full px-3 py-1 text-[11px] font-semibold {{ 'bg-[#7523C0] text-white' if t.status == 'DONE' else 'bg-black text-white' }}">
+                  {{ t.status }}
+                </span>
+              </div>
+            {% else %}
+              <p class="rounded-[16px] bg-[#F7F7F7] p-6 text-center text-[13px] text-black/55">Belum ada tugas untuk mata kuliah ini.</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Modal Gabung Kelas via Kode (M54) -->
+  <div x-show="joinModal" style="display: none;" class="fixed inset-0 z-50 bg-black/45 flex items-center justify-center px-4" @click.self="joinModal = false">
+    <div class="w-full max-w-md rounded-[22px] bg-white p-6 shadow-card space-y-4">
+      <h3 class="text-[18px] font-extrabold text-black">Gabung Kelas dengan Kode</h3>
+      <form method="POST" action="/kelas/gabung" class="space-y-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div>
+          <label class="block text-[12px] font-semibold mb-1">Kode Kelas</label>
+          <input type="text" name="class_code" required placeholder="Contoh: IF309" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2 text-[13px]" />
+        </div>
+        <div>
+          <label class="block text-[12px] font-semibold mb-1">Nama Mata Kuliah</label>
+          <input type="text" name="class_name" required placeholder="Contoh: Keamanan Informasi" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2 text-[13px]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="joinModal = false" class="rounded-full border border-black/[0.12] px-4 py-2 text-[12px] font-semibold">Batal</button>
+          <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-semibold text-white">Gabung Kelas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Pusat Bantuan &amp; Profil — Lectryx{% endblock %}
+{% block page_title %}Pusat Bantuan &amp; Pengaturan Akun{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-12">
+  <!-- Profil & Pengaturan Akun (M20) -->
+  <section class="lg:col-span-5 rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-4">
+    <div class="flex items-center gap-3">
+      <div class="flex size-12 items-center justify-center rounded-full bg-[#7523C0] text-[16px] font-extrabold text-white">
+        {{ current_user.initials }}
+      </div>
+      <div>
+        <h2 class="text-[17px] font-extrabold text-black">Profil Mahasiswa</h2>
+        <p class="text-[12px] text-black/55">{{ current_user.email }}</p>
+      </div>
+    </div>
+
+    <form method="POST" action="/profil/update" class="space-y-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div>
+        <label class="block text-[12px] font-semibold mb-1">Nama Lengkap</label>
+        <input type="text" name="name" value="{{ current_user.name }}" required class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2 text-[13.5px]" />
+      </div>
+      <div>
+        <label class="block text-[12px] font-semibold mb-1">NIM</label>
+        <input type="text" name="nim" value="{{ current_user.nim or '' }}" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2 text-[13.5px]" />
+      </div>
+      <div>
+        <label class="block text-[12px] font-semibold mb-1">Program Studi</label>
+        <input type="text" name="program_study" value="{{ current_user.program_study or '' }}" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2 text-[13.5px]" />
+      </div>
+      <button type="submit" class="w-full rounded-full bg-[#7523C0] py-2.5 text-[13px] font-semibold text-white">Simpan Perubahan Profil</button>
+    </form>
+
+    <div class="pt-3 border-t border-black/[0.08] flex flex-wrap gap-2">
+      <a href="/archive" class="rounded-full bg-[#F7F7F7] px-4 py-2 text-[12px] font-semibold text-black">Arsip Semester</a>
+      <a href="/notifications" class="rounded-full bg-[#F7F7F7] px-4 py-2 text-[12px] font-semibold text-black">Pengaturan Notifikasi</a>
+    </div>
+  </section>
+
+  <!-- Panduan Pengguna Baru & FAQ (M23 & M44) -->
+  <section class="lg:col-span-7 space-y-4">
+    <div class="rounded-[22px] bg-[#7523C0] p-6 text-white space-y-2">
+      <h2 class="text-[20px] font-extrabold">Panduan Cepat Memakai Lectryx</h2>
+      <p class="text-[13px] text-white/85">Ikuti 4 langkah singkat ini agar seluruh jadwal, absen, tugas, dan materi kuliah Anda selalu rapi.</p>
+    </div>
+
+    <div class="space-y-2.5" x-data="{ open: 1 }">
+      {% set faqs = [
+        (1, 'Bagaimana cara mengunggah jadwal KRS otomatis?', 'Buka menu Jadwal & Absen lalu klik Upload Jadwal KRS (.csv/.ics). Anda juga dapat mengunduh file contoh CSV berisi 7 mata kuliah untuk melihat format kolom yang benar.'),
+        (2, 'Bagaimana cara kerja pengingat batas aman absen 75%?', 'Setiap kali Anda mencatat Hadir, Izin, Sakit, atau Alpha pada pertemuan 1–16, Lectryx otomatis menghitung rasio kehadiran. Jika turun di bawah 75%, kartu peringatan hitam akan muncul di Beranda dan Kartu Ujian.'),
+        (3, 'Bagaimana cara menyinkronkan tugas kerja kelompok?', 'Masuk ke menu Kerja Kelompok, buat ruang tim, undang teman lewat tautan atau email, lalu tambahkan sub-tugas beserta penanggung jawabnya. Sub-tugas otomatis muncul di Daftar Tugas anggota tersebut.'),
+        (4, 'Bagaimana cara mencari materi atau catatan dengan cepat?', 'Tekan Ctrl+K (atau klik kotak Cari Cepat di bagian atas) untuk mencari mata kuliah, file PDF, catatan kuliah, tugas, hingga arsip semester sebelumnya.')
+      ] %}
+      {% for idx, q, a in faqs %}
+        <div class="rounded-[16px] border border-black/[0.09] bg-white overflow-hidden">
+          <button type="button" @click="open = (open === {{ idx }} ? 0 : {{ idx }})" class="w-full flex items-center justify-between px-5 py-4 text-left text-[14px] font-bold text-black">
+            <span>{{ q }}</span>
+            <span class="text-[#7523C0] font-extrabold" x-text="open === {{ idx }} ? '−' : '+'"></span>
+          </button>
+          <div x-show="open === {{ idx }}" class="px-5 pb-4 text-[13px] text-black/65 leading-relaxed">
+            {{ a }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

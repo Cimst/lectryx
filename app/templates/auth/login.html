@@ -1,0 +1,90 @@
+{% extends "public_base.html" %}
+{% block title %}Masuk Akun — Lectryx{% endblock %}
+{% block content %}
+<div class="min-h-screen grid lg:grid-cols-12 bg-white" x-data="{ showGoogleInfo: false }">
+  <!-- Panel Kiri Ungu (persis W02 Figma) -->
+  <div class="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#7523C0] px-14 py-12 text-white">
+    <a href="/" class="flex items-center gap-3">
+      <img src="/static/icons/lectryx-logo-white.png" alt="Lectryx" class="h-[33px] w-[54px] object-contain" />
+      <span class="text-[28px] font-extrabold tracking-tight text-white">Lectryx</span>
+    </a>
+
+    <div class="space-y-4">
+      <h1 class="text-[36px] font-extrabold leading-[1.2]">
+        Sekali Masuk,<br />Semua Kelas &amp; Tugas Rapi.
+      </h1>
+      <p class="text-[15px] leading-relaxed text-white/85">
+        Masuk aman dengan email kampus atau akun Anda. Jadwal kelas, absen 75%, tugas, dan materi kuliah langsung tersusun rapi.
+      </p>
+      <ul class="space-y-2.5 pt-2 text-[14px] font-medium text-white">
+        <li class="flex items-center gap-2.5"><span>✓</span><span>Upload file jadwal KRS dari portal kampus (CSV / iCal)</span></li>
+        <li class="flex items-center gap-2.5"><span>✓</span><span>Pengingat otomatis 3 hari &amp; 1 hari sebelum tenggat</span></li>
+        <li class="flex items-center gap-2.5"><span>✓</span><span>Jadwal, absen, dan materi tersimpan rapi jadi satu</span></li>
+      </ul>
+    </div>
+
+    <p class="text-[12px] font-medium text-white/70">© 2026 Lectryx — UNU Yogyakarta</p>
+  </div>
+
+  <!-- Panel Kanan Form Masuk -->
+  <div class="lg:col-span-7 flex items-center justify-center px-6 py-12">
+    <div class="w-full max-w-[440px] space-y-6">
+      <div class="flex items-center justify-between">
+        <a href="/" class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-black/65 hover:text-black">
+          <span>←</span><span>Kembali ke Beranda</span>
+        </a>
+        <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="lg:hidden h-[22px] w-[36px] object-contain" />
+      </div>
+
+      <div class="space-y-1.5">
+        <h2 class="text-[26px] font-extrabold text-black">Masuk ke Akun Anda</h2>
+        <p class="text-[14px] text-black/60">Lanjutkan kegiatan kuliah semester aktif Anda.</p>
+      </div>
+
+      <form method="POST" action="/auth/login" class="space-y-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div>
+          <label class="block text-[12px] font-semibold text-black/75 mb-1.5">Email Kampus</label>
+          <input type="email" name="email" required placeholder="nama@unu-jogja.ac.id" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px] focus:border-[#7523C0] focus:outline-none focus:ring-4 focus:ring-[#7523C0]/[0.12]" />
+        </div>
+        <div>
+          <label class="block text-[12px] font-semibold text-black/75 mb-1.5">Kata Sandi</label>
+          <input type="password" name="password" required placeholder="Masukkan kata sandi" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px] focus:border-[#7523C0] focus:outline-none focus:ring-4 focus:ring-[#7523C0]/[0.12]" />
+        </div>
+        <label class="flex items-center gap-2 text-[12px] text-black/65">
+          <input type="checkbox" name="remember" class="rounded accent-[#7523C0]" />
+          Tetap masuk di perangkat ini
+        </label>
+        <button type="submit" class="w-full rounded-full bg-[#7523C0] py-3 text-[14px] font-semibold text-white shadow-brand hover:bg-[#611CA3] transition">
+          Masuk
+        </button>
+      </form>
+
+      <div class="relative flex items-center justify-center">
+        <div class="border-t border-black/[0.08] w-full"></div>
+        <span class="bg-white px-3 text-[11px] font-semibold text-black/45">atau</span>
+        <div class="border-t border-black/[0.08] w-full"></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button type="button" @click="showGoogleInfo = !showGoogleInfo" class="w-full rounded-full border border-black/[0.14] bg-white py-2.5 text-[13px] font-semibold text-black hover:bg-[#F7F7F7] transition">
+          Masuk dengan Akun Google
+        </button>
+        <div x-show="showGoogleInfo" style="display: none;" class="rounded-[12px] bg-[#7523C0]/[0.10] p-3 text-[12px] text-[#7523C0] font-medium">
+          Login Google belum dihubungkan pada mode lokal. Anda dapat masuk memakai email &amp; kata sandi atau langsung mencoba akun demo di bawah.
+        </div>
+        <form method="POST" action="/auth/demo">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="w-full rounded-full bg-black py-2.5 text-[13px] font-semibold text-white hover:bg-black/85 transition">
+            Masuk dengan Akun Demo (Zaki)
+          </button>
+        </form>
+      </div>
+
+      <p class="text-center text-[13px] text-black/60">
+        Belum punya akun? <a href="/auth/register" class="font-bold text-[#7523C0] hover:underline">Daftar Akun</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

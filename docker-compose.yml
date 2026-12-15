@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=${SECRET_KEY:-ganti-secret-key-lokal-anda}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:////app/instance/lectryx.db}
+      - ENABLE_SCHEDULER=true
+    volumes:
+      - lectryx_data:/app/instance
+
+volumes:
+  lectryx_data:

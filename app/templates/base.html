@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7523C0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <title>{% block title %}Lectryx{% endblock %}</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/static/icons/lectryx-logo-purple.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              DEFAULT: '#7523C0',
+              tint: 'rgba(117, 35, 192, 0.12)',
+              soft: 'rgba(117, 35, 192, 0.06)',
+              sidebar: 'rgba(117, 35, 192, 0.04)',
+            },
+            surface: { DEFAULT: '#FFFFFF', muted: '#F7F7F7' },
+            obsidian: '#000000',
+          },
+          boxShadow: {
+            card: '0 4px 16px rgba(0, 0, 0, 0.06)',
+            brand: '0 10px 28px rgba(117, 35, 192, 0.28)',
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body
+  class="min-h-screen bg-white text-black antialiased"
+  x-data="{ cmdOpen: false, quickOpen: false }"
+  @keydown.window.ctrl.k.prevent="cmdOpen = true; $nextTick(() => $refs.cmdInput && $refs.cmdInput.focus())"
+  @keydown.window.meta.k.prevent="cmdOpen = true; $nextTick(() => $refs.cmdInput && $refs.cmdInput.focus())"
+  @keydown.window.escape="cmdOpen = false; quickOpen = false"
+>
+  <div class="flex min-h-screen">
+    <!-- Desktop Sidebar (persis W04 Figma) -->
+    <aside class="hidden lg:flex lg:w-[256px] lg:shrink-0 lg:flex-col justify-between bg-[#7523C0]/[0.04] border-r border-[#7523C0]/[0.12] p-[18px]">
+      <div class="space-y-3.5">
+        <!-- Brand Logo Asli Figma -->
+        <a href="/dashboard" class="flex items-center gap-2.5 px-1">
+          <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[23px] w-[38px] object-contain" />
+          <span class="text-[21px] font-extrabold tracking-tight text-black">Lectryx</span>
+        </a>
+
+        <!-- Active Semester Pill -->
+        <a href="/archive" class="flex items-center justify-between rounded-[11px] border border-[#7523C0]/20 bg-[#7523C0]/[0.08] px-3 py-2">
+          <span class="truncate text-[11.5px] font-bold text-[#7523C0]">{{ semester.name if semester else 'Ganjil 2026' }}</span>
+          <span class="rounded-full bg-[#7523C0] px-2 py-0.5 text-[9px] font-semibold text-white">
+            {{ 'Arsip' if semester and semester.is_archived else 'Aktif' }}
+          </span>
+        </a>
+
+        <!-- Navigation Menu (11 Menu Persis Figma W04) -->
+        {% set p = request.path %}
+        <nav class="space-y-0.5" aria-label="Navigasi Utama">
+          {% set nav_items = [
+            ('/dashboard', 'Beranda', 'M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z'),
+            ('/akademik', 'Layanan Akademik', 'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'),
+            ('/kelas', 'Ruang Kelas', 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'),
+            ('/campus', 'Jadwal & Absen', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v4l3 3'),
+            ('/kalender', 'Kalender Kuliah', 'M8 2v4M16 2v4M3 10h18M5 6h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z'),
+            ('/radar', 'Daftar Tugas', 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'),
+            ('/vault', 'Folder Materi', 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z'),
+            ('/teams', 'Kerja Kelompok', 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87'),
+            ('/obrolan', 'Obrolan & Dosen', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'),
+            ('/exam-prep', 'Persiapan Ujian', 'M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z'),
+            ('/bantuan', 'Pusat Bantuan', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01')
+          ] %}
+          {% for href, label, svg_path in nav_items %}
+            {% set active = (p == href) or (href != '/dashboard' and p.startswith(href)) %}
+            <a href="{{ href }}"
+               class="flex items-center justify-between rounded-[11px] px-3 py-[7px] text-[12.5px] transition {{ 'bg-[#7523C0] font-bold text-white' if active else 'font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]' }}">
+              <span class="flex items-center gap-2.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                  <path d="{{ svg_path }}"/>
+                </svg>
+                <span>{{ label }}</span>
+              </span>
+            </a>
+          {% endfor %}
+        </nav>
+      </div>
+
+      <!-- User Profile Footer (persis W04) -->
+      <div class="rounded-[14px] border border-black/[0.08] bg-white p-3 space-y-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[#7523C0] text-[12px] font-bold text-white">
+            {{ current_user.initials }}
+          </div>
+          <div class="min-w-0">
+            <p class="truncate text-[12px] font-bold text-black">{{ current_user.name }}</p>
+            <p class="truncate text-[10px] text-black/55">{{ current_user.nim or current_user.email }}</p>
+          </div>
+        </div>
+        <form method="POST" action="/auth/logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="w-full rounded-full border border-black/[0.12] py-1.5 text-[11px] font-semibold text-black hover:bg-[#F7F7F7]">
+            Keluar
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex flex-1 flex-col min-w-0">
+      <!-- TopBar (persis W04) -->
+      <header class="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 border-b border-black/[0.08] bg-white/95 backdrop-blur px-4 lg:px-8">
+        <div class="flex items-center gap-3 min-w-0">
+          <a href="/dashboard" class="lg:hidden flex items-center">
+            <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[22px] w-[36px] object-contain" />
+          </a>
+          <h1 class="truncate text-[18px] md:text-[20px] font-extrabold text-black">
+            {% block page_title %}Beranda Utama{% endblock %}
+          </h1>
+          {% block page_badge %}{% endblock %}
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <!-- Search Pill -->
+          <button
+            type="button"
+            @click="cmdOpen = true; $nextTick(() => $refs.cmdInput && $refs.cmdInput.focus())"
+            class="flex items-center justify-between gap-3 rounded-full bg-black/[0.04] border border-black/[0.09] h-[40px] px-3.5 md:w-[290px] text-left hover:border-[#7523C0]/40 transition"
+            aria-label="Cari jadwal, tugas, atau materi"
+          >
+            <span class="flex items-center gap-2 min-w-0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(0,0,0,0.48)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <span class="hidden sm:inline truncate text-[12px] text-black/50">Cari jadwal, tugas, atau materi...</span>
+            </span>
+            <span class="rounded-full bg-black/[0.06] px-2 py-0.5 text-[10px] font-semibold text-black shrink-0">Cari Cepat</span>
+          </button>
+
+          <!-- Quick Capture -->
+          <button
+            type="button"
+            @click="quickOpen = true"
+            class="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#611CA3] transition"
+          >
+            + Catat Cepat
+          </button>
+
+          <!-- Notifications Bell -->
+          <a href="/notifications" class="relative flex size-10 items-center justify-center rounded-full border border-[#7523C0]/[0.16] bg-[#7523C0]/[0.08] hover:bg-[#7523C0]/[0.14] transition" aria-label="Notifikasi">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7523C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            {% if unread_notifications > 0 %}
+              <span class="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-black text-[9px] font-bold text-white">{{ unread_notifications }}</span>
+            {% endif %}
+          </a>
+        </div>
+      </header>
+
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="px-4 lg:px-8 pt-4 space-y-2">
+            {% for category, msg in messages %}
+              <div class="rounded-[12px] px-4 py-3 text-[13px] font-semibold {{ 'bg-black text-white' if category == 'error' else 'bg-[#7523C0]/[0.12] text-[#7523C0]' }}">
+                {{ msg }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- Main Page Content -->
+      <main class="flex-1 px-4 lg:px-8 py-6 pb-24 lg:pb-8 max-w-[1220px] w-full mx-auto">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar (persis PDF hal. 3) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 h-[68px] bg-white border-t border-black/[0.09] px-3 flex items-center justify-around shadow-card" aria-label="Navigasi Mobile">
+    {% set p = request.path %}
+    <a href="/dashboard" class="flex flex-col items-center gap-0.5 py-2 px-2 text-[11px] font-semibold {{ 'text-[#7523C0]' if p == '/dashboard' else 'text-black/55' }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      <span>Beranda</span>
+    </a>
+    <a href="/campus" class="flex flex-col items-center gap-0.5 py-2 px-2 text-[11px] font-semibold {{ 'text-[#7523C0]' if p.startswith('/campus') else 'text-black/55' }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 6h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>
+      <span>Jadwal</span>
+    </a>
+    <button
+      type="button"
+      @click="quickOpen = true"
+      class="-mt-8 flex size-14 items-center justify-center rounded-full bg-[#7523C0] text-white text-[26px] font-bold shadow-brand"
+      aria-label="Catat Cepat"
+    >+</button>
+    <a href="/vault" class="flex flex-col items-center gap-0.5 py-2 px-2 text-[11px] font-semibold {{ 'text-[#7523C0]' if p.startswith('/vault') else 'text-black/55' }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+      <span>Materi</span>
+    </a>
+    <a href="/teams" class="flex flex-col items-center gap-0.5 py-2 px-2 text-[11px] font-semibold {{ 'text-[#7523C0]' if p.startswith('/teams') else 'text-black/55' }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>
+      <span>Kelompok</span>
+    </a>
+  </nav>
+
+  <!-- Modal Pencarian Cepat (W10) -->
+  <div
+    x-show="cmdOpen"
+    x-transition.opacity
+    style="display: none;"
+    class="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-start justify-center pt-16 px-4"
+    @click.self="cmdOpen = false"
+  >
+    <div class="w-full max-w-xl rounded-[20px] bg-white border border-black/[0.1] shadow-card overflow-hidden">
+      <div class="flex items-center gap-3 border-b border-black/[0.08] px-4 py-3.5">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7523C0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input
+          x-ref="cmdInput"
+          type="text"
+          name="q"
+          placeholder="Cari mata kuliah, file materi, catatan, tugas, atau tim..."
+          class="w-full bg-transparent text-[14px] text-black placeholder:text-black/45 focus:outline-none"
+          hx-get="/api/v1/search"
+          hx-trigger="keyup changed delay:200ms"
+          hx-target="#cmd-results"
+        />
+        <button type="button" @click="cmdOpen = false" class="rounded-full px-2.5 py-1 text-[11px] font-semibold text-black/60 hover:bg-[#F7F7F7]">Tutup</button>
+      </div>
+      <div id="cmd-results" class="max-h-[380px] overflow-y-auto p-4 text-[13px] text-black/60">
+        Ketik kata kunci seperti <strong>3NF</strong>, <strong>Manajemen Proyek</strong>, atau <strong>#UTS</strong> untuk mencari di seluruh semester.
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Catat Cepat (W10) -->
+  <div
+    x-show="quickOpen"
+    x-transition.opacity
+    style="display: none;"
+    class="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center px-4"
+    @click.self="quickOpen = false"
+  >
+    <div class="w-full max-w-md rounded-[22px] bg-white border border-black/[0.1] p-6 shadow-card space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-extrabold text-black">Catat Tugas Baru</h2>
+        <button type="button" @click="quickOpen = false" class="rounded-full px-2.5 py-1 text-[12px] font-bold text-black/60 hover:bg-[#F7F7F7]">✕</button>
+      </div>
+
+      <form method="POST" action="/api/v1/tasks" class="space-y-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="source" value="MANUAL" />
+        <div>
+          <label class="block text-[12px] font-semibold text-black/75 mb-1">Judul Tugas atau Revisi</label>
+          <input type="text" name="title" required placeholder="Contoh: Revisi BAB II sesuai catatan dosen" class="w-full rounded-[12px] border border-black/[0.12] px-3.5 py-2.5 text-[14px] focus:border-[#7523C0] focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[12px] font-semibold text-black/75 mb-1">Mata Kuliah</label>
+            <select name="course_id" class="w-full rounded-[12px] border border-black/[0.12] px-3 py-2.5 text-[13px] bg-white focus:border-[#7523C0] focus:outline-none">
+              <option value="">Umum</option>
+              {% for c in quick_courses %}
+                <option value="{{ c.id }}">{{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-black/75 mb-1">Tenggat Waktu</label>
+            <input type="datetime-local" name="due_date" required class="w-full rounded-[12px] border border-black/[0.12] px-3 py-2.5 text-[13px] focus:border-[#7523C0] focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[12px] font-semibold text-black/75 mb-1">Catatan Tambahan (Opsional)</label>
+          <input type="text" name="revision_log" placeholder="Catatan singkat dari grup kelas atau dosen..." class="w-full rounded-[12px] border border-black/[0.12] px-3.5 py-2 text-[13px] focus:border-[#7523C0] focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="quickOpen = false" class="rounded-full border border-black/[0.12] px-4 py-2 text-[12px] font-semibold text-black">Batal</button>
+          <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-semibold text-white hover:bg-[#611CA3]">Simpan Tugas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+    document.body.addEventListener("htmx:configRequest", (evt) => {
+      const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content");
+      if (token) evt.detail.headers["X-CSRFToken"] = token;
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Lectryx — Pendamping Kuliah Mahasiswa",
+  "short_name": "Lectryx",
+  "description": "Satu tempat untuk jadwal kuliah, absen 75%, daftar tugas, folder materi, kerja kelompok & persiapan ujian.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#7523C0",
+  "icons": [
+    {
+      "src": "/static/icons/lectryx-logo-purple.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

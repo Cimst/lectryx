@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Obrolan &amp; Dosen — Lectryx{% endblock %}
+{% block page_title %}Obrolan &amp; Dosen{% endblock %}
+
+{% block content %}
+<div class="grid gap-5 lg:grid-cols-12 min-h-[540px]">
+  <!-- Daftar Kanal -->
+  <aside class="lg:col-span-4 rounded-[20px] border border-black/[0.09] bg-[#F7F7F7] p-3.5 space-y-2">
+    <p class="px-2 text-[11px] font-bold uppercase tracking-wide text-black/55">Ruang Obrolan</p>
+    {% for ch in channels %}
+      <a href="/obrolan?ch={{ ch.key|urlencode }}"
+         class="block rounded-[14px] p-3.5 transition {{ 'bg-[#7523C0] text-white' if active_channel.key == ch.key else 'bg-white text-black border border-black/[0.06] hover:border-[#7523C0]/40' }}">
+        <div class="flex items-center justify-between gap-2">
+          <p class="truncate text-[13.5px] font-bold">{{ ch.title }}</p>
+          <span class="shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-bold {{ 'bg-white/20 text-white' if active_channel.key == ch.key else 'bg-[#7523C0]/[0.12] text-[#7523C0]' }}">{{ ch.badge }}</span>
+        </div>
+        <p class="truncate text-[11px] opacity-75 mt-0.5">{{ ch.subtitle }}</p>
+      </a>
+    {% endfor %}
+  </aside>
+
+  <!-- Area Chat -->
+  <section class="lg:col-span-8 rounded-[20px] border border-black/[0.09] bg-white flex flex-col justify-between overflow-hidden">
+    <div class="border-b border-black/[0.08] px-5 py-4">
+      <h2 class="text-[16px] font-extrabold text-black">{{ active_channel.title }}</h2>
+      <p class="text-[12px] text-black/55">{{ active_channel.subtitle }}</p>
+    </div>
+
+    <div class="flex-1 p-5 space-y-3 overflow-y-auto max-h-[420px]">
+      {% for msg in messages %}
+        <div class="flex {{ 'justify-end' if msg.is_me else 'justify-start' }}">
+          <div class="max-w-[80%] rounded-[16px] px-4 py-3 {{ 'bg-[#7523C0] text-white' if msg.is_me else 'bg-[#F7F7F7] text-black' }}">
+            <p class="text-[10.5px] font-bold opacity-75">{{ msg.sender_name }}</p>
+            <p class="mt-0.5 text-[13.5px] leading-relaxed">{{ msg.body }}</p>
+            <p class="mt-1 text-[10px] opacity-60 text-right">{{ msg.created_at.strftime('%H:%M') }}</p>
+          </div>
+        </div>
+      {% else %}
+        <p class="py-16 text-center text-[13px] text-black/50">Belum ada pesan di ruang ini. Mulai obrolan atau konsultasi sekarang.</p>
+      {% endfor %}
+    </div>
+
+    <form method="POST" action="/obrolan/kirim" class="border-t border-black/[0.08] p-3.5 flex gap-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="channel_key" value="{{ active_channel.key }}" />
+      <input type="text" name="body" required placeholder="Tulis pesan untuk kelas atau dosen..." class="flex-1 rounded-full border border-black/[0.14] px-4 py-2.5 text-[13px] focus:border-[#7523C0] focus:outline-none" />
+      <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-[#611CA3]">Kirim</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

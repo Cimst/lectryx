@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Folder Materi Kuliah — Lectryx{% endblock %}
+{% block page_title %}Folder Materi Kuliah{% endblock %}
+
+{% block content %}
+<div class="space-y-5" x-data="{ addTab: 'FILE', showAdd: false }">
+  {% if semester and semester.is_archived %}
+    <div class="rounded-[16px] bg-black px-5 py-3.5 text-white text-[13px] font-semibold">
+      Mode Arsip (Read-Only) — Materi semester {{ semester.name }} dapat dibaca dan dicari, tetapi tidak dapat diubah.
+    </div>
+  {% endif %}
+
+  <div class="grid gap-5 lg:grid-cols-12">
+    <!-- Left Tree: Semester -> Mata Kuliah -->
+    <aside class="lg:col-span-3 rounded-[20px] border border-black/[0.08] bg-[#F7F7F7] p-4 space-y-3">
+      <p class="text-[11px] font-bold uppercase tracking-wide text-black/55">Mata Kuliah</p>
+      <div class="space-y-1.5">
+        {% for c in courses %}
+          <a href="/vault/course/{{ c.id }}"
+             class="block rounded-[12px] px-3 py-2.5 text-[13px] font-semibold transition {{ 'bg-[#7523C0] text-white' if selected_course and selected_course.id == c.id else 'bg-white text-black hover:bg-[#7523C0]/[0.12]' }}">
+            <span class="block text-[10px] opacity-75">{{ c.code }}</span>
+            {{ c.name }}
+          </a>
+        {% else %}
+          <p class="text-[12px] text-black/50">Belum ada mata kuliah.</p>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <!-- Right Content: Pertemuan 1–16 + Items + Add Form -->
+    <div class="lg:col-span-9 space-y-4">
+      {% if selected_course %}
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-[20px] font-extrabold text-black">{{ selected_course.name }}</h2>
+            <p class="text-[12px] text-black/60">{{ semester.name }} • Pilih pertemuan 1–16 atau filter tag akademik</p>
+          </div>
+          {% if not semester.is_archived %}
+            <button type="button" @click="showAdd = !showAdd" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-semibold text-white shadow-brand">
+              + Tambah Materi / Catatan
+            </button>
+          {% endif %}
+        </div>
+
+        <!-- Pertemuan 1–16 Pills -->
+        <div class="flex flex-wrap gap-1.5">
+          <a href="/vault/course/{{ selected_course.id }}" class="rounded-full px-3 py-1 text-[11px] font-semibold {{ 'bg-black text-white' if not meeting_no else 'bg-[#F7F7F7] text-black/70' }}">Semua</a>
+          {% for m in range(1, 17) %}
+            <a href="/vault/course/{{ selected_course.id }}?meeting_no={{ m }}"
+               class="rounded-full px-2.5 py-1 text-[11px] font-semibold {{ 'bg-[#7523C0] text-white' if meeting_no == m else 'bg-[#F7F7F7] text-black/70 hover:bg-[#7523C0]/[0.12]' }}">
+              P{{ m }}
+            </a>
+          {% endfor %}
+        </div>
+
+        <!-- Tag Filters -->
+        <div class="flex flex-wrap items-center gap-2">
+          {% for tag in ['', '#UTS', '#UAS', '#Praktikum', '#Penting'] %}
+            <a href="/vault/course/{{ selected_course.id }}?{% if meeting_no %}meeting_no={{ meeting_no }}&{% endif %}tag={{ tag|urlencode }}"
+               class="rounded-full px-3 py-1 text-[11px] font-bold {{ 'bg-[#7523C0] text-white' if tag_filter == tag else 'bg-[#7523C0]/[0.12] text-[#7523C0]' }}">
+              {{ tag or 'Semua Tag' }}
+            </a>
+          {% endfor %}
+        </div>
+
+        <!-- Add Materi Panel -->
+        {% if not semester.is_archived %}
+          <div x-show="showAdd" style="display: none;" class="rounded-[20px] border border-black/[0.09] bg-white p-5 shadow-card space-y-4">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" @click="addTab = 'FILE'" :class="addTab === 'FILE' ? 'bg-[#7523C0] text-white' : 'bg-[#F7F7F7] text-black'" class="rounded-full px-4 py-1.5 text-[12px] font-semibold">Unggah Berkas (PDF/PPT/DOCX)</button>
+              <button type="button" @click="addTab = 'MARKDOWN'" :class="addTab === 'MARKDOWN' ? 'bg-[#7523C0] text-white' : 'bg-[#F7F7F7] text-black'" class="rounded-full px-4 py-1.5 text-[12px] font-semibold">Catatan Markdown</button>
+              <button type="button" @click="addTab = 'LINK'" :class="addTab === 'LINK' ? 'bg-[#7523C0] text-white' : 'bg-[#F7F7F7] text-black'" class="rounded-full px-4 py-1.5 text-[12px] font-semibold">Tautan Drive / YouTube</button>
+            </div>
+
+            <form method="POST" action="/api/v1/vault/items" enctype="multipart/form-data" class="space-y-3">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="course_id" value="{{ selected_course.id }}" />
+              <input type="hidden" name="item_type" :value="addTab" />
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-[12px] font-semibold mb-1">Judul Materi</label>
+                  <input type="text" name="title" required placeholder="Contoh: Slide Normalisasi 3NF & BCNF" class="w-full rounded-[12px] border border-black/[0.12] px-3.5 py-2 text-[13px]" />
+                </div>
+                <div>
+                  <label class="block text-[12px] font-semibold mb-1">Pertemuan (1–16)</label>
+                  <input type="number" name="meeting_no" min="1" max="16" value="{{ meeting_no or 1 }}" class="w-full rounded-[12px] border border-black/[0.12] px-3.5 py-2 text-[13px]" />
+                </div>
+              </div>
+
+              <div x-show="addTab === 'FILE'">
+                <label class="block text-[12px] font-semibold mb-1">Pilih Berkas</label>
+                <input type="file" name="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.txt,.md,.png,.jpg" class="w-full text-[13px] file:mr-3 file:rounded-full file:border-0 file:bg-[#7523C0] file:px-4 file:py-2 file:text-[12px] file:font-semibold file:text-white" />
+              </div>
+
+              <div x-show="addTab === 'LINK'" style="display: none;">
+                <label class="block text-[12px] font-semibold mb-1">URL Google Drive / YouTube</label>
+                <input type="url" name="external_url" placeholder="https://drive.google.com/..." class="w-full rounded-[12px] border border-black/[0.12] px-3.5 py-2 text-[13px]" />
+              </div>
+
+              <div x-show="addTab === 'MARKDOWN'" style="display: none;">
+                <label class="block text-[12px] font-semibold mb-1">Isi Catatan Markdown (mendukung blok kode, tabel, daftar)</label>
+                <textarea name="markdown_content" rows="5" placeholder="# Judul Catatan&#10;- Poin 1&#10;```python&#10;print('Lectryx')&#10;```" class="w-full rounded-[12px] border border-black/[0.12] p-3 font-mono text-[12px]"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-[12px] font-semibold mb-1">Tag Akademik (pisah koma)</label>
+                <input type="text" name="tags" placeholder="#UTS, #Penting" class="w-full rounded-[12px] border border-black/[0.12] px-3.5 py-2 text-[13px]" />
+              </div>
+
+              <div class="flex justify-end">
+                <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-semibold text-white">Simpan ke Vault</button>
+              </div>
+            </form>
+          </div>
+        {% endif %}
+
+        <!-- List Vault Items -->
+        <div class="space-y-3">
+          {% for item in items %}
+            <article class="rounded-[18px] border border-black/[0.08] bg-white p-5 shadow-card space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="rounded-full bg-black px-2.5 py-0.5 text-[10px] font-bold text-white">P{{ item.meeting_no }}</span>
+                    <span class="rounded-full bg-[#F7F7F7] px-2.5 py-0.5 text-[10px] font-bold text-black/70">{{ item.item_type }}</span>
+                    {% for tag in item.tag_list %}
+                      <span class="rounded-full bg-[#7523C0]/[0.12] px-2.5 py-0.5 text-[10px] font-bold text-[#7523C0]">{{ tag }}</span>
+                    {% endfor %}
+                  </div>
+                  <h3 class="mt-1.5 text-[16px] font-bold text-black">{{ item.title }}</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                  {% if item.item_type == 'FILE' %}
+                    <a href="/vault/files/{{ item.id }}" target="_blank" class="rounded-full bg-[#7523C0] px-3.5 py-1.5 text-[11px] font-semibold text-white">Buka {{ item.file_name }}</a>
+                  {% elif item.item_type == 'LINK' %}
+                    <a href="{{ item.external_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-[#7523C0] px-3.5 py-1.5 text-[11px] font-semibold text-white">Buka Tautan ↗</a>
+                  {% endif %}
+                  {% if not semester.is_archived %}
+                    <form method="POST" action="/vault/items/{{ item.id }}/delete">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <button type="submit" class="rounded-full border border-black/[0.12] px-3 py-1.5 text-[11px] font-semibold text-black hover:bg-black hover:text-white">Hapus</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </div>
+              {% if item.item_type == 'MARKDOWN' %}
+                <div class="markdown-body rounded-[14px] bg-[#F7F7F7] p-4">{{ rendered_markdown[item.id]|safe }}</div>
+              {% endif %}
+            </article>
+          {% else %}
+            <div class="rounded-[20px] border border-dashed border-black/[0.15] bg-[#F7F7F7] p-8 text-center">
+              <p class="text-[14px] font-bold text-black">Belum ada materi di filter ini</p>
+              <p class="text-[12px] text-black/60 mt-1">Unggah PDF/PPT, simpan tautan Drive/YouTube, atau tulis catatan Markdown untuk mata kuliah ini.</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

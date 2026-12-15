@@ -1,0 +1,77 @@
+{% set total = results.courses|length + results.vault_items|length + results.tasks|length + results.teams|length %}
+{% if total == 0 %}
+  <p class="py-6 text-center text-[13px] text-black/55">Tidak ditemukan hasil untuk "<strong>{{ query }}</strong>".</p>
+{% else %}
+  <div class="space-y-4">
+    {% if results.vault_items %}
+      <div>
+        <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-[#7523C0]">Folder Materi & Catatan</p>
+        <div class="space-y-1.5">
+          {% for v in results.vault_items %}
+            <a href="{{ v.url }}" class="flex items-center justify-between rounded-[12px] border border-black/[0.07] px-3 py-2 hover:bg-[#7523C0]/[0.06]">
+              <div>
+                <p class="text-[13px] font-bold text-black">{{ v.title }} {% if v.file_name %}<span class="text-black/55 font-normal">({{ v.file_name }})</span>{% endif %}</p>
+                <p class="text-[11px] text-black/55">{{ v.subtitle }}</p>
+              </div>
+              <div class="flex gap-1">
+                {% for tag in v.tags %}
+                  <span class="rounded-full bg-[#7523C0]/[0.12] px-2 py-0.5 text-[10px] font-semibold text-[#7523C0]">{{ tag }}</span>
+                {% endfor %}
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if results.courses %}
+      <div>
+        <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-[#7523C0]">Mata Kuliah</p>
+        <div class="space-y-1.5">
+          {% for c in results.courses %}
+            <a href="{{ c.url }}" class="flex items-center justify-between rounded-[12px] border border-black/[0.07] px-3 py-2 hover:bg-[#7523C0]/[0.06]">
+              <div>
+                <p class="text-[13px] font-bold text-black">{{ c.code }} — {{ c.name }}</p>
+                <p class="text-[11px] text-black/55">{{ c.subtitle }}</p>
+              </div>
+              {% if c.archived %}
+                <span class="rounded-full bg-black px-2 py-0.5 text-[10px] font-semibold text-white">Arsip</span>
+              {% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if results.tasks %}
+      <div>
+        <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-[#7523C0]">Tugas & Deadline</p>
+        <div class="space-y-1.5">
+          {% for t in results.tasks %}
+            <a href="{{ t.url }}" class="flex items-center justify-between rounded-[12px] border border-black/[0.07] px-3 py-2 hover:bg-[#7523C0]/[0.06]">
+              <div>
+                <p class="text-[13px] font-bold text-black">{{ t.title }}</p>
+                <p class="text-[11px] text-black/55">{{ t.source }} • {{ t.status }}</p>
+              </div>
+              <span class="rounded-full bg-black px-2.5 py-0.5 text-[10px] font-semibold text-white">{{ t.due_badge }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if results.teams %}
+      <div>
+        <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-[#7523C0]">Kerja Kelompok</p>
+        <div class="space-y-1.5">
+          {% for tm in results.teams %}
+            <a href="{{ tm.url }}" class="flex items-center justify-between rounded-[12px] border border-black/[0.07] px-3 py-2 hover:bg-[#7523C0]/[0.06]">
+              <p class="text-[13px] font-bold text-black">{{ tm.name }}</p>
+              <span class="rounded-full bg-[#7523C0]/[0.12] px-2.5 py-0.5 text-[10px] font-bold text-[#7523C0]">{{ tm.progress_pct }}%</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endif %}

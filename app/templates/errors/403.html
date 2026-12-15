@@ -1,0 +1,12 @@
+{% extends "public_base.html" %}
+{% block title %}403 Akses Ditolak — Lectryx{% endblock %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center px-5 bg-[#F7F7F7]">
+  <div class="max-w-md w-full rounded-[24px] bg-white border border-black/[0.09] p-8 text-center shadow-card space-y-4">
+    <span class="inline-flex rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">403 FORBIDDEN</span>
+    <h1 class="text-[22px] font-extrabold text-black">Akses Ruang Kerja Ditolak</h1>
+    <p class="text-[14px] text-black/65">Anda tidak terdaftar sebagai anggota ruang kerja tim ini atau semester berada dalam mode arsip Read-Only.</p>
+    <a href="/dashboard" class="inline-flex rounded-full bg-[#7523C0] px-6 py-2.5 text-[13px] font-semibold text-white">Kembali ke Beranda</a>
+  </div>
+</div>
+{% endblock %}
