@@ -15,7 +15,7 @@
 7. **Command Palette (`Ctrl+K`) & Quick Capture** — Pencarian instan global lintas mata kuliah, berkas, isi Markdown, tugas, dan tim; serta modal **Catat Cepat (<5 detik)**.
 8. **PWA Offline-Ready & Keamanan** — `manifest.json`, Service Worker (`sw.js`), halaman `/offline`, CSRF protection, hashing password Werkzeug, validasi URL anti-XSS, dan isolasi konfigurasi via `.env`.
 
----
+---  
 
 ## Desain UI/UX Resmi
 Menggunakan palet ketat 3 warna sesuai desain Figma Lectryx:
