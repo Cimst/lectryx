@@ -1,5 +1,6 @@
 import importlib.util
 import os
+import shutil
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -8,17 +9,24 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+IS_VERCEL = bool(os.getenv("VERCEL") or os.getenv("VERCEL_URL"))
 
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-lectryx-local-dev-key-change-me")
 DEBUG = os.getenv("DEBUG", "true").lower() == "true"
 ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost,testserver").split(",") if h.strip()]
+if IS_VERCEL:
+    for host in (".vercel.app", os.getenv("VERCEL_URL", "").strip()):
+        if host and host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host)
 
 # Keamanan & fitur berbasis environment (default aman saat DEBUG=false)
 DEMO_LOGIN_ENABLED = os.getenv("DEMO_LOGIN_ENABLED", "true" if DEBUG else "false").lower() == "true"
-TRUST_PROXY_HEADERS = os.getenv("TRUST_PROXY_HEADERS", "false").lower() == "true"
+TRUST_PROXY_HEADERS = os.getenv("TRUST_PROXY_HEADERS", "true" if IS_VERCEL else "false").lower() == "true"
 CSRF_TRUSTED_ORIGINS = [
     o.strip() for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()
 ]
+if IS_VERCEL and "https://*.vercel.app" not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append("https://*.vercel.app")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -109,10 +117,16 @@ DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 if DATABASE_URL:
     DATABASES = {"default": _parse_database_url(DATABASE_URL)}
 else:
+    _sqlite_path = BASE_DIR / "db.sqlite3"
+    if IS_VERCEL:
+        _tmp_db = Path("/tmp/lectryx_db.sqlite3")
+        if not _tmp_db.exists() and _sqlite_path.exists():
+            shutil.copy2(_sqlite_path, _tmp_db)
+        _sqlite_path = _tmp_db
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "NAME": _sqlite_path,
         }
     }
 
