@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Notifikasi — Lectryx{% endblock %}
+{% block page_title %}Notifikasi{% endblock %}
+{% block content %}
+<div class="space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <p class="text-[13px] text-black/60">
+      {% if unread_notifications > 0 %}
+        Ada <strong>{{ unread_notifications }}</strong> notifikasi belum dibaca.
+      {% else %}
+        Semua notifikasi sudah dibaca.
+      {% endif %}
+    </p>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" onclick="window.enableLectryxPush && window.enableLectryxPush()" class="rounded-full border border-black/[0.16] bg-white px-4 py-1.5 text-[12px] font-bold text-black hover:bg-[#F7F7F7]">
+        Aktifkan Notifikasi Browser
+      </button>
+      {% if unread_notifications > 0 %}
+        <form method="POST" action="/notifications/read-all/">
+          {% csrf_token %}
+          <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[12px] font-bold text-white hover:bg-[#611CA3]">
+            Tandai Semua Dibaca
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="space-y-3">
+    {% for n in notifications %}
+      <div class="rounded-[18px] border p-4 flex flex-wrap items-start justify-between gap-3 {% if n.category == 'ATTENDANCE_ALERT' %}bg-black text-white border-black{% else %}bg-white border-black/[0.09]{% endif %} {% if n.is_read %}opacity-65{% endif %}">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2 text-[11px] opacity-80">
+            <span class="rounded-full bg-[#7523C0] px-2.5 py-0.5 text-[10px] font-bold text-white">{{ n.category }}</span>
+            {% if not n.is_read %}
+              <span class="rounded-full border border-current px-2 py-0.5 text-[9.5px] font-bold">Baru</span>
+            {% endif %}
+            <span>{{ n.created_at|date:"d M Y H:i" }}</span>
+          </div>
+          <p class="text-[14px] font-bold">{{ n.title }}</p>
+          <p class="text-[13px] opacity-80">{{ n.message }}</p>
+        </div>
+        {% if not n.is_read %}
+          <form method="POST" action="/notifications/{{ n.id }}/read/">
+            {% csrf_token %}
+            <button type="submit" class="shrink-0 rounded-full border {% if n.category == 'ATTENDANCE_ALERT' %}border-white/30 text-white hover:bg-white/10{% else %}border-black/[0.15] text-black hover:bg-[#F7F7F7]{% endif %} px-3 py-1 text-[11px] font-semibold">
+              Tandai Dibaca
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="rounded-[20px] bg-[#F7F7F7] p-8 text-center text-[13px] text-black/55">Belum ada notifikasi.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

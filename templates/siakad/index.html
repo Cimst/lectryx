@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+{% block title %}SIAKAD & Administrasi — Lectryx{% endblock %}
+{% block page_title %}SIAKAD &amp; Administrasi Kampus{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">KRS • KHS • UKT • KTM • Skripsi</span>{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Tab Navigasi SIAKAD -->
+  <div class="flex flex-wrap gap-2 border-b border-black/[0.08] pb-3">
+    <a href="/siakad/?tab=krs" class="rounded-full px-4 py-2 text-[12.5px] font-bold transition {% if tab == 'krs' %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black hover:bg-[#7523C0]/[0.10]{% endif %}">KRS Online &amp; Perwalian</a>
+    <a href="/siakad/?tab=khs" class="rounded-full px-4 py-2 text-[12.5px] font-bold transition {% if tab == 'khs' %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black hover:bg-[#7523C0]/[0.10]{% endif %}">KHS, IPK &amp; Transkrip</a>
+    <a href="/siakad/?tab=ukt" class="rounded-full px-4 py-2 text-[12.5px] font-bold transition {% if tab == 'ukt' %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black hover:bg-[#7523C0]/[0.10]{% endif %}">Keuangan &amp; UKT</a>
+    <a href="/siakad/?tab=kartu" class="rounded-full px-4 py-2 text-[12.5px] font-bold transition {% if tab == 'kartu' %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black hover:bg-[#7523C0]/[0.10]{% endif %}">Kartu Ujian &amp; KTM Digital</a>
+    <a href="/siakad/?tab=ta" class="rounded-full px-4 py-2 text-[12.5px] font-bold transition {% if tab == 'ta' %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black hover:bg-[#7523C0]/[0.10]{% endif %}">Skripsi, Magang &amp; Yudisium</a>
+  </div>
+
+  <!-- TAB 1: KRS ONLINE & PERWALIAN -->
+  {% if tab == 'krs' %}
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-[18px] font-extrabold text-black">Kartu Rencana Studi (KRS) — {{ semester.name|default:"-" }}</h2>
+        <p class="text-[12.5px] text-black/60">Pilih mata kuliah, sistem otomatis mengecek bentrok jadwal &amp; batas maksimal {{ krs_plan.max_credits|default:24 }} SKS.</p>
+      </div>
+      {% if krs_plan %}
+        <span class="rounded-full px-3.5 py-1.5 text-[11px] font-bold {% if krs_plan.status == 'DISETUJUI' %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">
+          Status: {{ krs_plan.get_status_display }} ({{ krs_plan.total_credits }}/{{ krs_plan.max_credits }} SKS)
+        </span>
+      {% endif %}
+    </div>
+
+    {% if krs_conflicts %}
+      <div class="rounded-[14px] bg-black p-4 text-white text-[12.5px] space-y-1">
+        <p class="font-extrabold">Peringatan Bentrok Jadwal Terdeteksi:</p>
+        {% for cf in krs_conflicts %}<p>• {{ cf }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    {% if krs_plan and krs_plan.advisor_note %}
+      <div class="rounded-[14px] bg-[#7523C0]/[0.08] border border-[#7523C0]/20 px-4 py-3 text-[12.5px] text-[#7523C0]">
+        <strong>Catatan Dosen PA / Admin:</strong> {{ krs_plan.advisor_note }}
+      </div>
+    {% endif %}
+
+    <form method="POST" action="/siakad/krs/save/" class="space-y-4">
+      {% csrf_token %}
+      <div class="grid gap-2.5">
+        {% for c in available_courses %}
+          <label class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-black/[0.09] px-4 py-3 cursor-pointer hover:border-[#7523C0]/40">
+            <div class="flex items-center gap-3">
+              <input type="checkbox" name="course_ids" value="{{ c.id }}"
+                     {% if c.id in krs_selected_ids %}checked{% endif %}
+                     {% if krs_plan and krs_plan.status == 'DISETUJUI' %}disabled{% endif %}
+                     class="size-4 accent-[#7523C0]" />
+              <div>
+                <p class="text-[13.5px] font-bold text-black">{{ c.code }} — {{ c.name }}</p>
+                <p class="text-[11.5px] text-black/60">{{ c.schedule_day }}, {{ c.time_range }} • {{ c.room }} • {{ c.lecturer.get_full_name|default:c.lecturer_name }}</p>
+              </div>
+            </div>
+            <span class="rounded-full bg-[#7523C0]/[0.10] px-3 py-1 text-[11px] font-bold text-[#7523C0]">{{ c.credits }} SKS</span>
+          </label>
+        {% empty %}
+          <p class="py-6 text-center text-[13px] text-black/50">Belum ada kelas ditawarkan pada semester ini.</p>
+        {% endfor %}
+      </div>
+      {% if user_role == 'MAHASISWA' and krs_plan and krs_plan.status != 'DISETUJUI' %}
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <button type="submit" name="action" value="draft" class="rounded-full border border-black/[0.16] bg-white px-5 py-2.5 text-[12.5px] font-bold text-black hover:bg-[#F7F7F7]">Simpan Draft</button>
+          <button type="submit" name="action" value="submit" class="rounded-full bg-[#7523C0] px-6 py-2.5 text-[12.5px] font-bold text-white shadow-brand hover:bg-[#611CA3]">Ajukan KRS ke PA/Admin →</button>
+        </div>
+      {% endif %}
+    </form>
+  </section>
+  {% endif %}
+
+  <!-- TAB 2: KHS, IPK & TRANSKRIP -->
+  {% if tab == 'khs' %}
+  <section class="space-y-5">
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="rounded-[20px] bg-[#7523C0] p-5 text-white shadow-brand">
+        <p class="text-[12px] font-semibold text-white/80">IPK Kumulatif</p>
+        <p class="text-[34px] font-extrabold">{{ ipk|floatformat:2 }}</p>
+        <p class="text-[11px] text-white/75">Skala 4.00</p>
+      </div>
+      <div class="rounded-[20px] border border-black/[0.09] bg-white p-5">
+        <p class="text-[12px] font-semibold text-black/60">Total SKS Lulus</p>
+        <p class="text-[34px] font-extrabold text-black">{{ total_sks_all }}</p>
+        <p class="text-[11px] text-black/55">Dari {{ khs_semesters|length }} semester tercatat</p>
+      </div>
+      <div class="rounded-[20px] border border-black/[0.09] bg-white p-5 flex flex-col justify-between">
+        <div>
+          <p class="text-[12px] font-semibold text-black/60">Cetak Transkrip / KHS</p>
+          <p class="text-[11.5px] text-black/55 mt-1">Siap cetak PDF langsung dari browser.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <a href="/dokumen/pdf/KHS/" class="flex-1 text-center rounded-full bg-[#7523C0] px-3 py-2 text-[11.5px] font-bold text-white">Unduh PDF Resmi (QR) ↓</a>
+          <button type="button" onclick="window.print()" class="rounded-full bg-black px-4 py-2 text-[11.5px] font-bold text-white">Cetak</button>
+        </div>
+      </div>
+    </div>
+
+    {% if khs_semesters %}
+      <div class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+        <h3 class="text-[15px] font-extrabold text-black">Grafik Perkembangan IPS per Semester</h3>
+        <div class="flex items-end gap-4 h-36 pt-2">
+          {% for b in khs_semesters %}
+            <div class="flex-1 flex flex-col items-center gap-1.5">
+              <span class="text-[11px] font-extrabold text-[#7523C0]">{{ b.ips|floatformat:2 }}</span>
+              <div class="w-full max-w-[72px] rounded-t-[10px] bg-[#7523C0]" style="height: {{ b.bar_pct }}px"></div>
+              <span class="text-[11px] font-semibold text-black/65 truncate">{{ b.semester.name }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% for b in khs_semesters %}
+      <div class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[16px] font-extrabold text-black">KHS — {{ b.semester.name }}</h3>
+          <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11.5px] font-bold text-[#7523C0]">IPS: {{ b.ips|floatformat:2 }} • {{ b.sks }} SKS</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-[12.5px]">
+            <thead class="border-b border-black/[0.08] text-black/55">
+              <tr><th class="py-2">Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Tugas</th><th>UTS</th><th>UAS</th><th>Akhir</th><th>Huruf</th></tr>
+            </thead>
+            <tbody class="divide-y divide-black/[0.06]">
+              {% for g in b.grades %}
+                <tr>
+                  <td class="py-2.5 font-bold">{{ g.course.code }}</td>
+                  <td class="font-semibold">{{ g.course.name }}</td>
+                  <td>{{ g.course.credits }}</td>
+                  <td>{{ g.tugas_score|floatformat:0 }}</td>
+                  <td>{{ g.uts_score|floatformat:0 }}</td>
+                  <td>{{ g.uas_score|floatformat:0 }}</td>
+                  <td class="font-bold">{{ g.final_score|floatformat:1 }}</td>
+                  <td><span class="rounded-full bg-black px-2.5 py-0.5 text-[11px] font-bold text-white">{{ g.letter_grade }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% empty %}
+      <div class="rounded-[20px] border border-black/[0.09] bg-white p-8 text-center text-[13px] text-black/55">
+        Belum ada nilai KHS yang diinput oleh Dosen / Admin.
+      </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <!-- TAB 3: KEUANGAN & UKT -->
+  {% if tab == 'ukt' %}
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-4">
+    <div>
+      <h2 class="text-[18px] font-extrabold text-black">Tagihan Keuangan &amp; UKT Mahasiswa</h2>
+      <p class="text-[12.5px] text-black/60">Bayar melalui nomor Virtual Account lalu unggah bukti transfer untuk verifikasi Admin.</p>
+    </div>
+    <div class="space-y-3">
+      {% for bill in bills %}
+        <div class="rounded-[16px] border border-black/[0.09] bg-[#F7F7F7] p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-[14.5px] font-extrabold text-black">{{ bill.title }}</p>
+              <span class="rounded-full px-3 py-0.5 text-[10.5px] font-bold {% if bill.status == 'LUNAS' %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">{{ bill.get_status_display }}</span>
+            </div>
+            <p class="text-[13px] font-bold text-[#7523C0]">Rp {{ bill.amount }}</p>
+            <p class="text-[11.5px] text-black/60">Virtual Account: <code class="font-bold text-black">{{ bill.virtual_account }}</code> • Jatuh Tempo: {{ bill.due_date|date:"d M Y" }}</p>
+          </div>
+          {% if bill.status != 'LUNAS' and user_role == 'MAHASISWA' %}
+            <div class="flex flex-wrap items-center gap-2">
+              <form method="POST" action="/siakad/ukt/{{ bill.id }}/proof/" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
+                {% csrf_token %}
+                <input type="file" name="payment_proof" accept=".pdf,.jpg,.jpeg,.png,.webp" required class="text-[11.5px]" />
+                <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-bold text-white">Unggah Bukti</button>
+              </form>
+              {% if demo_login_enabled %}
+                <form method="POST" action="/siakad/ukt/{{ bill.id }}/simulate-va/">
+                  {% csrf_token %}
+                  <button type="submit" class="rounded-full bg-black px-4 py-2 text-[12px] font-bold text-white">Simulasi Bayar VA Instan</button>
+                </form>
+              {% endif %}
+            </div>
+          {% elif bill.status == 'LUNAS' %}
+            <span class="text-[12px] font-bold text-[#7523C0]">✓ Terverifikasi Lunas</span>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="py-6 text-center text-[13px] text-black/50">Tidak ada tagihan UKT aktif saat ini.</p>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- TAB 4: KARTU UJIAN (UTS/UAS) & KTM DIGITAL -->
+  {% if tab == 'kartu' %}
+  <div class="grid gap-6 lg:grid-cols-12 items-start">
+    <!-- KTM Digital -->
+    <section class="lg:col-span-5 rounded-[24px] bg-[#7523C0] p-6 text-white shadow-brand space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <img src="/static/icons/lectryx-logo-white.png" alt="Lectryx" class="h-[22px] w-[36px] object-contain" />
+          <span class="text-[14px] font-extrabold">KTM DIGITAL</span>
+        </div>
+        <span class="rounded-full bg-black px-3 py-1 text-[10px] font-bold">AKTIF</span>
+      </div>
+      <div class="pt-2 space-y-1">
+        <p class="text-[11px] text-white/70">NAMA MAHASISWA</p>
+        <p class="text-[20px] font-extrabold">{{ request.user.get_full_name|default:request.user.username }}</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-[12px]">
+        <div><p class="text-white/70 text-[10px]">NIM</p><p class="font-bold">{{ profile.nim|default:"-" }}</p></div>
+        <div><p class="text-white/70 text-[10px]">SEMESTER</p><p class="font-bold">{{ semester.name|default:"Ganjil 2026" }}</p></div>
+        <div class="col-span-2"><p class="text-white/70 text-[10px]">PROGRAM STUDI</p><p class="font-bold">{{ profile.program_study }}</p></div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="/dokumen/pdf/KARTU_UJIAN/" class="flex-1 text-center rounded-full bg-white py-2.5 text-[12px] font-bold text-[#7523C0]">Unduh PDF Kartu Ujian (QR) ↓</a>
+        <a href="/dokumen/pdf/SURAT_AKTIF/" class="rounded-full bg-black px-4 py-2.5 text-[12px] font-bold text-white">Surat Aktif PDF</a>
+      </div>
+    </section>
+
+    <!-- Kartu Ujian UTS/UAS Tervalidasi Presensi >=75% & UKT Lunas -->
+    <section class="lg:col-span-7 rounded-[24px] border border-black/[0.09] bg-white p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-[17px] font-extrabold text-black">Kartu Ujian (UTS / UAS)</h2>
+          <p class="text-[12px] text-black/60">Syarat otomatis: Kehadiran ≥ 75% per mata kuliah &amp; status UKT Lunas.</p>
+        </div>
+        <span class="rounded-full px-3 py-1 text-[11px] font-bold {% if has_unpaid_bill %}bg-black text-white{% else %}bg-[#7523C0]/[0.12] text-[#7523C0]{% endif %}">
+          UKT: {% if has_unpaid_bill %}Belum Lunas{% else %}Lunas ✓{% endif %}
+        </span>
+      </div>
+      <div class="space-y-2">
+        {% for row in exam_card_rows %}
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-[#F7F7F7] px-4 py-3 text-[12.5px]">
+            <div>
+              <p class="font-bold text-black">{{ row.course.code }} — {{ row.course.name }}</p>
+              <p class="text-[11px] text-black/60">{{ row.course.schedule_day }}, {{ row.course.time_range }} • Kehadiran: {{ row.summary.ratio }}%</p>
+            </div>
+            <span class="rounded-full px-3 py-1 text-[11px] font-bold {% if row.eligible %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">
+              {% if row.eligible %}LAYAK UJIAN ✓{% else %}BELUM LAYAK{% endif %}
+            </span>
+          </div>
+        {% empty %}
+          <p class="py-6 text-center text-[13px] text-black/50">Belum ada mata kuliah terdaftar.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+  {% endif %}
+
+  <!-- TAB 5: SKRIPSI, MAGANG, KKN & YUDISIUM -->
+  {% if tab == 'ta' %}
+  <div class="grid gap-6 lg:grid-cols-12 items-start">
+    <section class="lg:col-span-7 rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-5">
+      <div>
+        <h2 class="text-[18px] font-extrabold text-black">Skripsi / TA, Magang &amp; KKN</h2>
+        <p class="text-[12.5px] text-black/60">Ajukan judul kegiatan dan catat logbook bimbingan untuk diverifikasi pembimbing/Admin.</p>
+      </div>
+
+      {% if user_role == 'MAHASISWA' %}
+      <form method="POST" action="/siakad/ta/create/" class="rounded-[16px] bg-[#F7F7F7] p-4 space-y-3">
+        {% csrf_token %}
+        <div class="grid gap-2.5 sm:grid-cols-2">
+          <select name="project_type" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px] font-semibold">
+            <option value="SKRIPSI">Skripsi / Tugas Akhir</option>
+            <option value="MAGANG">Magang Industri</option>
+            <option value="KKN">Kuliah Kerja Nyata (KKN)</option>
+          </select>
+          <select name="advisor_id" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]">
+            <option value="">-- Pilih Dosen Pembimbing --</option>
+            {% for lec in lecturers %}<option value="{{ lec.id }}">{{ lec.get_full_name|default:lec.username }}</option>{% endfor %}
+          </select>
+        </div>
+        <input type="text" name="title" required placeholder="Judul Skripsi / Magang / KKN..." class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+        <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-bold text-white">Simpan Pengajuan</button>
+      </form>
+      {% endif %}
+
+      <div class="space-y-4">
+        {% for p in projects %}
+          <div class="rounded-[16px] border border-black/[0.09] p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="rounded-full bg-[#7523C0]/[0.12] px-2.5 py-0.5 text-[10px] font-bold text-[#7523C0]">{{ p.get_project_type_display }}</span>
+                <p class="mt-1 text-[14.5px] font-extrabold text-black">{{ p.title }}</p>
+                <p class="text-[11.5px] text-black/60">Pembimbing: {{ p.advisor.get_full_name|default:"Belum ditentukan" }}</p>
+              </div>
+              <span class="rounded-full bg-black px-3 py-1 text-[10.5px] font-bold text-white">{{ p.get_status_display }}</span>
+            </div>
+
+            <form method="POST" action="/siakad/ta/{{ p.id }}/log/" class="flex flex-wrap gap-2">
+              {% csrf_token %}
+              <input type="text" name="topic" required placeholder="Topik bimbingan (mis. Revisi Bab II)..." class="flex-1 rounded-[10px] border border-black/[0.14] px-3 py-1.5 text-[12px]" />
+              <input type="text" name="notes" placeholder="Catatan singkat..." class="flex-1 rounded-[10px] border border-black/[0.14] px-3 py-1.5 text-[12px]" />
+              <button type="submit" class="rounded-full bg-black px-4 py-1.5 text-[11.5px] font-bold text-white">+ Logbook</button>
+            </form>
+
+            <div class="space-y-1.5">
+              {% for log in p.guidance_logs.all %}
+                <div class="rounded-[10px] bg-[#F7F7F7] px-3 py-2 text-[12px] flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p class="font-bold text-black">{{ log.meeting_date|date:"d M Y" }} — {{ log.topic }}</p>
+                    {% if log.notes %}<p class="text-[11px] text-black/60">{{ log.notes }}</p>{% endif %}
+                    {% if log.advisor_feedback %}<p class="text-[11px] text-[#7523C0] font-semibold">Feedback: {{ log.advisor_feedback }}</p>{% endif %}
+                  </div>
+                  <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold {% if log.is_verified %}bg-[#7523C0] text-white{% else %}bg-black/15 text-black{% endif %}">
+                    {% if log.is_verified %}Terverifikasi ✓{% else %}Menunggu{% endif %}
+                  </span>
+                </div>
+              {% empty %}
+                <p class="text-[11.5px] text-black/45">Belum ada catatan bimbingan.</p>
+              {% endfor %}
+            </div>
+          </div>
+        {% empty %}
+          <p class="py-4 text-center text-[13px] text-black/50">Belum ada pengajuan Skripsi/Magang/KKN.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Checklist Syarat Yudisium -->
+    <section class="lg:col-span-5 rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-4">
+      <h3 class="text-[16px] font-extrabold text-black">Checklist Kelayakan Yudisium</h3>
+      <div class="space-y-2.5">
+        {% for chk in yudisium_checks %}
+          <div class="rounded-[14px] bg-[#F7F7F7] px-4 py-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[13px] font-bold text-black">{{ chk.label }}</p>
+              <p class="text-[11px] text-black/60">{{ chk.detail }}</p>
+            </div>
+            <span class="rounded-full px-3 py-1 text-[10.5px] font-bold {% if chk.ok %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">
+              {% if chk.ok %}OK ✓{% else %}Belum{% endif %}
+            </span>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

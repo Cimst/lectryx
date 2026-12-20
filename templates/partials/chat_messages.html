@@ -1,0 +1,18 @@
+{% for msg in messages_list %}
+  <div class="flex {% if msg.user_id == request.user.id and msg.is_me %}justify-end{% else %}justify-start{% endif %}">
+    <div class="max-w-[80%] rounded-[16px] px-4 py-3 {% if msg.user_id == request.user.id and msg.is_me %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black{% endif %}">
+      <div class="flex items-center justify-between gap-3 text-[10.5px] font-bold opacity-75">
+        <span>{{ msg.sender_name }}</span>
+        <span>{{ msg.created_at|date:"H:i" }}</span>
+      </div>
+      {% if msg.body %}<p class="mt-0.5 text-[13.5px]">{{ msg.body }}</p>{% endif %}
+      {% if msg.attachment %}
+        <a href="/obrolan/attachment/{{ msg.id }}/" class="mt-1.5 inline-flex items-center gap-1 rounded-full bg-black/15 px-3 py-1 text-[11px] font-bold hover:underline">
+          📎 {{ msg.attachment_name }} ↓
+        </a>
+      {% endif %}
+    </div>
+  </div>
+{% empty %}
+  <p class="py-12 text-center text-[13px] text-black/50">Belum ada pesan di ruang ini.</p>
+{% endfor %}

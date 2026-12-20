@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Pindai QR Absensi — Lectryx{% endblock %}
+{% block page_title %}Pindai QR Absensi{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">Khusus Mahasiswa • Valid 10 Detik</span>{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-12 items-start">
+  <!-- Panel Kiri: Kamera Scanner + Input Token -->
+  <section class="lg:col-span-7 rounded-[24px] border border-black/[0.09] bg-white p-6 space-y-5">
+    <div>
+      <h2 class="text-[18px] font-extrabold text-black">Scan Kode QR di Layar Dosen</h2>
+      <p class="text-[12.5px] text-black/60 mt-1">
+        Arahkan kamera ke kode QR dinamis yang ditampilkan dosen. Token hanya berlaku <strong>10 detik</strong> untuk mencegah titip absen.
+      </p>
+    </div>
+
+    <!-- Area Feedback Status -->
+    <div id="scan-feedback" class="hidden rounded-[14px] px-4 py-3 text-[13px] font-bold"></div>
+
+    <!-- Kamera Scanner -->
+    <div class="rounded-[20px] border border-[#7523C0]/20 bg-[#7523C0]/[0.04] p-4 space-y-3">
+      <div id="qr-reader" class="w-full overflow-hidden rounded-[14px] bg-black/5"></div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="start-cam-btn" class="rounded-full bg-[#7523C0] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#611CA3]">
+          Aktifkan Kamera &amp; Pindai QR
+        </button>
+        <button type="button" id="stop-cam-btn" class="hidden rounded-full border border-black/[0.15] bg-white px-4 py-2.5 text-[12.5px] font-bold text-black">
+          Matikan Kamera
+        </button>
+      </div>
+    </div>
+
+    <!-- Fallback Input Token Manual (untuk pengujian di desktop tanpa webcam) -->
+    <form id="manual-token-form" class="space-y-2.5 border-t border-black/[0.08] pt-4">
+      {% csrf_token %}
+      <label class="block text-[12px] font-bold text-black/75">Atau Tempel Token QR Langsung (Uji Coba Desktop)</label>
+      <div class="flex gap-2">
+        <input id="manual-token-input" type="text" placeholder="LTXQR.1.179753200.xxxxxxxx..." required
+               class="flex-1 rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[13px]" />
+        <button type="submit" class="rounded-full bg-black px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-black/85">
+          Kirim Presensi
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Panel Kanan: Riwayat Presensi QR Mahasiswa (Read-Only) -->
+  <section class="lg:col-span-5 rounded-[24px] border border-black/[0.09] bg-white p-6 space-y-4">
+    <div>
+      <h3 class="text-[16px] font-extrabold text-black">Riwayat Presensi QR Anda</h3>
+      <p class="text-[12px] text-black/55 mt-0.5">Data ini bersifat baca-saja (read-only). Perubahan hanya dapat dilakukan oleh Admin.</p>
+    </div>
+    <div id="qr-history-list" class="space-y-2.5">
+      {% for log in recent_qr_logs %}
+        <div class="rounded-[14px] bg-[#F7F7F7] px-4 py-3 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[13.5px] font-bold text-black">{{ log.course.name }}</p>
+            <p class="text-[11px] text-black/55">Pertemuan {{ log.meeting_no }} • {{ log.checked_at|date:"d M Y H:i" }}</p>
+          </div>
+          <span class="rounded-full bg-[#7523C0] px-3 py-1 text-[10.5px] font-bold text-white">{{ log.status }}</span>
+        </div>
+      {% empty %}
+        <p class="py-8 text-center text-[13px] text-black/50">Belum ada presensi via QR Dinamis.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+  (function () {
+    const feedback = document.getElementById("scan-feedback");
+    const form = document.getElementById("manual-token-form");
+    const input = document.getElementById("manual-token-input");
+    const startBtn = document.getElementById("start-cam-btn");
+    const stopBtn = document.getElementById("stop-cam-btn");
+    const csrfToken = form.querySelector("input[name=csrfmiddlewaretoken]").value;
+    let scanner = null;
+    let busy = false;
+
+    function showFeedback(ok, msg) {
+      feedback.classList.remove("hidden", "bg-[#7523C0]/[0.12]", "text-[#7523C0]", "bg-black", "text-white");
+      if (ok) {
+        feedback.classList.add("bg-[#7523C0]/[0.12]", "text-[#7523C0]");
+        feedback.textContent = "✓ " + msg;
+      } else {
+        feedback.classList.add("bg-black", "text-white");
+        feedback.textContent = "✕ " + msg;
+      }
+    }
+
+    function getDeviceFp() {
+      try {
+        let id = localStorage.getItem("lectryx_device_fp");
+        if (!id) {
+          id = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+          localStorage.setItem("lectryx_device_fp", id);
+        }
+        return id;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    async function submitToken(token) {
+      if (busy || !token) return;
+      busy = true;
+      try {
+        const body = new URLSearchParams({ token: token.trim(), device_fp: getDeviceFp() });
+        const res = await fetch("/api/qr/scan/", {
+          method: "POST",
+          headers: { "X-CSRFToken": csrfToken, "Content-Type": "application/x-www-form-urlencoded" },
+          body,
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          showFeedback(true, data.message);
+          setTimeout(() => window.location.reload(), 1200);
+        } else {
+          showFeedback(false, data.error || "Token QR tidak valid atau sudah kedaluwarsa.");
+        }
+      } catch (err) {
+        showFeedback(false, "Gagal menghubungi server presensi.");
+      } finally {
+        setTimeout(() => (busy = false), 1500);
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitToken(input.value);
+    });
+
+    startBtn.addEventListener("click", async () => {
+      try {
+        scanner = new Html5Qrcode("qr-reader");
+        await scanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 230, height: 230 } },
+          (decodedText) => {
+            submitToken(decodedText);
+          }
+        );
+        startBtn.classList.add("hidden");
+        stopBtn.classList.remove("hidden");
+      } catch (err) {
+        showFeedback(false, "Kamera tidak tersedia atau izin kamera ditolak. Gunakan kolom token manual di bawah.");
+      }
+    });
+
+    stopBtn.addEventListener("click", async () => {
+      if (scanner) {
+        await scanner.stop().catch(() => {});
+        scanner = null;
+      }
+      stopBtn.classList.add("hidden");
+      startBtn.classList.remove("hidden");
+    });
+  })();
+</script>
+{% endblock %}

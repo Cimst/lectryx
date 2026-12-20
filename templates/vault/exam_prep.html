@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Persiapan Ujian — Lectryx{% endblock %}
+{% block page_title %}Persiapan Ujian{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-2.5 py-1 text-[11px] font-semibold text-[#7523C0]">Layar Fokus</span>{% endblock %}
+
+{% block content %}
+<div class="space-y-5" x-data="{
+  mode: '{{ mode }}', secondsLeft: 1500, running: false, timerId: null,
+  setPreset(m) { this.pause(); this.secondsLeft = m * 60; },
+  start() { if (this.running) return; this.running = true; this.timerId = setInterval(() => { if (this.secondsLeft > 0) this.secondsLeft--; else this.pause(); }, 1000); },
+  pause() { this.running = false; if (this.timerId) clearInterval(this.timerId); },
+  get formattedTime() { return String(Math.floor(this.secondsLeft/60)).padStart(2,'0') + ':' + String(this.secondsLeft%60).padStart(2,'0'); }
+}">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-1.5 rounded-full bg-[#F7F7F7] p-1 border border-black/[0.08]">
+      <button type="button" @click="mode = 'materi'" :class="mode === 'materi' ? 'bg-[#7523C0] text-white' : 'text-black/70'" class="rounded-full px-4 py-1.5 text-[12px] font-semibold">Materi &amp; Kisi-Kisi</button>
+      <button type="button" @click="mode = 'flashcard'" :class="mode === 'flashcard' ? 'bg-[#7523C0] text-white' : 'text-black/70'" class="rounded-full px-4 py-1.5 text-[12px] font-semibold">Kartu Hafalan ({{ flashcards|length }})</button>
+      <button type="button" @click="mode = 'timer'" :class="mode === 'timer' ? 'bg-[#7523C0] text-white' : 'text-black/70'" class="rounded-full px-4 py-1.5 text-[12px] font-semibold">Timer Fokus Belajar</button>
+    </div>
+    <a href="/archive/" class="rounded-full border border-black/[0.14] px-4 py-1.5 text-[12px] font-semibold">Arsip Semester →</a>
+  </div>
+
+  <div x-show="mode === 'materi'" class="space-y-4">
+    <section class="rounded-[22px] bg-black p-6 text-white flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-[22px] font-extrabold">Kumpulan Materi &amp; Kisi-Kisi {{ tag_filter }}</h2>
+        <p class="text-[13px] text-white/75">Semua slide dan catatan bertag {{ tag_filter }} dirangkum di satu layar fokus.</p>
+      </div>
+      <div class="flex gap-2">
+        <a href="/exam-prep/?tag=%23UTS" class="rounded-full px-5 py-2 text-[12px] font-bold {% if tag_filter == '#UTS' %}bg-[#7523C0] text-white{% else %}bg-white/15 text-white{% endif %}">#UTS</a>
+        <a href="/exam-prep/?tag=%23UAS" class="rounded-full px-5 py-2 text-[12px] font-bold {% if tag_filter == '#UAS' %}bg-[#7523C0] text-white{% else %}bg-white/15 text-white{% endif %}">#UAS</a>
+      </div>
+    </section>
+    {% for row in rendered_items %}
+      <article class="rounded-[20px] border border-black/[0.09] bg-white p-6 space-y-2.5">
+        <span class="rounded-full bg-[#7523C0]/[0.12] px-2.5 py-0.5 text-[11px] font-bold text-[#7523C0]">{{ row.item.course.name }} • P{{ row.item.meeting_no }}</span>
+        <h3 class="text-[18px] font-extrabold text-black">{{ row.item.title }}</h3>
+        {% if row.html %}<div class="markdown-body rounded-[14px] bg-[#F7F7F7] p-4">{{ row.html|safe }}</div>{% endif %}
+      </article>
+    {% empty %}
+      <div class="rounded-[18px] bg-[#F7F7F7] p-8 text-center text-[13px] text-black/55">Belum ada materi bertag {{ tag_filter }}.</div>
+    {% endfor %}
+  </div>
+
+  <div x-show="mode === 'flashcard'" style="display: none;" class="grid gap-5 lg:grid-cols-12">
+    <div class="lg:col-span-8 grid gap-4 sm:grid-cols-2">
+      {% for card in flashcards %}
+        <div x-data="{ flipped: false }" @click="flipped = !flipped" class="cursor-pointer rounded-[20px] border border-black/[0.09] p-5 flex flex-col justify-between min-h-[180px] {% if card.mastered %}bg-[#7523C0]/[0.06]{% else %}bg-white{% endif %}">
+          <span class="text-[10.5px] font-semibold text-[#7523C0]" x-text="flipped ? 'Jawaban' : 'Klik untuk balik'"></span>
+          <div class="py-3">
+            <p x-show="!flipped" class="text-[15px] font-bold text-black">{{ card.front_text }}</p>
+            <p x-show="flipped" style="display: none;" class="text-[13.5px] text-black/80">{{ card.back_text }}</p>
+          </div>
+          <form method="POST" action="/exam-prep/flashcards/{{ card.id }}/toggle/" @click.stop>
+            {% csrf_token %}
+            <button type="submit" class="rounded-full px-3 py-1 text-[11px] font-semibold {% if card.mastered %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black{% endif %}">
+              {% if card.mastered %}Sudah Hafal ✓{% else %}Tandai Hafal{% endif %}
+            </button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="lg:col-span-4 rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3 h-fit">
+      <h3 class="text-[16px] font-extrabold text-black">Tambah Kartu Hafalan</h3>
+      <form method="POST" action="/exam-prep/flashcards/" class="space-y-3">
+        {% csrf_token %}
+        <input type="text" name="front_text" required placeholder="Pertanyaan..." class="w-full rounded-[12px] border border-black/[0.14] px-3 py-2 text-[13px]" />
+        <textarea name="back_text" rows="3" required placeholder="Jawaban..." class="w-full rounded-[12px] border border-black/[0.14] p-3 text-[13px]"></textarea>
+        <button type="submit" class="w-full rounded-full bg-[#7523C0] py-2.5 text-[12.5px] font-semibold text-white">Simpan Kartu</button>
+      </form>
+    </div>
+  </div>
+
+  <div x-show="mode === 'timer'" style="display: none;" class="max-w-lg mx-auto rounded-[24px] border border-black/[0.09] bg-white p-8 text-center space-y-6">
+    <h2 class="text-[20px] font-extrabold text-black">Timer Fokus Belajar</h2>
+    <div class="flex justify-center gap-2">
+      <button type="button" @click="setPreset(25)" class="rounded-full bg-[#7523C0]/[0.12] px-4 py-1.5 text-[12px] font-semibold text-[#7523C0]">Fokus 25m</button>
+      <button type="button" @click="setPreset(50)" class="rounded-full bg-[#7523C0]/[0.12] px-4 py-1.5 text-[12px] font-semibold text-[#7523C0]">Fokus 50m</button>
+      <button type="button" @click="setPreset(5)" class="rounded-full bg-[#F7F7F7] px-4 py-1.5 text-[12px] font-semibold">Istirahat 5m</button>
+    </div>
+    <div class="mx-auto flex size-48 items-center justify-center rounded-full border-[8px] border-[#7523C0] bg-[#7523C0]/[0.05]">
+      <span class="text-[44px] font-extrabold text-black" x-text="formattedTime"></span>
+    </div>
+    <div class="flex justify-center gap-3">
+      <button type="button" @click="running ? pause() : start()" class="rounded-full bg-[#7523C0] px-8 py-3 text-[14px] font-semibold text-white" x-text="running ? 'Jeda' : 'Mulai Fokus'"></button>
+      <button type="button" @click="setPreset(25)" class="rounded-full border border-black/[0.14] px-6 py-3 text-[14px] font-semibold">Reset</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

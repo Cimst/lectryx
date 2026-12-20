@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Sesi QR Absensi Dosen — Lectryx{% endblock %}
+{% block page_title %}Sesi QR Absensi Dosen{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">Khusus Dosen • Rotasi 10 Detik</span>{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-12 items-start">
+  <!-- Panel Kiri: Buka Sesi Perkuliahan -->
+  <section class="lg:col-span-5 rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-4">
+    <div>
+      <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold text-[#7523C0]">HAK AKSES DOSEN</span>
+      <h2 class="mt-2 text-[18px] font-extrabold text-black">Buka Sesi Perkuliahan</h2>
+      <p class="text-[12.5px] text-black/60 mt-1">
+        Dosen hanya dapat membuka sesi dan menampilkan kode QR dinamis di proyektor/layar kelas. Pengelolaan &amp; perubahan data absensi hanya dilakukan oleh Admin.
+      </p>
+    </div>
+
+    <form method="POST" action="/api/qr/sessions/open/" class="space-y-3">
+      {% csrf_token %}
+      <div>
+        <label class="block text-[12px] font-bold mb-1">Pilih Mata Kuliah (Yang Anda Ampu)</label>
+        <select name="course_id" required class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[13px] font-medium">
+          {% for c in courses %}
+            <option value="{{ c.id }}" {% if active_session and active_session.course_id == c.id %}selected{% endif %}>
+              {{ c.code }} — {{ c.name }} ({{ c.schedule_day }})
+            </option>
+          {% empty %}
+            <option value="" disabled selected>Belum ada mata kuliah yang ditugaskan ke akun Anda</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-[12px] font-bold mb-1">Pertemuan Ke-</label>
+        <select name="meeting_no" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[13px] font-medium">
+          {% for m in meetings_range %}
+            <option value="{{ m }}" {% if active_session and active_session.meeting_no == m %}selected{% endif %}>Pertemuan {{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" {% if not courses %}disabled{% endif %} class="w-full rounded-full bg-[#7523C0] py-3 text-[13px] font-bold text-white hover:bg-[#611CA3] shadow-brand transition disabled:opacity-40">
+        Buka Sesi &amp; Tampilkan QR Dinamis
+      </button>
+    </form>
+
+    <div class="rounded-[16px] bg-[#F7F7F7] p-4 space-y-1.5 text-[12px] text-black/70">
+      <p class="font-bold text-black">Keamanan Anti Titip Absen:</p>
+      <p>• Token QR memakai tanda tangan kriptografi <code>HMAC-SHA256</code>.</p>
+      <p>• Token diperbarui otomatis setiap <strong>10 detik</strong>.</p>
+      <p>• Foto QR yang dikirim ke WhatsApp langsung <strong>kedaluwarsa (expired)</strong> setelah 10 detik.</p>
+      <p>• Saat Anda klik <strong>Tutup Sesi</strong>, mahasiswa terdaftar yang belum scan otomatis dicatat <strong>ALPHA</strong>.</p>
+    </div>
+  </section>
+
+  <!-- Panel Kanan: Layar QR Dinamis 10 Detik -->
+  <section class="lg:col-span-7 rounded-[24px] border border-black/[0.09] bg-white p-6 md:p-8 space-y-5">
+    {% if active_session and token_payload %}
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.08] pb-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-[#7523C0] px-3 py-1 text-[10.5px] font-bold text-white">
+            ● SESI AKTIF
+          </span>
+          <h2 class="mt-2 text-[20px] font-extrabold text-black">
+            {{ active_session.course.code }} — {{ active_session.course.name }}
+          </h2>
+          <p class="text-[12.5px] text-black/60">Pertemuan {{ active_session.meeting_no }} • {{ active_session.course.room }}</p>
+        </div>
+        <form method="POST" action="/api/qr/sessions/{{ active_session.id }}/close/" onsubmit="return confirm('Tutup sesi ini? Mahasiswa terdaftar yang belum scan QR akan otomatis dicatat ALPHA.');">
+          {% csrf_token %}
+          <button type="submit" class="rounded-full bg-black px-4 py-2 text-[12px] font-bold text-white hover:bg-black/85">
+            Tutup Sesi &amp; Auto-Alpha
+          </button>
+        </form>
+      </div>
+
+      <div class="flex flex-col items-center text-center space-y-4">
+        <!-- Container QR Code -->
+        <div class="rounded-[24px] border-2 border-[#7523C0]/25 bg-white p-5 shadow-card">
+          <div id="lectryx-qr-canvas" class="flex items-center justify-center min-w-[240px] min-h-[240px]"></div>
+        </div>
+
+        <!-- Countdown 10 Detik -->
+        <div class="w-full max-w-md space-y-2">
+          <div class="flex items-center justify-between text-[12.5px] font-bold">
+            <span class="text-black/70">Token diperbarui otomatis dalam:</span>
+            <span id="qr-countdown-label" class="text-[#7523C0] text-[15px]">{{ token_payload.remaining_seconds }} detik</span>
+          </div>
+          <div class="h-2.5 w-full rounded-full bg-black/[0.08] overflow-hidden">
+            <div id="qr-progress-bar" class="h-full rounded-full bg-[#7523C0] transition-all duration-1000" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Info Token & Counter Scan (Read-Only untuk Dosen) -->
+        <div class="grid w-full max-w-md grid-cols-2 gap-3 pt-1">
+          <div class="rounded-[14px] bg-[#7523C0]/[0.07] p-3.5 text-center">
+            <p class="text-[11px] font-semibold text-black/60">Mahasiswa Hadir (QR)</p>
+            <p id="qr-scanned-count" class="text-[24px] font-extrabold text-[#7523C0]">{{ scanned_count }} / {{ enrolled_count }}</p>
+          </div>
+          <div class="rounded-[14px] bg-[#F7F7F7] p-3.5 text-center">
+            <p class="text-[11px] font-semibold text-black/60">Masa Berlaku Token</p>
+            <p class="text-[24px] font-extrabold text-black">10 dtk</p>
+          </div>
+        </div>
+
+        <div class="w-full max-w-md rounded-[12px] bg-black/[0.04] px-3.5 py-2.5 text-left">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10.5px] font-bold text-black/55">TOKEN DINAMIS SAAT INI (UNTUK UJI MANUAL):</span>
+            <button type="button" id="copy-token-btn" class="text-[11px] font-bold text-[#7523C0] hover:underline">Salin</button>
+          </div>
+          <code id="qr-token-text" class="block truncate text-[11.5px] font-semibold text-black mt-0.5">{{ token_payload.token }}</code>
+        </div>
+      </div>
+    {% else %}
+      <div class="py-16 text-center space-y-3">
+        <div class="mx-auto flex size-16 items-center justify-center rounded-[18px] bg-[#7523C0]/[0.10] text-[#7523C0]">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+        </div>
+        <h3 class="text-[17px] font-extrabold text-black">Belum Ada Sesi Perkuliahan Aktif</h3>
+        <p class="text-[13px] text-black/60 max-w-sm mx-auto">Pilih mata kuliah dan pertemuan di sebelah kiri lalu klik <strong>Buka Sesi &amp; Tampilkan QR Dinamis</strong>.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if active_session and token_payload %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  (function () {
+    const sessionId = {{ active_session.id }};
+    let currentToken = "{{ token_payload.token|escapejs }}";
+    let remaining = {{ token_payload.remaining_seconds }};
+    const ttl = 10;
+
+    const qrEl = document.getElementById("lectryx-qr-canvas");
+    const tokenEl = document.getElementById("qr-token-text");
+    const countLabel = document.getElementById("qr-countdown-label");
+    const progressBar = document.getElementById("qr-progress-bar");
+    const scannedEl = document.getElementById("qr-scanned-count");
+    const copyBtn = document.getElementById("copy-token-btn");
+
+    function renderQR(token) {
+      qrEl.innerHTML = "";
+      new QRCode(qrEl, {
+        text: token,
+        width: 240,
+        height: 240,
+        colorDark: "#000000",
+        colorLight: "#FFFFFF",
+        correctLevel: QRCode.CorrectLevel.M,
+      });
+      tokenEl.textContent = token;
+    }
+
+    async function refreshToken() {
+      try {
+        const res = await fetch(`/api/qr/sessions/${sessionId}/token/`, { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json.ok && json.data) {
+          if (json.data.token !== currentToken) {
+            currentToken = json.data.token;
+            renderQR(currentToken);
+          }
+          remaining = json.data.remaining_seconds;
+          scannedEl.textContent = `${json.data.scanned_count} / ${json.data.enrolled_count}`;
+          updateUI();
+        }
+      } catch (e) {}
+    }
+
+    function updateUI() {
+      countLabel.textContent = `${remaining} detik`;
+      const pct = Math.max(0, Math.min(100, (remaining / ttl) * 100));
+      progressBar.style.width = pct + "%";
+    }
+
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard && navigator.clipboard.writeText(currentToken);
+      copyBtn.textContent = "Tersalin!";
+      setTimeout(() => (copyBtn.textContent = "Salin"), 1200);
+    });
+
+    renderQR(currentToken);
+    updateUI();
+
+    setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        refreshToken();
+      } else {
+        updateUI();
+      }
+    }, 1000);
+  })();
+</script>
+{% endif %}
+{% endblock %}

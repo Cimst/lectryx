@@ -1,0 +1,622 @@
+{% extends "base.html" %}
+{% block title %}Layanan Akademik Kampus — Lectryx{% endblock %}
+{% block page_title %}Layanan Akademik Kampus{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">14 Menu Lengkap</span>{% endblock %}
+
+{% block content %}
+<div
+  class="space-y-5"
+  x-data="{
+    panel: '{{ active_tab }}',
+    utsScore: 84,
+    tugasScore: 88,
+    targetUas: 85,
+    edomSaved: false,
+    qrDone: false,
+    get projectedFinal() {
+      return Math.round((this.tugasScore * 0.3) + (this.utsScore * 0.35) + (this.targetUas * 0.35));
+    },
+    get projectedGrade() {
+      const s = this.projectedFinal;
+      if (s >= 85) return 'A (4.00)';
+      if (s >= 80) return 'A- (3.75)';
+      if (s >= 75) return 'B+ (3.50)';
+      if (s >= 70) return 'B (3.00)';
+      return 'C+ (2.50)';
+    }
+  }"
+>
+  <p class="text-[13.5px] text-black/60">
+    Gunakan menu di bawah ini untuk melihat data akademik, keuangan, nilai, KRS, dan layanan kampus Anda.
+  </p>
+
+  <div class="grid gap-6 lg:grid-cols-12 items-start">
+    <!-- KOLOM KIRI: 14 MENU LENGKAP + PUSAT BANTUAN + FITUR TAMBAHAN -->
+    <div class="lg:col-span-8 space-y-5">
+      <section class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        <!-- 1. Absen QR -->
+        <button type="button" @click="panel = 'qr'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Absen QR</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">Scan QR di kelas</p>
+          </div>
+        </button>
+
+        <!-- 2. Kartu Mahasiswa -->
+        <button type="button" @click="panel = 'ktm'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M14 10h4M14 14h4"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Kartu Mahasiswa</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">KTM &amp; QR Perpus</p>
+          </div>
+        </button>
+
+        <!-- 3. Sinkron Google -->
+        <button type="button" @click="panel = 'google'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Sinkron Google</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">Akun Google &amp; Kelas</p>
+          </div>
+        </button>
+
+        <!-- 4. Lihat KRS -->
+        <button type="button" @click="panel = 'krs'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Lihat KRS</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">{{ course_rows|length }} Matkul Disetujui</p>
+          </div>
+        </button>
+
+        <!-- 5. Pengisian KRS -->
+        <button type="button" @click="panel = 'isi_krs'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Pengisian KRS</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">Pilih kelas baru</p>
+          </div>
+        </button>
+
+        <!-- 6. Hasil KHS -->
+        <button type="button" @click="panel = 'khs'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M9 13l-1 8 4-2 4 2-1-8"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Hasil KHS</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">IPS Semester 3.78</p>
+          </div>
+        </button>
+
+        <!-- 7. Nilai & IPK -->
+        <button type="button" @click="panel = 'ipk'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 19v-6M12 19V5M18 19v-9"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Nilai &amp; IPK</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">Hitung target ujian</p>
+          </div>
+        </button>
+
+        <!-- 8. Rekap Nilai -->
+        <button type="button" @click="panel = 'rekap'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Rekap Nilai</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">Rekap semua nilai</p>
+          </div>
+        </button>
+
+        <!-- 9. Kemajuan Belajar -->
+        <button type="button" @click="panel = 'kemajuan'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Kemajuan Belajar</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">86 / 144 SKS lulus</p>
+          </div>
+        </button>
+
+        <!-- 10. Tugas Akhir -->
+        <button type="button" @click="panel = 'skripsi'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h7a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-7a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h8z"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Tugas Akhir</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">Progres skripsi 3/4</p>
+          </div>
+        </button>
+
+        <!-- 11. Konsultasi Dosen -->
+        <button type="button" @click="panel = 'konsultasi'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Konsultasi Dosen</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">Jadwal bimbingan PA</p>
+          </div>
+        </button>
+
+        <!-- 12. Data Akademik -->
+        <button type="button" @click="panel = 'biodata'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Data Akademik</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">Biodata &amp; status aktif</p>
+          </div>
+        </button>
+
+        <!-- 13. Akreditasi Kampus -->
+        <button type="button" @click="panel = 'akreditasi_kampus'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Akreditasi Kampus</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">SK resmi BAN-PT</p>
+          </div>
+        </button>
+
+        <!-- 14. Akreditasi Prodi -->
+        <button type="button" @click="panel = 'akreditasi_prodi'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-black leading-snug">Akreditasi Prodi</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">Sertifikat prodi</p>
+          </div>
+        </button>
+
+        <!-- 15. Pusat Bantuan (Highlighted Purple Card persis Figma) -->
+        <a href="/bantuan/" class="rounded-[18px] border-2 border-[#7523C0]/30 bg-[#7523C0]/[0.05] p-4 text-center hover:border-[#7523C0] transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
+          <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0] text-white">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 2-2.5 2-2.5 4"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
+          </span>
+          <div>
+            <p class="text-[12.5px] font-bold text-[#7523C0] leading-snug">Pusat Bantuan</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">Panduan untuk pemula</p>
+          </div>
+        </a>
+      </section>
+
+      <!-- BOX BAWAH: FITUR TAMBAHAN, GOOGLE CLASSROOM & LAYANAN CEPAT -->
+      <section class="rounded-[20px] border border-[#7523C0]/[0.16] bg-[#7523C0]/[0.04] p-4 space-y-3">
+        <p class="text-[12.5px] font-bold text-[#7523C0]">Fitur Tambahan, Google Classroom &amp; Layanan Cepat</p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <a href="/kelas/" class="rounded-full bg-[#7523C0] px-3.5 py-2.5 text-center text-[11.5px] font-bold text-white hover:bg-[#611CA3] transition">
+            Ruang Kelas (Classroom)
+          </a>
+          <button type="button" @click="panel = 'ujian'" class="rounded-full bg-[#7523C0]/[0.14] px-3.5 py-2.5 text-center text-[11.5px] font-bold text-[#7523C0] hover:bg-[#7523C0]/[0.22] transition">
+            Kartu Ujian UTS
+          </button>
+          <button type="button" @click="panel = 'surat'" class="rounded-full border border-black/[0.1] bg-white px-3.5 py-2.5 text-center text-[11.5px] font-semibold text-black hover:border-[#7523C0]/40 transition">
+            Surat Kampus
+          </button>
+          <button type="button" @click="panel = 'edom'" class="rounded-full border border-black/[0.1] bg-white px-3.5 py-2.5 text-center text-[11.5px] font-semibold text-black hover:border-[#7523C0]/40 transition">
+            EDOM Dosen
+          </button>
+
+          <a href="/exam-prep/?mode=timer" class="rounded-full border border-black/[0.1] bg-white px-3.5 py-2.5 text-center text-[11.5px] font-semibold text-black hover:border-[#7523C0]/40 transition">
+            Timer Fokus
+          </a>
+          <button type="button" @click="panel = 'beasiswa'" class="rounded-full border border-black/[0.1] bg-white px-3.5 py-2.5 text-center text-[11.5px] font-semibold text-black hover:border-[#7523C0]/40 transition">
+            Beasiswa &amp; Lomba
+          </button>
+          <a href="/notifications/" class="rounded-full bg-black/[0.06] px-3.5 py-2.5 text-center text-[11.5px] font-semibold text-black/80 hover:bg-black/[0.1] transition">
+            Atur Notifikasi
+          </a>
+          <a href="/offline/" class="rounded-full bg-black/[0.06] px-3.5 py-2.5 text-center text-[11.5px] font-semibold text-black/80 hover:bg-black/[0.1] transition">
+            Saat Kosong / Offline
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- KOLOM KANAN: BERITA KAMPUS TERBARU & MISI BELAJAR HARIAN -->
+    <aside class="lg:col-span-4 space-y-5">
+      <!-- Berita Kampus Terbaru -->
+      <article class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-3.5 shadow-card/40">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold tracking-wide text-[#7523C0]">
+          BERITA KAMPUS TERBARU
+        </span>
+        <h2 class="text-[17px] font-extrabold leading-snug text-black">
+          Jadwal UTS Semester Ganjil 2026 &amp; Beasiswa Prestasi
+        </h2>
+        <p class="text-[12.5px] leading-relaxed text-black/60">
+          Pastikan syarat hadir minimal 75% per kelas terpenuhi sebelum mencetak kartu ujian.
+        </p>
+        <button type="button" @click="panel = 'berita'" class="w-full rounded-full border border-black/[0.14] bg-white py-2.5 text-[12.5px] font-bold text-black hover:border-[#7523C0] hover:text-[#7523C0] transition">
+          Baca Semua Berita &rarr;
+        </button>
+      </article>
+
+      <!-- Misi Belajar Harian -->
+      <article class="rounded-[22px] bg-black p-6 text-white space-y-3.5 shadow-card">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#7523C0] px-3 py-1 text-[10.5px] font-bold tracking-wide text-white">
+          MISI BELAJAR HARIAN
+        </span>
+        <h2 class="text-[17px] font-extrabold leading-snug text-white">
+          Rekor Belajar: 5 Hari Berturut
+        </h2>
+        <p class="text-[12.5px] leading-relaxed text-white/75">
+          Kumpulkan poin setiap hari dari mencatat hadir, membaca materi, dan latihan kartu hafalan.
+        </p>
+        <button type="button" @click="panel = 'misi'" class="w-full rounded-full bg-white py-2.5 text-[12.5px] font-bold text-black hover:bg-white/90 transition">
+          Buka Misi Harian &rarr;
+        </button>
+      </article>
+    </aside>
+  </div>
+
+  <!-- MODAL DETAIL INTERAKTIF UNTUK SEMUA 14 MENU + LAYANAN CEPAT -->
+  <div
+    x-show="panel !== ''"
+    x-transition.opacity
+    style="display: none;"
+    class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+    @click.self="panel = ''"
+    @keydown.escape.window="panel = ''"
+  >
+    <div class="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-[24px] border border-black/[0.1] bg-white p-6 shadow-card space-y-4">
+      <div class="flex items-center justify-between border-b border-black/[0.08] pb-3">
+        <h3 class="text-[18px] font-extrabold text-black" x-text="{
+          qr: 'Absen QR di Kelas',
+          ktm: 'Kartu Tanda Mahasiswa Digital',
+          google: 'Sinkron Akun Google & Classroom',
+          krs: 'Daftar Kelas KRS Disetujui',
+          isi_krs: 'Pengisian KRS Semester Aktif',
+          khs: 'Hasil KHS Semester',
+          ipk: 'Simulasi Nilai & Target IPK',
+          rekap: 'Rekap Nilai Akademik',
+          kemajuan: 'Kemajuan Belajar & Progres SKS',
+          skripsi: 'Progres Tugas Akhir / Skripsi',
+          konsultasi: 'Konsultasi Dosen PA',
+          biodata: 'Data Akademik & Status Aktif',
+          akreditasi_kampus: 'Akreditasi Kampus UNU Yogyakarta',
+          akreditasi_prodi: 'Akreditasi Prodi Informatika',
+          ujian: 'Kelayakan Kartu Ujian UTS / UAS',
+          surat: 'Pengajuan Surat Kampus & Izin',
+          edom: 'Evaluasi Dosen oleh Mahasiswa (EDOM)',
+          beasiswa: 'Informasi Beasiswa & Lomba',
+          berita: 'Berita Kampus Terbaru',
+          misi: 'Misi Belajar Harian'
+        }[panel] || 'Detail Layanan'"></h3>
+        <button type="button" @click="panel = ''" class="rounded-full border border-black/[0.12] px-3 py-1 text-[12px] font-bold text-black/70 hover:bg-[#F7F7F7]">Tutup ✕</button>
+      </div>
+
+      <!-- 1. Absen QR -->
+      <div x-show="panel === 'qr'" class="space-y-4">
+        <div class="rounded-[18px] bg-[#7523C0]/[0.06] border border-[#7523C0]/20 p-5 text-center space-y-3">
+          <div class="mx-auto flex size-32 items-center justify-center rounded-[18px] bg-white border border-black/[0.1]">
+            <svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="#7523C0" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>
+          </div>
+          <p class="text-[13px] font-semibold text-black">Arahkan kamera ke QR presensi kelas atau catat hadir cepat di halaman Jadwal &amp; Absen.</p>
+          <div class="flex flex-wrap justify-center gap-2">
+            {% if user_role == 'DOSEN' %}
+              <a href="/absen-qr/dosen/" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-bold text-white">Buka Layar QR Dosen (10 Detik)</a>
+            {% elif user_role == 'ADMIN' %}
+              <a href="/panel-admin/" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-bold text-white">Kelola Absensi di Panel Admin</a>
+            {% else %}
+              <a href="/absen-qr/scan/" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-bold text-white">Buka Scanner QR Kamera</a>
+            {% endif %}
+            <a href="/campus/" class="rounded-full border border-black/[0.14] px-5 py-2 text-[12px] font-bold text-black">Lihat Jadwal &amp; Absen</a>
+          </div>
+          <p x-show="qrDone" class="text-[12px] font-bold text-[#7523C0]">✓ Presensi QR terverifikasi! Lanjutkan pengecekan persentase 75% di menu Jadwal &amp; Absen.</p>
+        </div>
+      </div>
+
+      <!-- 2. KTM Digital -->
+      <div x-show="panel === 'ktm'" class="space-y-4">
+        <div class="rounded-[22px] bg-[#7523C0] p-6 text-white shadow-brand space-y-5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <img src="/static/icons/lectryx-logo-white.png" alt="Lectryx" class="h-[24px] w-[40px] object-contain" />
+              <div>
+                <p class="text-[10px] font-bold opacity-80">KARTU TANDA MAHASISWA DIGITAL</p>
+                <p class="text-[13px] font-extrabold">Universitas Nahdlatul Ulama Yogyakarta</p>
+              </div>
+            </div>
+            <span class="rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold">AKTIF</span>
+          </div>
+          <div class="flex items-end justify-between gap-4">
+            <div>
+              <p class="text-[21px] font-extrabold">{{ request.user.get_full_name|default:request.user.username }}</p>
+              <p class="text-[12.5px] opacity-85">NIM: {{ student_profile.nim|default:"230101001" }} • {{ student_profile.program_study|default:"Informatika — FTI" }}</p>
+              <p class="text-[12px] opacity-75 mt-0.5">{{ request.user.email }}</p>
+            </div>
+            <div class="rounded-[12px] bg-white p-2 text-black text-center">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+              <p class="text-[8.5px] font-bold mt-0.5">QR Perpus</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Sinkron Google -->
+      <div x-show="panel === 'google'" class="space-y-3">
+        <p class="text-[13px] text-black/70">Hubungkan akun Google OAuth 2.0 Anda untuk menarik daftar tugas dari Google Classroom (mode baca-saja / read-only) ke Daftar Tugas Lectryx.</p>
+        <div class="rounded-[14px] bg-[#F7F7F7] p-4 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[13.5px] font-bold">Google Classroom API (Read-Only)</p>
+            <p class="text-[11.5px] text-black/60">100% gratis dengan fallback lokal jika kredensial .env belum diisi.</p>
+          </div>
+          <form method="POST" action="/radar/sync-classroom/">
+            {% csrf_token %}
+            <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-bold text-white">Sinkron Sekarang</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 4. Lihat KRS -->
+      <div x-show="panel === 'krs'" class="space-y-3">
+        <p class="text-[13px] text-black/65">Total terdaftar: <strong>{{ course_rows|length }} mata kuliah ({{ total_sks }} SKS)</strong> pada semester {{ semester.name|default:"Ganjil 2026" }}.</p>
+        <div class="space-y-2">
+          {% for row in course_rows %}
+            <div class="flex flex-wrap items-center justify-between rounded-[12px] bg-[#F7F7F7] px-4 py-3">
+              <div>
+                <p class="text-[13.5px] font-bold">{{ row.course.code }} — {{ row.course.name }}</p>
+                <p class="text-[11.5px] text-black/60">{{ row.course.schedule_day }}, {{ row.course.time_range }} • {{ row.course.room }} • {{ row.course.lecturer_name }}</p>
+              </div>
+              <span class="rounded-full bg-white border border-black/[0.08] px-3 py-1 text-[11px] font-bold">{{ row.course.credits }} SKS</span>
+            </div>
+          {% empty %}
+            <p class="text-[13px] text-black/55">Belum ada mata kuliah terdaftar.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- 5. Pengisian KRS -->
+      <div x-show="panel === 'isi_krs'" class="space-y-3">
+        <p class="text-[13px] text-black/70">Tambahkan kelas baru ke semester aktif langsung dari menu Jadwal Kuliah &amp; Absen (atau melalui Admin LMS di <code>/admin/</code>).</p>
+        <a href="/campus/" class="inline-flex rounded-full bg-[#7523C0] px-5 py-2.5 text-[12.5px] font-bold text-white">Buka Formulir Tambah Kelas &rarr;</a>
+      </div>
+
+      <!-- 6. Hasil KHS -->
+      <div x-show="panel === 'khs'" class="space-y-3">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="rounded-[14px] bg-[#7523C0]/[0.08] p-3.5 text-center"><p class="text-[11px] font-semibold text-black/60">IPS Sementara</p><p class="text-[22px] font-extrabold text-[#7523C0]">3.78</p></div>
+          <div class="rounded-[14px] bg-[#F7F7F7] p-3.5 text-center"><p class="text-[11px] font-semibold text-black/60">SKS Diambil</p><p class="text-[22px] font-extrabold text-black">{{ total_sks }}</p></div>
+          <div class="rounded-[14px] bg-[#F7F7F7] p-3.5 text-center"><p class="text-[11px] font-semibold text-black/60">Status</p><p class="text-[14px] font-extrabold text-black mt-1.5">Aktif</p></div>
+        </div>
+        <p class="text-[11.5px] text-black/55">Catatan MVP: Data KHS di sini bersifat estimasi progres belajar mandiri (bukan transkrip resmi kampus).</p>
+      </div>
+
+      <!-- 7. Nilai & IPK Calculator -->
+      <div x-show="panel === 'ipk'" class="space-y-4">
+        <p class="text-[13px] text-black/65">Hitung perkiraan nilai akhir mata kuliah berdasarkan bobot Tugas (30%), UTS (35%), dan target UAS (35%).</p>
+        <div class="grid sm:grid-cols-3 gap-3">
+          <label class="block"><span class="text-[11.5px] font-semibold">Nilai Tugas</span><input type="number" min="0" max="100" x-model.number="tugasScore" class="mt-1 w-full rounded-[12px] border border-black/[0.14] px-3 py-2 text-[13px]" /></label>
+          <label class="block"><span class="text-[11.5px] font-semibold">Nilai UTS</span><input type="number" min="0" max="100" x-model.number="utsScore" class="mt-1 w-full rounded-[12px] border border-black/[0.14] px-3 py-2 text-[13px]" /></label>
+          <label class="block"><span class="text-[11.5px] font-semibold">Target UAS</span><input type="number" min="0" max="100" x-model.number="targetUas" class="mt-1 w-full rounded-[12px] border border-black/[0.14] px-3 py-2 text-[13px]" /></label>
+        </div>
+        <div class="rounded-[16px] bg-black p-4 text-white flex items-center justify-between">
+          <div><p class="text-[11px] text-white/70">Proyeksi Nilai Akhir</p><p class="text-[24px] font-extrabold" x-text="projectedFinal + ' / 100'"></p></div>
+          <span class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[13px] font-bold" x-text="'Predikat ' + projectedGrade"></span>
+        </div>
+      </div>
+
+      <!-- 8. Rekap Nilai -->
+      <div x-show="panel === 'rekap'" class="space-y-2.5">
+        {% for row in course_rows %}
+          <div class="flex items-center justify-between rounded-[12px] bg-[#F7F7F7] px-4 py-3">
+            <div><p class="text-[13.5px] font-bold">{{ row.course.name }}</p><p class="text-[11px] text-black/55">{{ row.course.code }} • {{ row.course.credits }} SKS</p></div>
+            <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11.5px] font-bold text-[#7523C0]">A- (Estimasi)</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- 9. Kemajuan Belajar -->
+      <div x-show="panel === 'kemajuan'" class="space-y-3">
+        <div class="flex items-center justify-between"><span class="text-[13.5px] font-bold">Total SKS Lulus</span><span class="text-[13.5px] font-extrabold text-[#7523C0]">86 / 144 SKS (60%)</span></div>
+        <div class="h-3 w-full rounded-full bg-black/[0.08] overflow-hidden"><div class="h-full w-[60%] rounded-full bg-[#7523C0]"></div></div>
+        <p class="text-[12.5px] text-black/65">Sisa 58 SKS lagi menuju kelulusan Sarjana Informatika. Semester ini Anda sedang mengambil {{ total_sks }} SKS.</p>
+      </div>
+
+      <!-- 10. Tugas Akhir -->
+      <div x-show="panel === 'skripsi'" class="space-y-2.5">
+        <p class="text-[13px] text-black/65">Progres tahapan Tugas Akhir / Skripsi (3 dari 4 tahap selesai):</p>
+        <div class="space-y-2 text-[13px]">
+          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]">✓ 1. Pengajuan Judul &amp; Pembimbing</div>
+          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]">✓ 2. Seminar Proposal (Sempro)</div>
+          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]">✓ 3. Pengembangan Sistem &amp; Pengujian</div>
+          <div class="rounded-[12px] bg-[#F7F7F7] px-4 py-2.5 font-semibold text-black/70">○ 4. Sidang Pendadaran</div>
+        </div>
+      </div>
+
+      <!-- 11. Konsultasi Dosen -->
+      <div x-show="panel === 'konsultasi'" class="space-y-3">
+        <div class="rounded-[16px] bg-[#F7F7F7] p-4 space-y-1">
+          <p class="text-[14px] font-bold">Dosen Pembimbing Akademik (PA)</p>
+          <p class="text-[12.5px] text-black/65">Jadwal Bimbingan: Kamis, 13.00 – 15.00 WIB • Ruang Dosen FTI Lt. 3</p>
+        </div>
+        <a href="/obrolan/" class="inline-flex rounded-full bg-[#7523C0] px-5 py-2.5 text-[12.5px] font-bold text-white">Kirim Pesan ke Dosen PA &rarr;</a>
+      </div>
+
+      <!-- 12. Data Akademik -->
+      <div x-show="panel === 'biodata'" class="grid sm:grid-cols-2 gap-3 text-[13px]">
+        <div class="rounded-[12px] bg-[#F7F7F7] p-3.5"><p class="text-[11px] text-black/55">Nama Lengkap</p><p class="font-bold">{{ request.user.get_full_name|default:request.user.username }}</p></div>
+        <div class="rounded-[12px] bg-[#F7F7F7] p-3.5"><p class="text-[11px] text-black/55">NIM</p><p class="font-bold">{{ student_profile.nim|default:"230101001" }}</p></div>
+        <div class="rounded-[12px] bg-[#F7F7F7] p-3.5"><p class="text-[11px] text-black/55">Program Studi</p><p class="font-bold">{{ student_profile.program_study|default:"Informatika — FTI UNU Yogyakarta" }}</p></div>
+        <div class="rounded-[12px] bg-[#F7F7F7] p-3.5"><p class="text-[11px] text-black/55">Status Mahasiswa</p><p class="font-bold text-[#7523C0]">Aktif ({{ semester.name|default:"Ganjil 2026" }})</p></div>
+      </div>
+
+      <!-- 13. Akreditasi Kampus -->
+      <div x-show="panel === 'akreditasi_kampus'" class="space-y-2.5">
+        <div class="rounded-[16px] bg-[#7523C0]/[0.07] border border-[#7523C0]/20 p-4">
+          <p class="text-[14px] font-extrabold text-[#7523C0]">Universitas Nahdlatul Ulama Yogyakarta</p>
+          <p class="text-[12.5px] text-black/70 mt-1">Peringkat Akreditasi Institusi: <strong>Baik Sekali (BAN-PT)</strong></p>
+          <p class="text-[11.5px] text-black/55 mt-1">Dokumen SK resmi tersedia melalui Bagian Akademik &amp; Layanan Kemahasiswaan.</p>
+        </div>
+      </div>
+
+      <!-- 14. Akreditasi Prodi -->
+      <div x-show="panel === 'akreditasi_prodi'" class="space-y-2.5">
+        <div class="rounded-[16px] bg-[#7523C0]/[0.07] border border-[#7523C0]/20 p-4">
+          <p class="text-[14px] font-extrabold text-[#7523C0]">Program Studi Informatika — Fakultas Teknologi Informasi</p>
+          <p class="text-[12.5px] text-black/70 mt-1">Status Akreditasi: <strong>Terakreditasi LAM INFOKOM</strong></p>
+          <p class="text-[11.5px] text-black/55 mt-1">Gunakan menu Pengajuan Surat jika memerlukan salinan legalisir sertifikat akreditasi prodi.</p>
+        </div>
+      </div>
+
+      <!-- Kartu Ujian UTS -->
+      <div x-show="panel === 'ujian'" class="space-y-3">
+        <p class="text-[13px] text-black/65">Syarat kelayakan mengikuti ujian adalah kehadiran minimal <strong>75%</strong> per mata kuliah.</p>
+        <div class="grid gap-2.5 sm:grid-cols-2">
+          {% for row in course_rows %}
+            <div class="rounded-[14px] p-3.5 flex items-center justify-between {% if row.summary.alert_uas %}bg-black text-white{% else %}bg-[#F7F7F7] text-black{% endif %}">
+              <div><p class="text-[13px] font-bold">{{ row.course.name }}</p><p class="text-[11px] opacity-75">Kehadiran {{ row.summary.ratio }}%</p></div>
+              <span class="rounded-full px-2.5 py-1 text-[10.5px] font-bold {% if row.summary.alert_uas %}bg-[#7523C0] text-white{% else %}bg-white text-[#7523C0]{% endif %}">{% if row.summary.alert_uas %}&lt;75%{% else %}Layak{% endif %}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Pengajuan Surat Kampus -->
+      <div x-show="panel === 'surat'" class="space-y-4" x-data="{ reqType: 'SURAT_AKTIF' }">
+        <form method="POST" action="/akademik/surat/" enctype="multipart/form-data" class="space-y-3">
+          {% csrf_token %}
+          <select name="req_type" x-model="reqType" class="w-full rounded-[12px] border border-black/[0.14] px-3 py-2 text-[13px]">
+            <option value="SURAT_AKTIF">Surat Keterangan Aktif Kuliah</option>
+            <option value="IZIN">Pengajuan Izin Kuliah (Sinkron Absensi)</option>
+            <option value="SAKIT">Surat Sakit (Sinkron Absensi)</option>
+            <option value="LAINNYA">Surat Pengantar Magang / Riset</option>
+          </select>
+
+          <div x-show="reqType === 'IZIN' || reqType === 'SAKIT'" class="grid sm:grid-cols-2 gap-2.5 rounded-[14px] bg-[#7523C0]/[0.05] border border-[#7523C0]/20 p-3">
+            <div>
+              <label class="block text-[11px] font-bold text-black/70 mb-1">Mata Kuliah Terkait</label>
+              <select name="course_id" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-2.5 py-1.5 text-[12px]">
+                <option value="">— Pilih Mata Kuliah —</option>
+                {% for row in course_rows %}
+                  <option value="{{ row.course.id }}">{{ row.course.code }} — {{ row.course.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-black/70 mb-1">Pertemuan Ke-</label>
+              <select name="meeting_no" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-2.5 py-1.5 text-[12px]">
+                <option value="">— Pilih Pertemuan —</option>
+                {% for m in meetings_range %}
+                  <option value="{{ m }}">Pertemuan {{ m }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <p class="sm:col-span-2 text-[10.5px] text-black/60">Saat Admin menyetujui, status kehadiran pertemuan ini akan otomatis diperbarui menjadi <strong>IZIN / SAKIT</strong>.</p>
+          </div>
+
+          <input type="text" name="subject" required placeholder="Perihal pengajuan surat / izin" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2 text-[13px]" />
+          <textarea name="note" rows="2" placeholder="Keterangan tambahan..." class="w-full rounded-[12px] border border-black/[0.14] p-3 text-[13px]"></textarea>
+          <div>
+            <label class="block text-[11.5px] font-bold text-black/70 mb-1">Lampiran Bukti (Opsional — PDF/JPG/PNG/WEBP, maks 5 MB)</label>
+            <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png,.webp" class="w-full rounded-[12px] border border-black/[0.14] px-3 py-1.5 text-[12px] file:mr-3 file:rounded-full file:border-0 file:bg-[#7523C0]/[0.12] file:px-3 file:py-1 file:text-[11px] file:font-bold file:text-[#7523C0]" />
+          </div>
+          <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12.5px] font-bold text-white">Kirim Pengajuan</button>
+        </form>
+        {% if requests_list %}
+          <div class="space-y-2 pt-2 border-t border-black/[0.08]">
+            <p class="text-[12px] font-bold text-black/70">Riwayat Pengajuan Anda</p>
+            {% for req in requests_list %}
+              <div class="rounded-[12px] bg-[#F7F7F7] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="space-y-0.5">
+                  <p class="text-[13px] font-bold">{{ req.subject }}{% if req.course and req.meeting_no %} <span class="text-[11px] font-semibold text-[#7523C0]">({{ req.course.code }} P{{ req.meeting_no }})</span>{% endif %}</p>
+                  {% if req.note %}<p class="text-[11px] text-black/55">{{ req.note }}</p>{% endif %}
+                  {% if req.status == 'DITOLAK' and req.rejection_reason %}
+                    <p class="text-[11px] font-semibold text-black">Alasan penolakan: {{ req.rejection_reason }}</p>
+                  {% endif %}
+                  {% if req.attachment %}
+                    <a href="/akademik/surat/{{ req.id }}/lampiran/" class="inline-block text-[10.5px] font-bold text-[#7523C0] hover:underline">Lampiran: {{ req.attachment_name }} &darr;</a>
+                  {% endif %}
+                </div>
+                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold {% if req.status == 'SELESAI' %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">{{ req.status }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- EDOM Dosen -->
+      <div x-show="panel === 'edom'" class="space-y-3">
+        <p class="text-[13px] text-black/65">Berikan penilaian anonim atas kualitas perkuliahan semester berjalan. Rekap yang tampil ke Admin hanya berupa nilai rata-rata.</p>
+        {% if user_role == 'MAHASISWA' %}
+          <form method="POST" action="/akademik/edom/" class="space-y-3">
+            {% csrf_token %}
+            <div class="space-y-2.5">
+              {% for er in edom_rows %}
+                <div class="rounded-[12px] bg-[#F7F7F7] px-4 py-3 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p class="text-[13px] font-bold">{{ er.course.name }}{% if er.saved %} <span class="rounded-full bg-[#7523C0]/[0.12] px-2 py-0.5 text-[9.5px] font-bold text-[#7523C0]">Tersimpan</span>{% endif %}</p>
+                      <p class="text-[11px] text-black/55">{{ er.course.lecturer_name }}</p>
+                    </div>
+                    <select name="rating_{{ er.course.id }}" class="rounded-full border border-black/[0.14] bg-white px-3 py-1 text-[11.5px] font-semibold">
+                      <option value="5" {% if er.rating == 5 %}selected{% endif %}>5 — Sangat Baik</option>
+                      <option value="4" {% if er.rating == 4 %}selected{% endif %}>4 — Baik</option>
+                      <option value="3" {% if er.rating == 3 %}selected{% endif %}>3 — Cukup</option>
+                      <option value="2" {% if er.rating == 2 %}selected{% endif %}>2 — Kurang</option>
+                      <option value="1" {% if er.rating == 1 %}selected{% endif %}>1 — Sangat Kurang</option>
+                    </select>
+                  </div>
+                  <input type="text" name="comment_{{ er.course.id }}" value="{{ er.comment }}" maxlength="500" placeholder="Saran singkat (opsional, anonim)..." class="w-full rounded-[10px] border border-black/[0.1] bg-white px-3 py-1.5 text-[12px]" />
+                </div>
+              {% empty %}
+                <p class="text-[12.5px] text-black/55">Belum ada mata kuliah terdaftar untuk dinilai.</p>
+              {% endfor %}
+            </div>
+            {% if edom_rows %}
+              <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12.5px] font-bold text-white hover:bg-[#611CA3]">Simpan Evaluasi EDOM</button>
+            {% endif %}
+          </form>
+        {% else %}
+          <p class="rounded-[12px] bg-[#F7F7F7] p-3.5 text-[12.5px] text-black/65">Pengisian EDOM hanya tersedia untuk peran Mahasiswa. Rekap rata-rata anonim dapat dilihat Admin di Panel Admin.</p>
+        {% endif %}
+      </div>
+
+      <!-- Beasiswa & Lomba -->
+      <div x-show="panel === 'beasiswa'" class="space-y-3">
+        <article class="rounded-[14px] bg-[#F7F7F7] p-4 space-y-1"><span class="rounded-full bg-[#7523C0]/[0.12] px-2.5 py-0.5 text-[10px] font-bold text-[#7523C0]">Beasiswa</span><p class="text-[14px] font-bold">Beasiswa Prestasi Akademik UNU Yogyakarta 2026</p><p class="text-[12px] text-black/65">Minimal IPK 3.50 &amp; melampirkan Surat Keterangan Aktif Kuliah.</p></article>
+        <article class="rounded-[14px] bg-[#F7F7F7] p-4 space-y-1"><span class="rounded-full bg-[#7523C0]/[0.12] px-2.5 py-0.5 text-[10px] font-bold text-[#7523C0]">Kompetisi</span><p class="text-[14px] font-bold">GEMASTIK &amp; Lomba Pengembangan Aplikasi Web</p><p class="text-[12px] text-black/65">Bentuk tim di menu Kerja Kelompok untuk menyiapkan proposal dan prototipe.</p></article>
+      </div>
+
+      <!-- Berita Kampus -->
+      <div x-show="panel === 'berita'" class="space-y-3">
+        <article class="rounded-[14px] bg-[#F7F7F7] p-4 space-y-1"><p class="text-[14px] font-bold">Jadwal UTS Semester Ganjil 2026</p><p class="text-[12.5px] text-black/65">Pastikan kehadiran di setiap mata kuliah minimal 75% sebelum mencetak kartu ujian UTS.</p></article>
+        <article class="rounded-[14px] bg-[#F7F7F7] p-4 space-y-1"><p class="text-[14px] font-bold">Pembukaan Pendaftaran Beasiswa Prestasi</p><p class="text-[12.5px] text-black/65">Mahasiswa aktif dapat mengajukan Surat Keterangan Aktif melalui menu Surat Kampus.</p></article>
+      </div>
+
+      <!-- Misi Belajar Harian -->
+      <div x-show="panel === 'misi'" class="space-y-3">
+        <div class="rounded-[16px] bg-black p-4 text-white flex items-center justify-between">
+          <div><p class="text-[11px] text-white/70">Rekor Aktif Anda</p><p class="text-[20px] font-extrabold">5 Hari Berturut-turut</p></div>
+          <span class="rounded-full bg-[#7523C0] px-3.5 py-1 text-[12px] font-bold">+120 Poin</span>
+        </div>
+        <div class="space-y-2 text-[13px]">
+          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]">✓ Catat kehadiran kuliah hari ini (+30 poin)</div>
+          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]">✓ Baca 1 catatan di Folder Materi (+40 poin)</div>
+          <a href="/exam-prep/?mode=flashcard" class="block rounded-[12px] bg-[#F7F7F7] px-4 py-2.5 font-semibold text-black hover:bg-[#7523C0]/[0.08]">○ Latihan 5 kartu hafalan di Persiapan Ujian (+50 poin) &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

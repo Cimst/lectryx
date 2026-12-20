@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+{% block title %}Kelola Kelas Dosen — Lectryx{% endblock %}
+{% block page_title %}Portal Kelola Kelas Dosen{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">RPS/BAP • Tugas • CBT • Nilai KHS</span>{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Pilih Mata Kuliah yang Diampu -->
+  <section class="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-black/[0.09] bg-white p-4">
+    <div class="flex flex-wrap items-center gap-2">
+      {% for c in courses %}
+        <a href="/dosen/kelas/?course_id={{ c.id }}"
+           class="rounded-full px-4 py-2 text-[12.5px] font-bold transition {% if active_course and active_course.id == c.id %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black hover:bg-[#7523C0]/[0.12]{% endif %}">
+          {{ c.code }} — {{ c.name }}
+        </a>
+      {% empty %}
+        <p class="text-[13px] text-black/55">Belum ada mata kuliah yang ditugaskan ke akun Anda oleh Admin.</p>
+      {% endfor %}
+    </div>
+    {% if user_role == 'DOSEN' %}
+      <a href="/absen-qr/dosen/" class="rounded-full bg-black px-4 py-2 text-[12px] font-bold text-white">Buka QR Absen 10 Detik →</a>
+    {% endif %}
+  </section>
+
+  {% if active_course %}
+  <!-- 1. RPS, Tautan Video Conference & Berita Acara Perkuliahan (BAP) -->
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-4">
+    <div>
+      <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold text-[#7523C0]">SESI 1–16 • RPS &amp; BAP</span>
+      <h2 class="mt-1.5 text-[18px] font-extrabold text-black">RPS, Video Conference &amp; Berita Acara Perkuliahan</h2>
+    </div>
+
+    <form method="POST" action="/dosen/kelas/{{ active_course.id }}/rps-bap/" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 rounded-[16px] bg-[#F7F7F7] p-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-[11px] font-bold mb-1">Pertemuan Ke-</label>
+        <select name="meeting_no" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]">
+          {% for m in meetings_range %}<option value="{{ m }}">Pertemuan {{ m }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-[11px] font-bold mb-1">Topik RPS *</label>
+        <input type="text" name="topic" required placeholder="Contoh: Arsitektur MTV & Django ORM" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold mb-1">Link Kelas Live (Zoom/Meet)</label>
+        <input type="url" name="meeting_url" placeholder="https://meet.google.com/..." class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-[11px] font-bold mb-1">Capaian Pembelajaran (RPS)</label>
+        <input type="text" name="rps_objectives" placeholder="Mahasiswa mampu merancang model relasional..." class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-[11px] font-bold mb-1">Realisasi / Berita Acara Perkuliahan (BAP)</label>
+        <div class="flex gap-2">
+          <input type="text" name="bap_summary" placeholder="Ringkasan materi yang diajarkan hari ini..." class="flex-1 rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+          <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-bold text-white">Simpan</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="grid gap-2.5 sm:grid-cols-2">
+      {% for sp in sessions %}
+        <div class="rounded-[14px] border border-black/[0.08] p-3.5 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-full bg-black px-2.5 py-0.5 text-[10px] font-bold text-white">Pertemuan {{ sp.meeting_no }}</span>
+            {% if sp.meeting_url %}
+              <a href="{{ sp.meeting_url }}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-[#7523C0] hover:underline">Gabung Kelas Live ↗</a>
+            {% endif %}
+          </div>
+          <p class="text-[13.5px] font-extrabold text-black">{{ sp.topic }}</p>
+          {% if sp.rps_objectives %}<p class="text-[11.5px] text-black/60">RPS: {{ sp.rps_objectives }}</p>{% endif %}
+          {% if sp.bap_summary %}<p class="text-[11.5px] font-semibold text-[#7523C0]">BAP: {{ sp.bap_summary }}</p>{% endif %}
+        </div>
+      {% empty %}
+        <p class="text-[12.5px] text-black/50 sm:col-span-2">Belum ada sesi RPS/BAP tersimpan untuk kelas ini.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 2. Tugas Kelas & Penilaian (Assignment Submission & Grading) -->
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-4">
+    <h2 class="text-[18px] font-extrabold text-black">Tugas Kelas &amp; Penilaian (Grading)</h2>
+    <form method="POST" action="/dosen/kelas/{{ active_course.id }}/tugas/create/" class="grid gap-2.5 sm:grid-cols-4 rounded-[16px] bg-[#F7F7F7] p-4">
+      {% csrf_token %}
+      <input type="text" name="title" required placeholder="Judul tugas kelas..." class="sm:col-span-2 rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+      <input type="datetime-local" name="due_date" required class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+      <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-bold text-white">+ Terbitkan Tugas</button>
+      <input type="text" name="description" placeholder="Instruksi pengerjaan tugas..." class="sm:col-span-4 rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+    </form>
+
+    <div class="space-y-4">
+      {% for asg in assignments %}
+        <div class="rounded-[16px] border border-black/[0.08] p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[14.5px] font-extrabold text-black">{{ asg.title }}</p>
+              <p class="text-[11.5px] text-black/60">Tenggat: {{ asg.due_date|date:"d M Y H:i" }} • {{ asg.submissions.count }} jawaban masuk</p>
+            </div>
+            <a href="/dosen/tugas/{{ asg.id }}/plagiarism/" class="rounded-full border border-[#7523C0]/30 bg-[#7523C0]/[0.08] px-3.5 py-1 text-[11px] font-bold text-[#7523C0] hover:bg-[#7523C0] hover:text-white transition">Cek Kemiripan / Plagiarisme</a>
+          </div>
+          {% for sub in asg.submissions.all %}
+            <form method="POST" action="/dosen/tugas/sub/{{ sub.id }}/grade/" class="rounded-[12px] bg-[#F7F7F7] p-3 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+              {% csrf_token %}
+              <div class="min-w-[200px] flex-1">
+                <p class="font-bold text-black">{{ sub.student.get_full_name|default:sub.student.username }}</p>
+                {% if sub.answer_text %}<p class="text-black/70">{{ sub.answer_text|truncatechars:140 }}</p>{% endif %}
+                {% if sub.attachment %}<a href="/kelas/tugas/sub/{{ sub.id }}/download/" class="text-[#7523C0] font-bold hover:underline">Unduh: {{ sub.attachment_name }} ↓</a>{% endif %}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <input type="number" name="rubric_konten" step="1" min="0" max="100" value="{{ sub.rubric_scores.konten|default:'' }}" placeholder="Konten 40%" class="w-24 rounded-[8px] border border-black/[0.14] bg-white px-2 py-1.5 text-[11px]" />
+                <input type="number" name="rubric_kerapian" step="1" min="0" max="100" value="{{ sub.rubric_scores.kerapian|default:'' }}" placeholder="Rapi 30%" class="w-20 rounded-[8px] border border-black/[0.14] bg-white px-2 py-1.5 text-[11px]" />
+                <input type="number" name="rubric_ketepatan" step="1" min="0" max="100" value="{{ sub.rubric_scores.ketepatan|default:'' }}" placeholder="Tepat 30%" class="w-24 rounded-[8px] border border-black/[0.14] bg-white px-2 py-1.5 text-[11px]" />
+                <input type="number" name="score" step="0.5" min="0" max="100" value="{{ sub.score|default:'' }}" placeholder="Atau Skor" class="w-20 rounded-[8px] border border-black/[0.14] bg-white px-2 py-1.5 text-[11.5px] font-bold" />
+                <input type="text" name="feedback" value="{{ sub.feedback }}" placeholder="Feedback..." class="w-32 rounded-[8px] border border-black/[0.14] bg-white px-2 py-1.5 text-[11.5px]" />
+                <button type="submit" class="rounded-full bg-black px-3.5 py-1.5 text-[11px] font-bold text-white">Simpan Nilai</button>
+              </div>
+            </form>
+          {% empty %}
+            <p class="text-[12px] text-black/45">Belum ada mahasiswa yang mengumpulkan tugas ini.</p>
+          {% endfor %}
+        </div>
+      {% empty %}
+        <p class="text-[12.5px] text-black/50">Belum ada tugas yang diterbitkan.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 3. Kuis & Ujian Online (CBT) -->
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-4">
+    <h2 class="text-[18px] font-extrabold text-black">Kuis &amp; Ujian Online (CBT)</h2>
+    <form method="POST" action="/dosen/kelas/{{ active_course.id }}/cbt/create/" class="grid gap-2.5 sm:grid-cols-4 rounded-[16px] bg-[#F7F7F7] p-4">
+      {% csrf_token %}
+      <input type="text" name="title" required placeholder="Judul kuis/ujian CBT..." class="sm:col-span-2 rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+      <input type="number" name="duration_minutes" min="5" max="180" value="20" placeholder="Durasi (menit)" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+      <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-bold text-white">+ Buat Kuis CBT</button>
+      <label class="sm:col-span-4 inline-flex items-center gap-2 text-[12px] font-semibold text-black/75">
+        <input type="checkbox" name="shuffle_questions" checked class="accent-[#7523C0]" /> Acak urutan soal otomatis per mahasiswa
+      </label>
+    </form>
+
+    <div class="space-y-4">
+      {% for qz in quizzes %}
+        <div class="rounded-[16px] border border-black/[0.08] p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[14.5px] font-extrabold text-black">{{ qz.title }}</p>
+              <p class="text-[11.5px] text-black/60">{{ qz.duration_minutes }} menit • {{ qz.questions.count }} soal • {{ qz.attempts.count }} pengerjaan</p>
+            </div>
+          </div>
+
+          <!-- Form Tambah Soal PG / Esai + Gambar + Impor CSV -->
+          <form method="POST" action="/dosen/cbt/{{ qz.id }}/question/" enctype="multipart/form-data" class="rounded-[12px] bg-[#F7F7F7] p-3 space-y-2 text-[12px]">
+            {% csrf_token %}
+            <div class="grid gap-2 sm:grid-cols-5">
+              <select name="q_type" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5 font-semibold">
+                <option value="PG">Pilihan Ganda</option>
+                <option value="ESAI">Esai</option>
+              </select>
+              <input type="text" name="prompt" required placeholder="Tulis pertanyaan soal..." class="sm:col-span-2 rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+              <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="text-[11px]" />
+              <input type="number" name="points" value="10" min="1" max="100" placeholder="Poin" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+            </div>
+            <div class="grid gap-2 sm:grid-cols-5">
+              <input type="text" name="option_a" placeholder="Opsi A" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+              <input type="text" name="option_b" placeholder="Opsi B" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+              <input type="text" name="option_c" placeholder="Opsi C" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+              <input type="text" name="option_d" placeholder="Opsi D" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+              <div class="flex gap-1.5">
+                <select name="correct_option" class="w-16 rounded-[8px] border border-black/[0.14] bg-white px-2 py-1.5 font-bold">
+                  <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                </select>
+                <button type="submit" class="flex-1 rounded-full bg-black px-3 py-1.5 text-[11px] font-bold text-white">+ Soal</button>
+              </div>
+            </div>
+          </form>
+          <form method="POST" action="/dosen/cbt/{{ qz.id }}/import-csv/" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2 text-[11.5px]">
+            {% csrf_token %}
+            <span class="font-bold text-black/65">Impor Soal Massal (CSV):</span>
+            <input type="file" name="csv_file" accept=".csv" required class="text-[11px]" />
+            <button type="submit" class="rounded-full border border-black/[0.16] px-3 py-1 font-bold text-black hover:bg-[#F7F7F7]">Impor CSV</button>
+          </form>
+
+          {% if qz.attempts.all %}
+            <div class="space-y-1.5">
+              {% for att in qz.attempts.all %}
+                <div class="rounded-[10px] bg-[#7523C0]/[0.07] px-3 py-2 text-[11.5px] flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold text-[#7523C0]">
+                    {{ att.student.get_full_name|default:att.student.username }}: {{ att.score|floatformat:0 }}/{{ att.max_score|floatformat:0 }}
+                    {% if att.tab_switch_count > 0 %}• ⚠️ Pindah Tab {{ att.tab_switch_count }}x{% endif %}
+                  </span>
+                  {% if not att.is_graded %}
+                    <form method="POST" action="/dosen/cbt/attempt/{{ att.id }}/grade-essay/" class="flex flex-wrap items-center gap-1.5">
+                      {% csrf_token %}
+                      {% for q in qz.questions.all %}
+                        {% if q.q_type == 'ESAI' %}
+                          <input type="number" name="essay_{{ q.id }}" min="0" max="{{ q.points }}" placeholder="Skor Esai Q{{ q.order }} (maks {{ q.points }})" class="w-36 rounded-[6px] border border-black/[0.14] bg-white px-2 py-1 text-[11px]" />
+                        {% endif %}
+                      {% endfor %}
+                      <button type="submit" class="rounded-full bg-black px-3 py-1 text-[10.5px] font-bold text-white">Simpan Skor Esai</button>
+                    </form>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="text-[12.5px] text-black/50">Belum ada kuis CBT dibuat.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 4. Input Nilai Akhir KHS Mahasiswa -->
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-4">
+    <div>
+      <h2 class="text-[18px] font-extrabold text-black">Input Nilai KHS Mahasiswa ({{ active_course.code }})</h2>
+      <p class="text-[12px] text-black/60">Bobot otomatis: Tugas 25% + UTS 30% + UAS 35% + Kehadiran 10% → otomatis masuk ke KHS &amp; IPK Mahasiswa.</p>
+    </div>
+    <div class="space-y-2.5">
+      {% for row in student_grade_rows %}
+        <form method="POST" action="/dosen/kelas/{{ active_course.id }}/nilai/save/" class="grid gap-2 sm:grid-cols-7 items-center rounded-[14px] bg-[#F7F7F7] px-3.5 py-2.5 text-[12px]">
+          {% csrf_token %}
+          <input type="hidden" name="student_id" value="{{ row.student.id }}" />
+          <div class="sm:col-span-2">
+            <p class="font-bold text-black">{{ row.student.get_full_name|default:row.student.username }}</p>
+            <p class="text-[10.5px] text-black/55">Absen: {{ row.att.ratio }}%{% if row.grade %} • Akhir: <strong>{{ row.grade.final_score }} ({{ row.grade.letter_grade }})</strong>{% endif %}</p>
+          </div>
+          <input type="number" name="tugas_score" step="0.5" min="0" max="100" value="{{ row.grade.tugas_score|default:80 }}" placeholder="Tugas" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+          <input type="number" name="uts_score" step="0.5" min="0" max="100" value="{{ row.grade.uts_score|default:80 }}" placeholder="UTS" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+          <input type="number" name="uas_score" step="0.5" min="0" max="100" value="{{ row.grade.uas_score|default:80 }}" placeholder="UAS" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+          <input type="number" name="kehadiran_score" step="0.5" min="0" max="100" value="{{ row.grade.kehadiran_score|default:row.att.ratio }}" placeholder="Hadir" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+          <button type="submit" class="rounded-full bg-[#7523C0] px-3 py-1.5 text-[11px] font-bold text-white">Simpan</button>
+        </form>
+      {% empty %}
+        <p class="text-[12.5px] text-black/50">Belum ada mahasiswa terdaftar di kelas ini.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 5. Pelacakan Progres Materi (Completion Tracking) -->
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-3">
+    <h2 class="text-[17px] font-extrabold text-black">Pelacakan Progres Baca Materi ({{ active_course.code }})</h2>
+    <div class="space-y-2">
+      {% for item in vault_items %}
+        <div class="rounded-[12px] bg-[#F7F7F7] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+          <div>
+            <p class="font-bold text-black">P{{ item.meeting_no }} — {{ item.title }}</p>
+            <p class="text-[11px] text-black/55">
+              Sudah dibaca oleh:
+              {% for comp in item.completions.all %}{{ comp.student.get_full_name|default:comp.student.username }}{% if not forloop.last %}, {% endif %}{% empty %}Belum ada{% endfor %}
+            </p>
+          </div>
+          <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">{{ item.completions.count }} / {{ active_course.students.count }} Mhs</span>
+        </div>
+      {% empty %}
+        <p class="text-[12.5px] text-black/50">Belum ada materi di Knowledge Vault untuk kelas ini.</p>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Verifikasi Logbook Bimbingan TA/Skripsi -->
+  {% if advised_logs %}
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-3">
+    <h2 class="text-[17px] font-extrabold text-black">Verifikasi Logbook Bimbingan Skripsi / Magang</h2>
+    {% for log in advised_logs %}
+      <form method="POST" action="/siakad/ta/log/{{ log.id }}/verify/" class="rounded-[14px] bg-[#F7F7F7] p-3.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+        {% csrf_token %}
+        <div>
+          <p class="font-bold text-black">{{ log.project.student.get_full_name|default:log.project.student.username }} — {{ log.topic }}</p>
+          <p class="text-black/60">{{ log.project.title }} ({{ log.meeting_date|date:"d M Y" }})</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" name="advisor_feedback" placeholder="Catatan pembimbing..." class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+          <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[11px] font-bold text-white">Verifikasi ✓</button>
+        </div>
+      </form>
+    {% endfor %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

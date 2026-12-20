@@ -1,0 +1,90 @@
+:root {
+  --brand-violet: #7523C0;
+  --pure-white: #FFFFFF;
+  --obsidian-black: #000000;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  background-color: #FFFFFF;
+  color: #000000;
+}
+
+/* Mode Gelap Belajar Malam (W47 — tetap 3 warna: #000000, #7523C0, #FFFFFF) */
+html.lectryx-dark body {
+  background-color: #000000;
+  color: #FFFFFF;
+}
+html.lectryx-dark header,
+html.lectryx-dark aside,
+html.lectryx-dark nav.fixed,
+html.lectryx-dark .bg-white {
+  background-color: #0D0D0D !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html.lectryx-dark .bg-\[\#F7F7F7\],
+html.lectryx-dark .bg-black\/\[0\.03\],
+html.lectryx-dark .bg-black\/\[0\.04\] {
+  background-color: #161616 !important;
+  color: #FFFFFF !important;
+}
+html.lectryx-dark .text-black,
+html.lectryx-dark .text-black\/75,
+html.lectryx-dark .text-black\/70,
+html.lectryx-dark .text-black\/65,
+html.lectryx-dark .text-black\/60,
+html.lectryx-dark .text-black\/58,
+html.lectryx-dark .text-black\/55,
+html.lectryx-dark .text-black\/50 {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.markdown-body h1, .markdown-body h2, .markdown-body h3 {
+  font-weight: 800;
+  margin-top: 0.75rem;
+  margin-bottom: 0.4rem;
+  color: #000000;
+}
+.markdown-body h1 { font-size: 1.25rem; }
+.markdown-body h2 { font-size: 1.05rem; }
+.markdown-body p { margin-bottom: 0.5rem; font-size: 0.875rem; color: rgba(0,0,0,0.8); }
+.markdown-body ul, .markdown-body ol { padding-left: 1.25rem; margin-bottom: 0.5rem; font-size: 0.875rem; }
+.markdown-body ul { list-style-type: disc; }
+.markdown-body ol { list-style-type: decimal; }
+.markdown-body pre {
+  background: #000000;
+  color: #FFFFFF;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  overflow-x: auto;
+  font-size: 0.8rem;
+  margin: 0.6rem 0;
+}
+.markdown-body code {
+  background: rgba(117, 35, 192, 0.12);
+  color: #7523C0;
+  padding: 0.1rem 0.35rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+}
+.markdown-body pre code {
+  background: transparent;
+  color: #FFFFFF;
+  padding: 0;
+}
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.6rem 0;
+  font-size: 0.82rem;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+.markdown-body th {
+  background: rgba(117, 35, 192, 0.08);
+  font-weight: 700;
+}

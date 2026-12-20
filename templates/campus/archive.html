@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Arsip Semester — Lectryx{% endblock %}
+{% block page_title %}Arsip Semester{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-semibold text-[#7523C0]">Semester Berjalan</span>
+        <h2 class="mt-2 text-[22px] font-extrabold text-black">{{ active_semester.name|default:"Belum ada semester aktif" }}</h2>
+        <p class="text-[13px] text-black/60">Semester yang diarsipkan oleh Admin akan terkunci menjadi mode Read-Only namun tetap bisa dicari lewat Cari Cepat.</p>
+      </div>
+      {% if request.user.is_staff and active_semester %}
+        <form method="POST" action="/archive/{{ active_semester.id }}/lock/" onsubmit="return confirm('Arsipkan semester {{ active_semester.name }} menjadi Read-Only?')">
+          {% csrf_token %}
+          <button type="submit" class="rounded-full bg-black px-5 py-2.5 text-[13px] font-semibold text-white">Arsipkan Semester Ini (Admin)</button>
+        </form>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {% for sem in archived_semesters %}
+      <div class="rounded-[20px] border border-black/[0.09] bg-[#F7F7F7] p-5 space-y-3">
+        <span class="rounded-full bg-black px-2.5 py-0.5 text-[10px] font-bold text-white">READ-ONLY</span>
+        <h4 class="text-[18px] font-extrabold text-black">{{ sem.name }}</h4>
+        <div class="flex gap-2">
+          <a href="/campus/?semester_id={{ sem.id }}" class="rounded-full bg-white border border-black/[0.12] px-3.5 py-1.5 text-[12px] font-semibold">Lihat Jadwal</a>
+          <a href="/vault/?semester_id={{ sem.id }}" class="rounded-full bg-[#7523C0]/[0.12] px-3.5 py-1.5 text-[12px] font-semibold text-[#7523C0]">Buka Materi</a>
+        </div>
+      </div>
+    {% empty %}
+      <div class="sm:col-span-3 rounded-[20px] bg-[#F7F7F7] p-8 text-center text-[13px] text-black/55">Belum ada semester yang diarsipkan.</div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

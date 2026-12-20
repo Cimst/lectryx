@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Kalender Kuliah — Lectryx{% endblock %}
+{% block page_title %}Kalender Kuliah{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-2.5 py-1 text-[11px] font-semibold text-[#7523C0]">{{ month_label }}</span>{% endblock %}
+{% block content %}
+<div class="space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-[18px] font-extrabold">{{ month_label }}</h2>
+    <div class="flex gap-2">
+      <a href="/kalender/?year={{ prev_year }}&month={{ prev_month }}" class="rounded-full border border-black/[0.14] px-4 py-1.5 text-[12px] font-semibold">← Sebelumnya</a>
+      <a href="/kalender/" class="rounded-full bg-[#7523C0]/[0.12] px-4 py-1.5 text-[12px] font-semibold text-[#7523C0]">Bulan Ini</a>
+      <a href="/kalender/?year={{ next_year }}&month={{ next_month }}" class="rounded-full border border-black/[0.14] px-4 py-1.5 text-[12px] font-semibold">Berikutnya →</a>
+    </div>
+  </div>
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-4 overflow-x-auto">
+    <div class="min-w-[680px]">
+      <div class="grid grid-cols-7 gap-2 pb-2 text-center text-[11px] font-bold text-black/55"><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div><div>Min</div></div>
+      <div class="space-y-2">
+        {% for week in weeks %}
+          <div class="grid grid-cols-7 gap-2">
+            {% for cell in week %}
+              <div class="min-h-[90px] rounded-[14px] border p-2 space-y-1 {% if cell.is_today %}border-[#7523C0] bg-[#7523C0]/[0.06]{% elif cell.in_month %}border-black/[0.08] bg-white{% else %}border-transparent bg-[#F7F7F7]/60 opacity-45{% endif %}">
+                <span class="text-[12px] font-extrabold {% if cell.is_today %}text-[#7523C0]{% endif %}">{{ cell.date.day }}</span>
+                {% for c in cell.courses|slice:":2" %}<div class="truncate rounded-[6px] bg-[#7523C0]/[0.12] px-1.5 py-0.5 text-[10px] font-semibold text-[#7523C0]">{{ c.name }}</div>{% endfor %}
+                {% for t in cell.tasks|slice:":2" %}<a href="/radar/" class="block truncate rounded-[6px] bg-black px-1.5 py-0.5 text-[10px] font-semibold text-white">• {{ t.title }}</a>{% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

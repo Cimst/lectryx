@@ -1,0 +1,33 @@
+{% extends "public_base.html" %}
+{% block title %}Verifikasi Dokumen Resmi — Lectryx{% endblock %}
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-[#7523C0]/[0.04] px-4 py-12">
+  <div class="w-full max-w-lg rounded-[24px] border border-black/[0.1] bg-white p-8 shadow-card space-y-5">
+    <div class="flex items-center gap-2.5">
+      <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[24px] w-[40px] object-contain" />
+      <span class="text-[20px] font-extrabold text-black">Verifikasi Dokumen Resmi Lectryx</span>
+    </div>
+    {% if doc %}
+      <div class="rounded-[16px] bg-[#7523C0] p-5 text-white space-y-1">
+        <p class="text-[11px] font-bold tracking-wide text-white/80">STATUS KEASLIAN DOKUMEN</p>
+        <p class="text-[20px] font-extrabold">✓ DOKUMEN SAH &amp; TERVERIFIKASI</p>
+        <p class="text-[12px] text-white/85">Kode Verifikasi: <code>{{ doc.verify_code }}</code></p>
+      </div>
+      <div class="space-y-2 text-[13px]">
+        <p><strong>Jenis Dokumen:</strong> {{ doc.get_doc_type_display }}</p>
+        <p><strong>Nama Mahasiswa:</strong> {{ doc.student.get_full_name|default:doc.student.username }}</p>
+        <p><strong>NIM:</strong> {{ doc.student.profile.nim|default:"-" }}</p>
+        <p><strong>Semester:</strong> {{ doc.semester.name|default:"-" }}</p>
+        <p><strong>Ringkasan:</strong> {{ doc.snapshot_summary }}</p>
+        <p><strong>Tanggal Terbit:</strong> {{ doc.issued_at|date:"d M Y H:i" }} WIB</p>
+      </div>
+    {% else %}
+      <div class="rounded-[16px] bg-black p-5 text-white space-y-1">
+        <p class="text-[18px] font-extrabold">✕ DOKUMEN TIDAK DITEMUKAN</p>
+        <p class="text-[12.5px] text-white/75">Kode verifikasi <code>{{ verify_code }}</code> tidak terdaftar pada sistem Lectryx.</p>
+      </div>
+    {% endif %}
+    <a href="/" class="inline-flex rounded-full border border-black/[0.16] px-5 py-2 text-[12.5px] font-bold text-black">Kembali ke Beranda</a>
+  </div>
+</div>
+{% endblock %}

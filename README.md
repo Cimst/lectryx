@@ -1,76 +1,25 @@
-# Lectryx (Lecture + Matrix) — All-in-One Academic Workspace
+# Lectryx (Lecture + Matrix) — Platform LMS Mandiri Berbasis Python Django 5
 
 > **Proyek Pemrograman Web — Prodi Informatika, Fakultas Teknologi Informasi, UNU Yogyakarta (2026)**  
-> Aplikasi web *campus-agnostic* berbasis **Python 3.12 + Flask** untuk mengatasi fragmentasi aplikasi perkuliahan (*app fatigue*) dengan menyatukan jadwal kuliah, penjaga absen 75% UAS, radar tenggat tugas, brankas materi kuliah, kolaborasi kelompok, dan mode persiapan ujian dalam satu ruang kerja terpadu.
+> Migrasi penuh dari Python Flask menuju **Python Django 5.x** sebagai Web LMS Mandiri (tanpa ketergantungan API SIAKAD/EdLink berbayar), dilengkapi **Django Admin**, **Django ORM**, **Django Allauth (Google OAuth 2.0 + Google Classroom API)**, **RBAC 3-Role (Admin, Dosen, Mahasiswa)**, **Absensi QR Dinamis 10 Detik (anti titip absen)**, serta antarmuka 3 warna persis desain Figma (`#7523C0`, `#FFFFFF`, `#000000`).
 
----
-
-## Fitur Utama (8 Modul Terintegrasi)
-1. **Campus Sync Hub (`/campus`)** — Grid jadwal Senin–Sabtu, impor KRS `.csv` & `.ics` atomik (validasi Pydantic v2 + laporan nomor baris galat), pelacak presensi 1-klik (`HADIR | IZIN | SAKIT | ALPHA`) dengan **guard ambang batas <75% UAS**, serta log perubahan jam/ruang kelas.
-2. **Unified Deadline Radar (`/radar`)** — Agregasi tugas (`GCLASSROOM | STUDY_MATRIX | MANUAL`), 3 mode tampilan (**Kanban Board**, **Timeline**, **Urgency Radar**), catatan revisi (`revision_log`), sinkronisasi Google Classroom mode lokal, serta pengingat otomatis **H-3, H-1, Hari-H** via **APScheduler**.
-3. **Academic Knowledge Vault (`/vault`)** — Hierarki `Semester → Mata Kuliah → Pertemuan 1–16`, unggah berkas (`PDF/PPT/DOCX`), tautan eksternal, editor catatan **Markdown** (aman dengan sanitasi `bleach`), dan tagging `#UTS`, `#UAS`, `#Praktikum`, `#Penting`.
-4. **Study Matrix (`/teams`)** — Ruang kerja proyek kelompok dengan otorisasi keanggotaan ketat (`403` untuk non-anggota), undangan tautan/email kampus, pusat tautan Google Docs & GitHub, sub-tugas + PIC + bobot progres otomatis, dan sinkronisasi otomatis ke Deadline Radar anggota.
-5. **Exam Prep Mode & Arsip Semester (`/exam-prep`, `/archive`)** — Layar fokus bebas distraksi filter `#UTS` / `#UAS` per mata kuliah, plus **Arsip Semester 1-Klik** (`is_archived = True`, mode *read-only* namun tetap terindeks pencarian).
-6. **Dashboard Analitik & Workload Meter (`/dashboard`)** — Kelas berlangsung + tombol **Catat Hadir** cepat, 4 KPI utama, grafik **Kepadatan Tugas (7 Hari)**, kartu hitam peringatan **Absen <75%**, 3 tugas terdekat, dan progress ring kelompok.
-7. **Command Palette (`Ctrl+K`) & Quick Capture** — Pencarian instan global lintas mata kuliah, berkas, isi Markdown, tugas, dan tim; serta modal **Catat Cepat (<5 detik)**.
-8. **PWA Offline-Ready & Keamanan** — `manifest.json`, Service Worker (`sw.js`), halaman `/offline`, CSRF protection, hashing password Werkzeug, validasi URL anti-XSS, dan isolasi konfigurasi via `.env`.
-
----
-
-## Desain UI/UX Resmi
-Menggunakan palet ketat 3 warna sesuai desain Figma Lectryx:
-- **Primary Violet**: `#7523C0`
-- **Pure White**: `#FFFFFF`
-- **Obsidian Black**: `#000000`
-- Tipografi: **Plus Jakarta Sans** (responsif Mobile BottomNav + FAB `+` & Desktop Sidebar).
-
----
-
-## Mode 100% Gratis & Open-Source (`USE_FREE`)
-Aplikasi berjalan penuh **tanpa biaya dan tanpa kartu kredit**:
-- **Database default**: SQLite lokal (`instance/lectryx.db`) — otomatis beralih ke PostgreSQL bila `DATABASE_URL` diisi.
-- **Penyimpanan berkas**: Local Disk Storage (`instance/uploads/`).
-- **Notifikasi**: In-App Notification Log + APScheduler lokal.
-
----
-
-## Cara Menjalankan Secara Lokal (Windows PowerShell)
-
+## Cara Menjalankan Lokal (100% Gratis)
 ```powershell
-# 1. Masuk ke folder proyek
 cd D:\lectryx
-
-# 2. (Opsional) Salin template konfigurasi
-Copy-Item .env.example .env
-
-# 3. Jalankan server lokal memakai virtual environment yang sudah terpasang
-.\.venv\Scripts\python.exe wsgi.py
+.\.venv\Scripts\python.exe manage.py runserver
 ```
+Buka **`http://127.0.0.1:8000`** di browser Anda.
 
-Buka browser di **`http://127.0.0.1:5000`**.
+### Portal Login Terpisah & Akun Demo Siap Pakai (Mode Lokal / `DEBUG=true`)
+- **Portal Mahasiswa** (`/auth/login/`): `zaki` / `lectryx2026` (atau `novisa` / `lectryx2026`) → melihat kelas & scan QR absensi 10 detik
+- **Portal Dosen** (`/auth/login/dosen/`): `dosen` / `dosen123` (pengampu `IF304`) atau `dosen_siti` / `dosen123` (pengampu `IF302`) → khusus menampilkan kode QR absensi dinamis 10 detik
+- **Portal Admin** (`/auth/login/admin/`): `admin` / `admin123` → membuat kelas, memasukkan mahasiswa ke kelas yang sesuai (`/panel-admin/`), serta akses penuh `/admin/` Django Admin
 
-### Akun Demo Siap Pakai
-Di halaman Landing atau Login (`/auth/login`), klik tombol **"Masuk Akun Demo (Zaki — Ganjil 2026)"** (atau login manual dengan `zaki@unu-jogja.ac.id` / `lectryx2026` setelah menekan demo 1x).
-
----
-
-## Menjalankan Pengujian Otomatis (`pytest`)
-Mencakup 7 Skenario Pengujian Wajib (Tabel 7 Makalah: T1–T7), PWA/Healthcheck, dan uji keamanan (IDOR, XSS URL, Archive Guard):
-
+## Menjalankan Pengujian Otomatis (`Django TestCase` T1–T21)
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -v
+cd D:\lectryx
+.\.venv\Scripts\python.exe manage.py test lms -v 2
 ```
 
----
-
-## Menjalankan dengan Docker (Opsional)
-
-```powershell
-# Jalankan Lectryx (SQLite lokal + Gunicorn)
-docker build -t lectryx:latest .
-docker run -p 5000:5000 -e SECRET_KEY=rahasia-anda lectryx:latest
-
-# Atau jalankan Lectryx + PostgreSQL lokal via Docker Compose
-docker compose up --build
-```
-# lectryx
+## Slide Presentasi Laporan Hasil Kerja (PPT)
+Tersedia langsung di `D:\lectryx\docs\Presentasi_Lectryx_Django_LMS.pptx`.

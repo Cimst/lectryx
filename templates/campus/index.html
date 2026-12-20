@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Jadwal Kuliah &amp; Absen — Lectryx{% endblock %}
+{% block page_title %}Jadwal Kuliah &amp; Absen{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-2.5 py-1 text-[11px] font-semibold text-[#7523C0]">Batas Absen 75% Aktif</span>{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  {% if semester and semester.is_archived %}
+    <div class="rounded-[14px] bg-black px-5 py-3.5 text-white text-[13px] font-semibold">Mode Arsip (Read-Only) — Semester {{ semester.name }} telah ditutup.</div>
+  {% endif %}
+
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap gap-2">
+      {% for sem in semesters %}
+        <a href="/campus/?semester_id={{ sem.id }}" class="rounded-full px-4 py-1.5 text-[12px] font-semibold {% if semester and sem.id == semester.id %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black/70{% endif %}">
+          {{ sem.name }}{% if sem.is_archived %} (Arsip){% endif %}
+        </a>
+      {% endfor %}
+    </div>
+    {% if request.user.is_staff %}
+      <a href="/admin/lms/course/" target="_blank" class="rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-semibold text-white">Kelola Jadwal di Django Admin ↗</a>
+    {% endif %}
+  </div>
+
+  <!-- Grid Senin–Sabtu -->
+  <section class="grid grid-cols-1 gap-3.5 md:grid-cols-3 lg:grid-cols-6">
+    {% for day_name, entries in schedule_by_day.items %}
+      <div class="rounded-[18px] border border-black/[0.08] bg-[#F7F7F7] p-3.5 space-y-2.5">
+        <p class="text-[12px] font-extrabold uppercase tracking-wide text-black/70">{{ day_name }}</p>
+        {% for entry in entries %}
+          <a href="/campus/?semester_id={{ semester.id }}&course_id={{ entry.course.id }}"
+             class="block rounded-[14px] p-3 transition {% if entry.summary.alert_uas %}bg-black text-white{% elif selected_course and selected_course.id == entry.course.id %}bg-[#7523C0] text-white shadow-brand{% else %}bg-white border border-black/[0.08] text-black{% endif %}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold opacity-80">{{ entry.course.code }}</span>
+              <span class="rounded-full px-2 py-0.5 text-[9px] font-bold {% if entry.summary.alert_uas %}bg-[#7523C0] text-white{% else %}bg-[#7523C0]/[0.12] text-[#7523C0]{% endif %}">{{ entry.summary.ratio }}%</span>
+            </div>
+            <p class="mt-1 text-[13px] font-bold">{{ entry.course.name }}</p>
+            <p class="text-[11px] opacity-75">{{ entry.course.time_range }}</p>
+            <p class="text-[10px] opacity-70">{{ entry.course.room }}</p>
+          </a>
+        {% empty %}
+          <p class="py-4 text-center text-[11px] text-black/40">Tidak ada kelas</p>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </section>
+
+  {% if selected_course %}
+    <section class="rounded-[22px] border border-black/[0.09] bg-white p-5 shadow-card space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <span class="rounded-full bg-[#7523C0]/[0.12] px-2.5 py-0.5 text-[11px] font-bold text-[#7523C0]">{{ selected_course.code }}</span>
+          <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold {% if selected_summary.alert_uas %}bg-black text-white{% else %}bg-[#F7F7F7] text-black/70{% endif %}">
+            {% if selected_summary.alert_uas %}Waspada • Absen &lt;75%{% else %}Status Aman ≥75%{% endif %}
+          </span>
+          <h2 class="mt-1.5 text-[20px] font-extrabold text-black">{{ selected_course.name }}</h2>
+          <p class="text-[12px] text-black/60">{{ selected_course.schedule_day }}, {{ selected_course.time_range }} • {{ selected_course.room }} • {{ selected_course.lecturer_name }}</p>
+        </div>
+        <div class="text-right">
+          <p class="text-[28px] font-extrabold {% if selected_summary.alert_uas %}text-black{% else %}text-[#7523C0]{% endif %}">{{ selected_summary.ratio }}%</p>
+          <p class="text-[11px] text-black/55">{{ selected_summary.hadir }} Hadir / {{ selected_summary.total }} Pertemuan</p>
+        </div>
+      </div>
+
+      <div class="h-2.5 w-full rounded-full bg-black/[0.08] overflow-hidden">
+        <div style="width: {{ selected_summary.ratio }}%" class="h-full rounded-full {% if selected_summary.alert_uas %}bg-black{% else %}bg-[#7523C0]{% endif %}"></div>
+      </div>
+
+      {% if selected_summary.alert_uas %}
+        <div class="rounded-[14px] bg-black p-4 text-white text-[13px] font-semibold">
+          Peringatan Batas UAS (&lt;75%): Rasio kehadiran {{ selected_course.name }} saat ini {{ selected_summary.ratio }}%. Segera kejar kehadiran pada pertemuan berikutnya!
+        </div>
+      {% endif %}
+
+      {% if user_role == 'MAHASISWA' %}
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#7523C0]/20 bg-[#7523C0]/[0.06] px-4 py-3">
+          <p class="text-[12.5px] font-semibold text-black/80">
+            Data kehadiran di bawah bersifat <strong>baca-saja (terkunci)</strong>. Untuk mencatat hadir, pindai kode QR dinamis 10 detik di layar dosen.
+          </p>
+          <a href="/absen-qr/scan/" class="shrink-0 rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-bold text-white hover:bg-[#611CA3]">
+            Pindai QR Absensi &rarr;
+          </a>
+        </div>
+      {% elif user_role == 'DOSEN' %}
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-black/[0.12] bg-[#F7F7F7] px-4 py-3">
+          <p class="text-[12.5px] font-semibold text-black/80">
+            Peran Dosen hanya dapat membuka sesi &amp; menampilkan QR dinamis. Perubahan data absensi hanya dilakukan oleh Admin.
+          </p>
+          <a href="/absen-qr/dosen/" class="shrink-0 rounded-full bg-black px-4 py-2 text-[12px] font-bold text-white">
+            Buka Layar QR Dosen &rarr;
+          </a>
+        </div>
+      {% endif %}
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        {% for row in attendance_rows %}
+          <div class="rounded-[14px] border border-black/[0.08] bg-[#F7F7F7] p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11.5px] font-extrabold text-black">P{{ row.meeting_no }}</span>
+              {% if row.via %}
+                <span class="rounded-full bg-black/[0.06] px-2 py-0.5 text-[9px] font-semibold text-black/60">{{ row.via }}</span>
+              {% endif %}
+            </div>
+
+            {% if user_role == 'ADMIN' %}
+              <div class="grid grid-cols-2 gap-1">
+                {% for opt in attendance_options %}
+                  <button type="button" {% if semester.is_archived %}disabled{% endif %}
+                          onclick="markAttendance({{ selected_course.id }}, {{ row.meeting_no }}, '{{ opt }}')"
+                          class="rounded-full py-1 text-[10px] font-semibold disabled:opacity-40 {% if row.status == opt and opt == 'HADIR' %}bg-[#7523C0] text-white{% elif row.status == opt %}bg-black text-white{% else %}bg-white border border-black/[0.08] text-black/75{% endif %}">
+                    {{ opt|title }}
+                  </button>
+                {% endfor %}
+              </div>
+            {% else %}
+              <!-- Read-Only untuk Mahasiswa & Dosen (Anti Kecurangan) -->
+              <div class="rounded-full py-1.5 px-3 text-center text-[11px] font-bold {% if row.status == 'HADIR' %}bg-[#7523C0] text-white{% elif row.status == 'ALPHA' %}bg-black text-white{% elif row.status %}bg-white border border-black/[0.14] text-black{% else %}bg-white border border-dashed border-black/[0.14] text-black/40{% endif %}">
+                {{ row.status|default:"Belum Tercatat" }}
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function markAttendance(courseId, meetingNo, status) {
+  const fd = new FormData();
+  fd.append("meeting_no", meetingNo);
+  fd.append("status", status);
+  fd.append("csrfmiddlewaretoken", "{{ csrf_token }}");
+  const res = await fetch(`/api/attendance/${courseId}/checkin/`, { method: "POST", body: fd });
+  if (res.ok) window.location.reload();
+}
+</script>
+{% endblock %}

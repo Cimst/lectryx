@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Komunitas &amp; UKM Kampus — Lectryx{% endblock %}
+{% block page_title %}Ruang Komunitas, UKM &amp; Himpunan{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">Lintas Kelas &amp; Organisasi</span>{% endblock %}
+
+{% block content %}
+<div class="grid gap-5 lg:grid-cols-12 items-start">
+  <aside class="lg:col-span-4 space-y-4">
+    <form method="POST" action="/komunitas/create/" class="rounded-[18px] border border-black/[0.09] bg-white p-4 space-y-2.5">
+      {% csrf_token %}
+      <p class="text-[13px] font-extrabold text-black">+ Buat Komunitas / UKM</p>
+      <input type="text" name="name" required placeholder="Nama UKM / Himpunan / Klub..." class="w-full rounded-[10px] border border-black/[0.14] px-3 py-2 text-[12.5px]" />
+      <select name="category" class="w-full rounded-[10px] border border-black/[0.14] px-3 py-2 text-[12.5px]">
+        {% for code, label in categories %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+      </select>
+      <textarea name="description" rows="2" placeholder="Deskripsi singkat..." class="w-full rounded-[10px] border border-black/[0.14] p-2.5 text-[12px]"></textarea>
+      <button type="submit" class="w-full rounded-full bg-[#7523C0] py-2 text-[12px] font-bold text-white">Buat Komunitas</button>
+    </form>
+
+    <div class="space-y-2">
+      {% for c in communities %}
+        <a href="/komunitas/{{ c.id }}/" class="block rounded-[16px] border p-4 {% if selected and selected.id == c.id %}bg-[#7523C0] text-white border-[#7523C0]{% else %}bg-white text-black border-black/[0.09]{% endif %}">
+          <p class="text-[10.5px] font-bold opacity-80">{{ c.get_category_display }} • {{ c.members.count }} anggota</p>
+          <p class="text-[15px] font-extrabold mt-0.5">{{ c.name }}</p>
+        </a>
+      {% empty %}
+        <p class="text-[12.5px] text-black/50 text-center py-4">Belum ada komunitas.</p>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <section class="lg:col-span-8 space-y-4">
+    {% if selected %}
+      <div class="rounded-[20px] bg-black p-6 text-white flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="rounded-full bg-[#7523C0] px-2.5 py-0.5 text-[10px] font-bold">{{ selected.get_category_display }}</span>
+          <h2 class="mt-1.5 text-[22px] font-extrabold">{{ selected.name }}</h2>
+          <p class="text-[12.5px] text-white/80">{{ selected.description|default:"Ruang diskusi & kolaborasi lintas kelas." }}</p>
+        </div>
+        <form method="POST" action="/komunitas/{{ selected.id }}/toggle/">
+          {% csrf_token %}
+          <button type="submit" class="rounded-full {% if selected.id in my_comm_ids %}bg-white text-black{% else %}bg-[#7523C0] text-white{% endif %} px-5 py-2 text-[12px] font-bold">
+            {% if selected.id in my_comm_ids %}✓ Anggota (Keluar){% else %}+ Gabung Komunitas{% endif %}
+          </button>
+        </form>
+      </div>
+
+      {% if selected.id in my_comm_ids or user_role == 'ADMIN' %}
+        <form method="POST" action="/komunitas/{{ selected.id }}/post/" class="rounded-[18px] border border-black/[0.09] bg-white p-4 space-y-2.5">
+          {% csrf_token %}
+          <input type="text" name="title" required placeholder="Judul diskusi / agenda kegiatan..." class="w-full rounded-[10px] border border-black/[0.14] px-3 py-2 text-[13px]" />
+          <textarea name="content" rows="2" required placeholder="Tulis pesan untuk anggota komunitas..." class="w-full rounded-[10px] border border-black/[0.14] p-3 text-[12.5px]"></textarea>
+          <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-1.5 text-[12px] font-bold text-white">Kirim Kiriman</button>
+        </form>
+      {% endif %}
+
+      <div class="space-y-3">
+        {% for p in selected.posts.all %}
+          <article class="rounded-[18px] border border-black/[0.08] bg-white p-5 space-y-1.5">
+            <div class="flex justify-between text-[11px] text-black/55"><span class="font-bold text-[#7523C0]">{{ p.author.get_full_name|default:p.author.username }}</span><span>{{ p.created_at|date:"d M Y H:i" }}</span></div>
+            <h3 class="text-[15px] font-extrabold text-black">{{ p.title }}</h3>
+            <p class="text-[13px] text-black/75">{{ p.content }}</p>
+          </article>
+        {% empty %}
+          <div class="rounded-[16px] bg-[#F7F7F7] p-8 text-center text-[13px] text-black/55">Belum ada diskusi di komunitas ini.</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ team.name }} — Kerja Kelompok{% endblock %}
+{% block page_title %}{{ team.name }}{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <section class="rounded-[22px] bg-[#7523C0] p-6 text-white shadow-brand space-y-4">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <span class="rounded-full bg-white/15 px-3 py-0.5 text-[10px] font-semibold">{{ team.members.count }} Anggota Tim</span>
+        <h2 class="mt-2 text-[22px] font-extrabold">{{ team.name }}</h2>
+        <p class="text-[13px] text-white/80">{{ team.description }}</p>
+      </div>
+      <div class="text-right"><p class="text-[30px] font-extrabold">{{ team.progress_pct }}%</p><p class="text-[11px] text-white/80">Progres Berbobot</p></div>
+    </div>
+    <div class="h-2.5 w-full rounded-full bg-white/25 overflow-hidden"><div style="width: {{ team.progress_pct }}%" class="h-full rounded-full bg-white"></div></div>
+    <div class="flex flex-wrap gap-2">
+      {% if team.docs_url %}<a href="{{ team.docs_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-white px-4 py-2 text-[12px] font-semibold text-black">Google Docs ↗</a>{% endif %}
+      {% if team.github_url %}<a href="{{ team.github_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-white px-4 py-2 text-[12px] font-semibold text-black">GitHub Repo ↗</a>{% endif %}
+    </div>
+  </section>
+
+  <div class="grid gap-5 lg:grid-cols-12">
+    <div class="lg:col-span-8 rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+      <h3 class="text-[16px] font-extrabold">Daftar Sub-Tugas &amp; Penanggung Jawab</h3>
+      {% for sub in team.subtasks.all %}
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-[#F7F7F7] px-4 py-3">
+          <div class="flex items-center gap-3">
+            <form method="POST" action="/teams/{{ team.id }}/subtasks/{{ sub.id }}/toggle/">
+              {% csrf_token %}
+              <button type="submit" class="flex size-8 items-center justify-center rounded-full border-2 font-bold text-[12px] {% if sub.is_done %}bg-[#7523C0] border-[#7523C0] text-white{% else %}border-black/30 bg-white text-transparent{% endif %}">✓</button>
+            </form>
+            <div>
+              <p class="text-[14px] font-bold {% if sub.is_done %}line-through text-black/45{% else %}text-black{% endif %}">{{ sub.title }}</p>
+              <p class="text-[11px] text-black/55">PIC: <strong>{{ sub.pic.get_full_name|default:sub.pic.username }}</strong> • {{ sub.due_date|date:"d M Y" }}</p>
+            </div>
+          </div>
+          <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">Bobot {{ sub.weight }}</span>
+        </div>
+      {% empty %}
+        <p class="py-6 text-center text-[13px] text-black/55">Belum ada sub-tugas.</p>
+      {% endfor %}
+    </div>
+
+    <div class="lg:col-span-4 space-y-4">
+      <div class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+        <h3 class="text-[15px] font-extrabold">Bagi Sub-Tugas Baru</h3>
+        <form method="POST" action="/teams/{{ team.id }}/subtasks/create/" class="space-y-3">
+          {% csrf_token %}
+          <input type="text" name="title" required placeholder="Judul sub-tugas" class="w-full rounded-[12px] border border-black/[0.14] px-3 py-2 text-[13px]" />
+          <select name="pic_user_id" required class="w-full rounded-[12px] border border-black/[0.14] px-3 py-2 text-[13px]">
+            {% for m in team.members.all %}<option value="{{ m.id }}">{{ m.get_full_name|default:m.username }}</option>{% endfor %}
+          </select>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="datetime-local" name="due_date" required class="w-full rounded-[12px] border border-black/[0.14] px-2 py-2 text-[12px]" />
+            <input type="number" name="weight" value="2" min="1" max="10" class="w-full rounded-[12px] border border-black/[0.14] px-3 py-2 text-[13px]" />
+          </div>
+          <button type="submit" class="w-full rounded-full bg-[#7523C0] py-2.5 text-[12px] font-semibold text-white">Simpan &amp; Bagikan</button>
+        </form>
+      </div>
+      <div class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+        <h3 class="text-[14px] font-extrabold">Undang Anggota (Email)</h3>
+        <form method="POST" action="/teams/{{ team.id }}/invite/" class="flex gap-2">
+          {% csrf_token %}
+          <input type="email" name="email" required placeholder="teman@unu-jogja.ac.id" class="flex-1 rounded-[12px] border border-black/[0.14] px-3 py-2 text-[12px]" />
+          <button type="submit" class="rounded-full bg-black px-4 py-2 text-[12px] font-semibold text-white">Undang</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

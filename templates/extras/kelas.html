@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Ruang Kelas — Lectryx{% endblock %}
+{% block page_title %}Ruang Kelas{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">RPS/BAP • Tugas • CBT • Forum • Polling</span>{% endblock %}
+
+{% block content %}
+<div class="grid gap-5 lg:grid-cols-12">
+  <aside class="lg:col-span-4 space-y-2">
+    {% for c in courses %}
+      <a href="/kelas/{{ c.id }}/" class="block rounded-[16px] border p-4 {% if selected_course and selected_course.id == c.id %}bg-[#7523C0] text-white border-[#7523C0]{% else %}bg-white text-black border-black/[0.09]{% endif %}">
+        <p class="text-[11px] font-bold opacity-80">{{ c.code }} • {{ c.schedule_day }}</p>
+        <p class="mt-1 text-[15px] font-extrabold">{{ c.name }}</p>
+        <p class="text-[11.5px] opacity-80">{{ c.lecturer.get_full_name|default:c.lecturer_name }}</p>
+      </a>
+    {% endfor %}
+  </aside>
+
+  <div class="lg:col-span-8 space-y-5">
+    {% if selected_course %}
+      <div class="rounded-[20px] bg-black p-6 text-white flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-[22px] font-extrabold">{{ selected_course.name }}</h2>
+          <p class="text-[13px] text-white/80">{{ selected_course.lecturer.get_full_name|default:selected_course.lecturer_name }} • {{ selected_course.room }} • {{ selected_course.schedule_day }} {{ selected_course.time_range }}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="/obrolan/?channel=course:{{ selected_course.id }}" class="rounded-full bg-white px-4 py-1.5 text-[11.5px] font-bold text-black">Grup Chat Kelas</a>
+          <a href="/vault/course/{{ selected_course.id }}/" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[11.5px] font-bold text-white">Folder Materi</a>
+        </div>
+      </div>
+
+      <!-- 1. RPS, Sesi Pertemuan 1-16, Video Conference & BAP -->
+      {% if session_plans %}
+      <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+        <h3 class="text-[15.5px] font-extrabold text-black">Sesi Perkuliahan (RPS, Kelas Live &amp; BAP)</h3>
+        <div class="grid gap-2.5 sm:grid-cols-2">
+          {% for sp in session_plans %}
+            <div class="rounded-[14px] bg-[#F7F7F7] p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="rounded-full bg-black px-2.5 py-0.5 text-[10px] font-bold text-white">Pertemuan {{ sp.meeting_no }}</span>
+                {% if sp.meeting_url %}
+                  <a href="{{ sp.meeting_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-[#7523C0] px-3 py-0.5 text-[10.5px] font-bold text-white">Gabung Live ↗</a>
+                {% endif %}
+              </div>
+              <p class="text-[13.5px] font-extrabold text-black">{{ sp.topic }}</p>
+              {% if sp.rps_objectives %}<p class="text-[11.5px] text-black/65">{{ sp.rps_objectives }}</p>{% endif %}
+              {% if sp.bap_summary %}<p class="text-[11px] font-semibold text-[#7523C0]">Realisasi BAP: {{ sp.bap_summary }}</p>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- 2. Pengumpulan Tugas & Nilai (Assignment Submission) -->
+      {% if assignment_cards %}
+      <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+        <h3 class="text-[15.5px] font-extrabold text-black">Tugas Kelas &amp; Pengumpulan</h3>
+        {% for card in assignment_cards %}
+          <div class="rounded-[16px] border border-black/[0.08] p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[14.5px] font-extrabold text-black">{{ card.assignment.title }}</p>
+                <p class="text-[11.5px] text-black/60">Tenggat: {{ card.assignment.due_date|date:"d M Y H:i" }}</p>
+              </div>
+              {% if card.submission and card.submission.score is not None %}
+                <span class="rounded-full bg-[#7523C0] px-3.5 py-1 text-[11.5px] font-bold text-white">Nilai: {{ card.submission.score|floatformat:1 }} / {{ card.assignment.max_score }}</span>
+              {% elif card.submission %}
+                <span class="rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">Sudah Dikumpulkan ✓</span>
+              {% else %}
+                <span class="rounded-full bg-black/[0.08] px-3 py-1 text-[11px] font-bold text-black">Belum Dikumpulkan</span>
+              {% endif %}
+            </div>
+            {% if card.assignment.description %}<p class="text-[12.5px] text-black/70">{{ card.assignment.description }}</p>{% endif %}
+            {% if card.submission and card.submission.feedback %}
+              <p class="rounded-[10px] bg-[#7523C0]/[0.08] px-3 py-2 text-[12px] font-semibold text-[#7523C0]">Feedback Dosen: {{ card.submission.feedback }}</p>
+            {% endif %}
+            {% if user_role == 'MAHASISWA' and not semester.is_archived %}
+              <form method="POST" action="/kelas/tugas/{{ card.assignment.id }}/submit/" enctype="multipart/form-data" class="space-y-2 pt-2 border-t border-black/[0.06]">
+                {% csrf_token %}
+                <textarea name="answer_text" rows="2" placeholder="Tulis jawaban tugas atau catatan pengumpulan..." class="w-full rounded-[10px] border border-black/[0.14] p-2.5 text-[12.5px]">{{ card.submission.answer_text|default:"" }}</textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <input type="file" name="attachment" class="text-[11.5px]" />
+                  <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[12px] font-bold text-white">Kumpulkan Tugas</button>
+                </div>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      <!-- 3. Kuis CBT di Kelas Ini -->
+      {% if quizzes %}
+      <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[15.5px] font-extrabold text-black">Kuis &amp; Ujian Online (CBT)</h3>
+          <a href="/cbt/" class="text-[12px] font-bold text-[#7523C0] hover:underline">Lihat Semua →</a>
+        </div>
+        {% for qz in quizzes %}
+          <div class="flex items-center justify-between rounded-[14px] bg-[#F7F7F7] px-4 py-3 text-[13px]">
+            <div><p class="font-bold text-black">{{ qz.title }}</p><p class="text-[11px] text-black/55">{{ qz.duration_minutes }} menit • {{ qz.questions.count }} soal</p></div>
+            {% if user_role == 'MAHASISWA' %}
+              <a href="/cbt/{{ qz.id }}/take/" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[11.5px] font-bold text-white">Kerjakan →</a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      <!-- 4. Polling Cepat Kelas -->
+      <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3" x-data="{ openPoll: false }">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[15.5px] font-extrabold text-black">Polling Kelas</h3>
+          {% if not semester.is_archived %}
+            <button type="button" @click="openPoll = !openPoll" class="rounded-full bg-black px-3.5 py-1 text-[11px] font-bold text-white">+ Buat Polling</button>
+          {% endif %}
+        </div>
+        <form x-show="openPoll" style="display: none;" method="POST" action="/kelas/{{ selected_course.id }}/poll/create/" class="rounded-[14px] bg-[#F7F7F7] p-3.5 space-y-2">
+          {% csrf_token %}
+          <input type="text" name="question" required placeholder="Pertanyaan polling (mis. Jadwal kelas pengganti)..." class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+          <textarea name="options" rows="3" required placeholder="Pilihan 1&#10;Pilihan 2&#10;Pilihan 3" class="w-full rounded-[10px] border border-black/[0.14] bg-white p-2.5 text-[12px]"></textarea>
+          <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[11.5px] font-bold text-white">Terbitkan Polling</button>
+        </form>
+        {% for pc in poll_cards %}
+          <div class="rounded-[14px] bg-[#F7F7F7] p-4 space-y-2">
+            <p class="text-[13.5px] font-extrabold text-black">{{ pc.poll.question }}</p>
+            <div class="space-y-1.5">
+              {% for opt in pc.results %}
+                <form method="POST" action="/kelas/poll/{{ pc.poll.id }}/vote/">
+                  {% csrf_token %}
+                  <input type="hidden" name="option_index" value="{{ opt.index }}" />
+                  <button type="submit" class="w-full text-left rounded-[10px] border bg-white px-3 py-2 text-[12px] {% if pc.my_vote == opt.index %}border-[#7523C0] ring-1 ring-[#7523C0]{% else %}border-black/[0.1]{% endif %}">
+                    <div class="flex justify-between font-semibold"><span>{{ opt.label }}</span><span class="text-[#7523C0]">{{ opt.pct }}% ({{ opt.count }})</span></div>
+                    <div class="mt-1 h-1.5 w-full rounded-full bg-black/[0.08] overflow-hidden"><div class="h-full bg-[#7523C0]" style="width: {{ opt.pct }}%"></div></div>
+                  </button>
+                </form>
+              {% endfor %}
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-[12px] text-black/50">Belum ada polling di kelas ini.</p>
+        {% endfor %}
+      </section>
+
+      <!-- 5. Forum Diskusi Bertingkat (Post + Nested Comments) -->
+      <section class="space-y-3">
+        <form method="POST" action="/kelas/{{ selected_course.id }}/post/" class="rounded-[18px] border border-black/[0.09] bg-white p-4 space-y-3">
+          {% csrf_token %}
+          <input type="text" name="title" required placeholder="Judul pengumuman atau diskusi..." class="w-full rounded-[10px] border border-black/[0.12] px-3 py-2 text-[13px]" />
+          <textarea name="content" rows="2" required placeholder="Tulis pesan untuk forum kelas..." class="w-full rounded-[10px] border border-black/[0.12] p-3 text-[13px]"></textarea>
+          <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[12px] font-semibold text-white">Kirim ke Forum</button>
+        </form>
+
+        {% for post in posts %}
+          <article class="rounded-[18px] border border-black/[0.08] bg-white p-5 space-y-3">
+            <div>
+              <div class="flex justify-between text-[11px] text-black/55"><span class="font-bold text-[#7523C0]">{{ post.author.get_full_name|default:post.author.username }}</span><span>{{ post.created_at|date:"d M Y H:i" }}</span></div>
+              <h3 class="text-[15px] font-bold">{{ post.title }}</h3>
+              <p class="text-[13px] text-black/75 mt-1">{{ post.content }}</p>
+            </div>
+
+            <!-- Daftar Komentar & Balasan Bertingkat -->
+            <div class="space-y-2 border-t border-black/[0.07] pt-3">
+              {% for cmt in post.comments.all %}
+                {% if not cmt.parent_id %}
+                  <div class="rounded-[12px] bg-[#F7F7F7] p-3 text-[12px] space-y-1.5">
+                    <div class="flex justify-between text-[10.5px] text-black/55">
+                      <span class="font-bold text-black">{{ cmt.author.get_full_name|default:cmt.author.username }}</span>
+                      <span>{{ cmt.created_at|date:"d M H:i" }}</span>
+                    </div>
+                    <p class="text-black/80">{{ cmt.content }}</p>
+                    {% for rep in cmt.replies.all %}
+                      <div class="ml-4 border-l-2 border-[#7523C0]/40 pl-3 pt-1 text-[11.5px]">
+                        <span class="font-bold text-[#7523C0]">{{ rep.author.get_full_name|default:rep.author.username }}:</span> {{ rep.content }}
+                      </div>
+                    {% endfor %}
+                    {% if not semester.is_archived %}
+                      <form method="POST" action="/kelas/post/{{ post.id }}/comment/" class="flex gap-1.5 pt-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="parent_id" value="{{ cmt.id }}" />
+                        <input type="text" name="content" required placeholder="Balas komentar ini..." class="flex-1 rounded-full border border-black/[0.12] bg-white px-3 py-1 text-[11.5px]" />
+                        <button type="submit" class="rounded-full bg-black px-3 py-1 text-[10.5px] font-bold text-white">Balas</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+              {% if not semester.is_archived %}
+                <form method="POST" action="/kelas/post/{{ post.id }}/comment/" class="flex gap-2">
+                  {% csrf_token %}
+                  <input type="text" name="content" required placeholder="Tulis komentar diskusi..." class="flex-1 rounded-full border border-black/[0.14] px-3.5 py-1.5 text-[12px]" />
+                  <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[11.5px] font-bold text-white">Komentar</button>
+                </form>
+              {% endif %}
+            </div>
+          </article>
+        {% empty %}
+          <div class="rounded-[16px] bg-[#F7F7F7] p-6 text-center text-[13px] text-black/55">Belum ada kiriman di forum kelas ini.</div>
+        {% endfor %}
+      </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

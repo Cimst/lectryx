@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Keamanan 2FA TOTP — Lectryx{% endblock %}
+{% block page_title %}Autentikasi 2 Langkah (2FA TOTP){% endblock %}
+{% block content %}
+<div class="max-w-xl rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-5">
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-[18px] font-extrabold text-black">Google Authenticator / Authy (RFC 6238)</h2>
+      <p class="text-[12.5px] text-black/60">100% gratis, melindungi akun Anda dengan kode OTP 6 digit tiap 30 detik.</p>
+    </div>
+    <span class="rounded-full px-3 py-1 text-[11px] font-bold {% if profile.totp_enabled %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">
+      {% if profile.totp_enabled %}AKTIF ✓{% else %}NONAKTIF{% endif %}
+    </span>
+  </div>
+
+  <div class="rounded-[16px] bg-[#F7F7F7] p-4 space-y-2 text-[12.5px]">
+    <p class="font-bold text-black">Kunci Rahasia (Base32 Secret):</p>
+    <code class="block rounded-[8px] bg-white border border-black/[0.1] px-3 py-2 font-mono text-[13px] font-bold text-[#7523C0]">{{ profile.totp_secret }}</code>
+    <p class="text-[11px] text-black/55 break-all">URI: <code>{{ otpauth_uri }}</code></p>
+  </div>
+
+  {% if profile.totp_enabled %}
+    <form method="POST" action="/keamanan/2fa/">
+      {% csrf_token %}<input type="hidden" name="action" value="disable" />
+      <button type="submit" class="rounded-full bg-black px-5 py-2.5 text-[12.5px] font-bold text-white">Nonaktifkan 2FA</button>
+    </form>
+  {% else %}
+    <form method="POST" action="/keamanan/2fa/" class="space-y-3">
+      {% csrf_token %}<input type="hidden" name="action" value="enable" />
+      <div>
+        <label class="block text-[12px] font-bold mb-1">Masukkan Kode 6 Digit dari Aplikasi Authenticator</label>
+        <input type="text" name="otp_code" maxlength="6" required placeholder="123456" class="w-full rounded-[12px] border border-black/[0.14] px-4 py-2.5 text-[16px] font-mono tracking-widest" />
+      </div>
+      <button type="submit" class="rounded-full bg-[#7523C0] px-6 py-2.5 text-[13px] font-bold text-white shadow-brand">Aktifkan 2FA Sekarang</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,8 +1,9 @@
 .venv/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
-instance/
 .env
-*.db
+db.sqlite3
+staticfiles/
+media/
 .DS_Store

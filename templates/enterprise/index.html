@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block title %}Akademik Plus (OBE, MBKM, SKPI, E-Library) — Lectryx{% endblock %}
+{% block page_title %}Akademik Plus &amp; Enterprise{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">OBE • MBKM • SKPI • E-Library • BKD • Audit</span>{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-wrap gap-2 border-b border-black/[0.08] pb-3">
+    <a href="/enterprise/?tab=obe" class="rounded-full px-4 py-2 text-[12.5px] font-bold {% if tab == 'obe' %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black{% endif %}">OBE (CPL &amp; CPMK)</a>
+    <a href="/enterprise/?tab=mbkm" class="rounded-full px-4 py-2 text-[12.5px] font-bold {% if tab == 'mbkm' %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black{% endif %}">MBKM &amp; Konversi SKS</a>
+    <a href="/enterprise/?tab=skpi" class="rounded-full px-4 py-2 text-[12.5px] font-bold {% if tab == 'skpi' %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black{% endif %}">SKPI &amp; Poin TAK</a>
+    <a href="/enterprise/?tab=library" class="rounded-full px-4 py-2 text-[12.5px] font-bold {% if tab == 'library' %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black{% endif %}">E-Library Kampus</a>
+    {% if user_role == 'ADMIN' or user_role == 'DOSEN' %}
+      <a href="/enterprise/?tab=bkd" class="rounded-full px-4 py-2 text-[12.5px] font-bold {% if tab == 'bkd' %}bg-black text-white{% else %}bg-[#F7F7F7] text-black{% endif %}">Rekap BKD Dosen</a>
+    {% endif %}
+    {% if user_role == 'ADMIN' %}
+      <a href="/enterprise/?tab=audit" class="rounded-full px-4 py-2 text-[12.5px] font-bold {% if tab == 'audit' %}bg-black text-white{% else %}bg-[#F7F7F7] text-black{% endif %}">Audit Log Sistem</a>
+    {% endif %}
+  </div>
+
+  <!-- TAB 1: OBE (CPL & CPMK) -->
+  {% if tab == 'obe' %}
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-5">
+    <div>
+      <h2 class="text-[18px] font-extrabold text-black">Pemetaan OBE — Capaian Pembelajaran Lulusan (CPL &amp; CPMK)</h2>
+      <p class="text-[12.5px] text-black/60">Pencapaian CPL dihitung otomatis dari nilai mata kuliah yang dipetakan untuk kebutuhan akreditasi prodi.</p>
+    </div>
+    {% if user_role == 'ADMIN' or user_role == 'DOSEN' %}
+      <form method="POST" action="/enterprise/obe/save/" class="grid gap-2.5 sm:grid-cols-4 rounded-[16px] bg-[#F7F7F7] p-4 text-[12px]">
+        {% csrf_token %}
+        <input type="text" name="cpl_code" required placeholder="Kode CPL (CPL-01)" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2" />
+        <input type="text" name="cpl_desc" required placeholder="Deskripsi Capaian Lulusan..." class="sm:col-span-3 rounded-[10px] border border-black/[0.14] bg-white px-3 py-2" />
+        <select name="course_id" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2">
+          <option value="">-- Petakan ke MK (Opsional) --</option>
+          {% for c in courses %}<option value="{{ c.id }}">{{ c.code }} — {{ c.name }}</option>{% endfor %}
+        </select>
+        <input type="text" name="cpmk_code" value="CPMK-1" placeholder="Kode CPMK" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2" />
+        <input type="text" name="cpmk_desc" placeholder="Deskripsi CPMK..." class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2" />
+        <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-2 font-bold text-white">Simpan OBE</button>
+      </form>
+    {% endif %}
+    <div class="grid gap-3 md:grid-cols-2">
+      {% for card in cpl_cards %}
+        <div class="rounded-[16px] border border-black/[0.08] p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-full bg-[#7523C0] px-3 py-0.5 text-[11px] font-bold text-white">{{ card.cpl.code }}</span>
+            {% if card.avg_score is not None %}
+              <span class="rounded-full bg-black px-3 py-0.5 text-[11px] font-bold text-white">Capaian: {{ card.avg_score }}%</span>
+            {% endif %}
+          </div>
+          <p class="text-[13px] font-semibold text-black">{{ card.cpl.description }}</p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            {% for m in card.cpmks %}
+              <span class="rounded-full bg-[#F7F7F7] border border-black/[0.08] px-2.5 py-0.5 text-[10.5px] font-semibold">{{ m.course.code }} • {{ m.code }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-[13px] text-black/50 md:col-span-2">Belum ada pemetaan CPL/CPMK.</p>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- TAB 2: MBKM & KONVERSI SKS -->
+  {% if tab == 'mbkm' %}
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-5">
+    <div>
+      <h2 class="text-[18px] font-extrabold text-black">Program MBKM &amp; Konversi SKS</h2>
+      <p class="text-[12.5px] text-black/60">Ajukan kegiatan MBKM beserta mata kuliah tujuan konversi SKS untuk disetujui Admin.</p>
+    </div>
+    {% if user_role == 'MAHASISWA' %}
+      <form method="POST" action="/enterprise/mbkm/submit/" class="grid gap-2.5 sm:grid-cols-3 rounded-[16px] bg-[#F7F7F7] p-4 text-[12px]">
+        {% csrf_token %}
+        <select name="program_type" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 font-semibold">
+          {% for code, label in mbkm_types %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+        </select>
+        <input type="text" name="partner_org" required placeholder="Mitra / Universitas Tujuan..." class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2" />
+        <input type="number" name="converted_credits" min="1" max="20" value="3" placeholder="SKS Konversi" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2" />
+        <input type="text" name="title" required placeholder="Judul program MBKM..." class="sm:col-span-2 rounded-[10px] border border-black/[0.14] bg-white px-3 py-2" />
+        <select name="target_course_id" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2">
+          <option value="">-- Konversi ke MK (Opsional) --</option>
+          {% for c in courses %}<option value="{{ c.id }}">{{ c.code }} — {{ c.name }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="sm:col-span-3 rounded-full bg-[#7523C0] py-2 font-bold text-white">Ajukan Konversi MBKM</button>
+      </form>
+    {% endif %}
+    <div class="space-y-2.5">
+      {% for m in mbkm_list %}
+        <div class="rounded-[14px] bg-[#F7F7F7] p-4 flex flex-wrap items-center justify-between gap-3 text-[12.5px]">
+          <div>
+            <p class="font-extrabold text-black">{{ m.title }} ({{ m.converted_credits }} SKS)</p>
+            <p class="text-[11.5px] text-black/60">{{ m.student.get_full_name|default:m.student.username }} • {{ m.get_program_type_display }} • Mitra: {{ m.partner_org }}{% if m.target_course %} → {{ m.target_course.code }}{% endif %}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-full px-3 py-1 text-[11px] font-bold {% if m.status == 'DISETUJUI' %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">{{ m.get_status_display }}{% if m.converted_score %} ({{ m.converted_score|floatformat:0 }}){% endif %}</span>
+            {% if user_role == 'ADMIN' and m.status == 'DIAJUKAN' %}
+              <form method="POST" action="/enterprise/mbkm/{{ m.id }}/review/" class="flex items-center gap-1.5">
+                {% csrf_token %}<input type="hidden" name="decision" value="approve" />
+                <input type="number" name="converted_score" value="90" min="0" max="100" class="w-16 rounded-[8px] border border-black/[0.14] bg-white px-2 py-1 text-[11px]" />
+                <button type="submit" class="rounded-full bg-[#7523C0] px-3 py-1 text-[11px] font-bold text-white">Setujui &amp; Konversi</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-[13px] text-black/50">Belum ada pengajuan MBKM.</p>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- TAB 3: SKPI & POIN KEAKTIFAN (TAK/SKP) -->
+  {% if tab == 'skpi' %}
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-[18px] font-extrabold text-black">SKPI &amp; Poin Keaktifan Mahasiswa (TAK/SKP)</h2>
+        <p class="text-[12.5px] text-black/60">Total poin terverifikasi: <strong class="text-[#7523C0]">{{ verified_skpi_points }} / {{ skpi_target }} poin</strong></p>
+      </div>
+      {% if user_role == 'MAHASISWA' %}
+        <a href="/dokumen/pdf/SKPI/" class="rounded-full bg-black px-4 py-2 text-[12px] font-bold text-white">Unduh PDF Resmi SKPI (QR) ↓</a>
+      {% endif %}
+    </div>
+    <div class="h-2.5 w-full rounded-full bg-black/[0.08] overflow-hidden"><div class="h-full bg-[#7523C0]" style="width: {{ skpi_pct }}%"></div></div>
+
+    {% if user_role == 'MAHASISWA' %}
+      <form method="POST" action="/enterprise/skpi/submit/" enctype="multipart/form-data" class="grid gap-2.5 sm:grid-cols-4 rounded-[16px] bg-[#F7F7F7] p-4 text-[12px]">
+        {% csrf_token %}
+        <select name="category" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 font-semibold">
+          {% for code, label in skpi_categories %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+        </select>
+        <input type="text" name="title" required placeholder="Nama lomba / seminar / sertifikasi..." class="sm:col-span-2 rounded-[10px] border border-black/[0.14] bg-white px-3 py-2" />
+        <input type="number" name="points" min="5" max="100" value="25" placeholder="Poin" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2" />
+        <input type="text" name="organizer" placeholder="Penyelenggara..." class="sm:col-span-2 rounded-[10px] border border-black/[0.14] bg-white px-3 py-2" />
+        <input type="file" name="certificate" accept=".pdf,.jpg,.jpeg,.png,.webp" class="text-[11px]" />
+        <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-2 font-bold text-white">Ajukan Poin SKPI</button>
+      </form>
+    {% endif %}
+
+    <div class="space-y-2">
+      {% for a in skpi_list %}
+        <div class="rounded-[14px] bg-[#F7F7F7] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+          <div>
+            <p class="font-bold text-black">{{ a.title }} <span class="text-[#7523C0]">(+{{ a.points }} poin)</span></p>
+            <p class="text-[11px] text-black/60">{{ a.student.get_full_name|default:a.student.username }} • {{ a.get_category_display }}{% if a.organizer %} • {{ a.organizer }}{% endif %}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="rounded-full px-3 py-0.5 text-[10.5px] font-bold {% if a.status == 'TERVERIFIKASI' %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">{{ a.get_status_display }}</span>
+            {% if user_role == 'ADMIN' and a.status == 'MENUNGGU' %}
+              <form method="POST" action="/enterprise/skpi/{{ a.id }}/verify/">
+                {% csrf_token %}<input type="hidden" name="decision" value="approve" />
+                <button type="submit" class="rounded-full bg-[#7523C0] px-3 py-1 text-[11px] font-bold text-white">Verifikasi ✓</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-[13px] text-black/50">Belum ada kegiatan SKPI.</p>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- TAB 4: E-LIBRARY KAMPUS -->
+  {% if tab == 'library' %}
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-[18px] font-extrabold text-black">Perpustakaan Digital &amp; E-Library Kampus</h2>
+      <form method="GET" action="/enterprise/" class="flex gap-2">
+        <input type="hidden" name="tab" value="library" />
+        <input type="text" name="q" value="{{ q_book }}" placeholder="Cari judul / penulis..." class="rounded-full border border-black/[0.14] px-4 py-1.5 text-[12px]" />
+        <button type="submit" class="rounded-full bg-black px-4 py-1.5 text-[12px] font-bold text-white">Cari</button>
+      </form>
+    </div>
+
+    {% if user_role == 'ADMIN' %}
+      <form method="POST" action="/enterprise/library/add/" class="grid gap-2 sm:grid-cols-6 rounded-[14px] bg-[#F7F7F7] p-3.5 text-[12px]">
+        {% csrf_token %}
+        <input type="text" name="isbn" required placeholder="ISBN" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+        <input type="text" name="title" required placeholder="Judul Buku / E-Book" class="sm:col-span-2 rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+        <input type="text" name="author" required placeholder="Penulis" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+        <input type="number" name="total_copies" value="3" min="1" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+        <button type="submit" class="rounded-full bg-[#7523C0] px-3 py-1.5 font-bold text-white">+ Koleksi</button>
+      </form>
+    {% endif %}
+
+    <div class="grid gap-3 md:grid-cols-2">
+      {% for b in books %}
+        <div class="rounded-[16px] border border-black/[0.08] p-4 flex flex-col justify-between gap-3">
+          <div>
+            <span class="rounded-full bg-[#7523C0]/[0.12] px-2.5 py-0.5 text-[10px] font-bold text-[#7523C0]">{{ b.category }} • ISBN {{ b.isbn }}</span>
+            <p class="mt-1 text-[14.5px] font-extrabold text-black">{{ b.title }}</p>
+            <p class="text-[12px] text-black/60">{{ b.author }} • Tersedia: <strong>{{ b.available_copies }}/{{ b.total_copies }}</strong></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            {% if b.ebook_url %}<a href="{{ b.ebook_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full border border-black/[0.15] px-3 py-1 text-[11px] font-bold text-black">Baca E-Book ↗</a>{% endif %}
+            <form method="POST" action="/enterprise/library/{{ b.id }}/borrow/">
+              {% csrf_token %}
+              <button type="submit" {% if b.available_copies == 0 %}disabled{% endif %} class="rounded-full bg-[#7523C0] px-4 py-1 text-[11px] font-bold text-white disabled:opacity-40">Pinjam (7 Hari)</button>
+            </form>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-[13px] text-black/50 md:col-span-2">Belum ada koleksi buku.</p>
+      {% endfor %}
+    </div>
+
+    {% if my_loans %}
+      <div class="border-t border-black/[0.08] pt-4 space-y-2">
+        <p class="text-[13.5px] font-extrabold text-black">Riwayat Peminjaman Saya</p>
+        {% for ln in my_loans %}
+          <div class="rounded-[12px] bg-[#F7F7F7] px-4 py-2.5 flex items-center justify-between text-[12px]">
+            <div><p class="font-bold">{{ ln.book.title }}</p><p class="text-[11px] text-black/55">Tenggat: {{ ln.due_date|date:"d M Y" }} • {{ ln.get_status_display }}</p></div>
+            {% if ln.status == 'DIPINJAM' %}
+              <form method="POST" action="/enterprise/library/loan/{{ ln.id }}/return/">
+                {% csrf_token %}<button type="submit" class="rounded-full bg-black px-3.5 py-1 text-[11px] font-bold text-white">Kembalikan</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <!-- TAB 5: REKAP BKD DOSEN -->
+  {% if tab == 'bkd' %}
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-4">
+    <h2 class="text-[18px] font-extrabold text-black">Rekap Beban Kerja Dosen (BKD) — {{ semester.name|default:"-" }}</h2>
+    <div class="space-y-2.5">
+      {% for row in bkd_rows %}
+        <div class="rounded-[14px] bg-[#F7F7F7] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+          <div>
+            <p class="font-extrabold text-black">{{ row.lecturer.get_full_name|default:row.lecturer.username }} ({{ row.lecturer.profile.nim|default:"-" }})</p>
+            <p class="text-[11.5px] text-black/60">{{ row.courses|length }} kelas diampu: {% for c in row.courses %}{{ c.code }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="rounded-full bg-[#7523C0] px-3 py-1 text-[11px] font-bold text-white">{{ row.total_sks }} SKS</span>
+            <span class="rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">{{ row.status }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- TAB 6: AUDIT LOG SISTEM PENUH -->
+  {% if tab == 'audit' and user_role == 'ADMIN' %}
+  <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-3">
+    <h2 class="text-[18px] font-extrabold text-black">Audit Log Sistem Menyeluruh</h2>
+    <div class="space-y-2">
+      {% for lg in system_logs %}
+        <div class="rounded-[12px] bg-[#F7F7F7] px-4 py-2.5 text-[12px] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="rounded-full bg-black px-2.5 py-0.5 text-[10px] font-bold text-white">{{ lg.action }}</span>
+            <span class="font-bold text-black ml-1.5">{{ lg.target_repr }}</span>
+            {% if lg.detail %}<p class="text-[11px] text-black/60 mt-0.5">{{ lg.detail }}</p>{% endif %}
+          </div>
+          <span class="text-[11px] text-black/55">{{ lg.actor.username|default:"sistem" }} • {{ lg.created_at|date:"d M Y H:i" }}</span>
+        </div>
+      {% empty %}
+        <p class="text-[13px] text-black/50">Belum ada catatan audit sistem.</p>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

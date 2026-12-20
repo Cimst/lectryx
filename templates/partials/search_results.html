@@ -1,0 +1,50 @@
+{% if not courses and not vault_items and not tasks and not teams %}
+  <p class="py-6 text-center text-[13px] text-black/55">Tidak ditemukan hasil untuk "<strong>{{ query }}</strong>".</p>
+{% else %}
+  <div class="space-y-4">
+    {% if vault_items %}
+      <div>
+        <p class="mb-1.5 text-[11px] font-bold uppercase text-[#7523C0]">Folder Materi &amp; Catatan</p>
+        <div class="space-y-1.5">
+          {% for v in vault_items %}
+            <a href="/vault/course/{{ v.course.id }}/?meeting_no={{ v.meeting_no }}" class="flex items-center justify-between rounded-[12px] border border-black/[0.07] px-3 py-2 hover:bg-[#7523C0]/[0.06]">
+              <div>
+                <p class="text-[13px] font-bold text-black">{{ v.title }} {% if v.file_name %}<span class="font-normal text-black/55">({{ v.file_name }})</span>{% endif %}</p>
+                <p class="text-[11px] text-black/55">{{ v.course.name }} • Pertemuan {{ v.meeting_no }}</p>
+              </div>
+              <div class="flex gap-1">
+                {% for tag in v.tag_list %}<span class="rounded-full bg-[#7523C0]/[0.12] px-2 py-0.5 text-[10px] font-semibold text-[#7523C0]">{{ tag }}</span>{% endfor %}
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    {% if courses %}
+      <div>
+        <p class="mb-1.5 text-[11px] font-bold uppercase text-[#7523C0]">Mata Kuliah</p>
+        <div class="space-y-1.5">
+          {% for c in courses %}
+            <a href="/campus/?course_id={{ c.id }}" class="block rounded-[12px] border border-black/[0.07] px-3 py-2 hover:bg-[#7523C0]/[0.06]">
+              <p class="text-[13px] font-bold text-black">{{ c.code }} — {{ c.name }}</p>
+              <p class="text-[11px] text-black/55">{{ c.schedule_day }}, {{ c.time_range }} • {{ c.room }}</p>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    {% if tasks %}
+      <div>
+        <p class="mb-1.5 text-[11px] font-bold uppercase text-[#7523C0]">Daftar Tugas</p>
+        <div class="space-y-1.5">
+          {% for t in tasks %}
+            <a href="/radar/" class="flex items-center justify-between rounded-[12px] border border-black/[0.07] px-3 py-2 hover:bg-[#7523C0]/[0.06]">
+              <p class="text-[13px] font-bold text-black">{{ t.title }}</p>
+              <span class="rounded-full bg-black px-2.5 py-0.5 text-[10px] font-semibold text-white">{{ t.due_badge }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endif %}

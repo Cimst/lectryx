@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Pusat Bantuan &amp; Profil — Lectryx{% endblock %}
+{% block page_title %}Pusat Bantuan &amp; Pengaturan Akun{% endblock %}
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-12">
+  <section class="lg:col-span-5 rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-4">
+    <h2 class="text-[17px] font-extrabold">Profil Akun</h2>
+    <form method="POST" action="/profil/update/" class="space-y-3">
+      {% csrf_token %}
+      <div><label class="block text-[12px] font-semibold mb-1">Nama Lengkap</label><input type="text" name="name" value="{{ request.user.get_full_name|default:request.user.username }}" required class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2 text-[13.5px]" /></div>
+      <div><label class="block text-[12px] font-semibold mb-1">NIM</label><input type="text" name="nim" value="{{ profile.nim }}" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2 text-[13.5px]" /></div>
+      <div><label class="block text-[12px] font-semibold mb-1">Program Studi</label><input type="text" name="program_study" value="{{ profile.program_study }}" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2 text-[13.5px]" /></div>
+      <button type="submit" class="w-full rounded-full bg-[#7523C0] py-2.5 text-[13px] font-semibold text-white">Simpan Profil</button>
+    </form>
+  </section>
+  <section class="lg:col-span-7 space-y-3">
+    <div class="rounded-[22px] bg-[#7523C0] p-6 text-white"><h2 class="text-[20px] font-extrabold">Panduan Lectryx LMS Mandiri</h2><p class="text-[13px] text-white/85 mt-1">Admin mengelola semester, mata kuliah &amp; enrollment lewat Django Admin, sementara Mahasiswa memakai seluruh fitur LMS &amp; Google Classroom Sync.</p></div>
+    <div class="rounded-[16px] border border-black/[0.09] bg-white p-5 space-y-1"><h3 class="text-[14px] font-bold">Bagaimana cara kerja peringatan absen 75%?</h3><p class="text-[13px] text-black/65">Setiap check-in pertemuan 1–16 dihitung otomatis oleh Django ORM. Jika rasio &lt;75%, peringatan muncul di Beranda Mahasiswa dan tercatat di Panel Monitoring Admin.</p></div>
+  </section>
+</div>
+{% endblock %}

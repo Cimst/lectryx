@@ -1,0 +1,47 @@
+{% extends "public_base.html" %}
+{% block title %}Login Orang Tua / Wali — Lectryx{% endblock %}
+{% block content %}
+<div class="min-h-screen grid lg:grid-cols-12 bg-white">
+  <div class="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#7523C0] px-14 py-12 text-white">
+    <a href="/" class="flex items-center gap-3">
+      <img src="/static/icons/lectryx-logo-white.png" alt="Lectryx" class="h-[33px] w-[54px] object-contain" />
+      <span class="text-[28px] font-extrabold tracking-tight text-white">Lectryx</span>
+    </a>
+    <div class="space-y-4">
+      <span class="inline-flex rounded-full bg-black px-3.5 py-1 text-[11px] font-bold text-white">PORTAL ORANG TUA / WALI</span>
+      <h1 class="text-[34px] font-extrabold leading-[1.2]">Pantau Kuliah Putra-Putri Secara Transparan.</h1>
+      <p class="text-[15px] leading-relaxed text-white/85">Akses baca-saja (read-only) untuk memantau tingkat kehadiran kelas, perkembangan IPK/KHS, serta status pembayaran UKT.</p>
+    </div>
+    <p class="text-[12px] text-white/70">© 2026 Lectryx — UNU Yogyakarta</p>
+  </div>
+  <div class="lg:col-span-7 flex items-center justify-center px-6 py-12">
+    <div class="w-full max-w-[440px] space-y-5">
+      <a href="/" class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#7523C0] hover:underline">← Kembali ke Halaman Depan</a>
+      <div>
+        <span class="inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold text-[#7523C0] mb-2">AKSES WALI (READ-ONLY)</span>
+        <h2 class="text-[26px] font-extrabold text-black">Masuk Portal Orang Tua / Wali</h2>
+      </div>
+      <form method="POST" action="/auth/login/wali/" class="space-y-4">
+        {% csrf_token %}
+        <div>
+          <label class="block text-[12px] font-semibold mb-1">Username / Email Wali</label>
+          <input type="text" name="email" required placeholder="wali_zaki" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px]" />
+        </div>
+        <div>
+          <label class="block text-[12px] font-semibold mb-1">Kata Sandi</label>
+          <input type="password" name="password" required placeholder="Masukkan kata sandi" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px]" />
+        </div>
+        <button type="submit" class="w-full rounded-full bg-[#7523C0] py-3 text-[14px] font-semibold text-white shadow-brand hover:bg-[#611CA3]">Masuk sebagai Orang Tua / Wali</button>
+      </form>
+      <div class="pt-3 border-t border-black/[0.08] flex flex-wrap justify-between text-[12.5px] text-black/60">
+        <span>Portal lain:</span>
+        <div class="flex gap-3">
+          <a href="/auth/login/" class="font-bold text-[#7523C0]">Mahasiswa</a>
+          <a href="/auth/login/dosen/" class="font-bold text-black">Dosen</a>
+          <a href="/auth/login/admin/" class="font-bold text-black">Admin</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

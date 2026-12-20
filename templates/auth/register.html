@@ -1,0 +1,35 @@
+{% extends "public_base.html" %}
+{% block title %}Daftar Akun — Lectryx{% endblock %}
+{% block content %}
+<div class="min-h-screen grid lg:grid-cols-12 bg-white">
+  <div class="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#7523C0] px-14 py-12 text-white">
+    <a href="/" class="flex items-center gap-3">
+      <img src="/static/icons/lectryx-logo-white.png" alt="Lectryx" class="h-[33px] w-[54px] object-contain" />
+      <span class="text-[28px] font-extrabold tracking-tight text-white">Lectryx</span>
+    </a>
+    <div class="space-y-4">
+      <h1 class="text-[36px] font-extrabold leading-[1.2]">Satu Akun untuk<br />Seluruh Semester.</h1>
+      <p class="text-[15px] text-white/85">Daftar akun mahasiswa untuk mengakses jadwal LMS, presensi batas 75%, materi, dan tugas kelompok.</p>
+    </div>
+    <p class="text-[12px] text-white/70">© 2026 Lectryx — UNU Yogyakarta</p>
+  </div>
+  <div class="lg:col-span-7 flex items-center justify-center px-6 py-10">
+    <div class="w-full max-w-[450px] space-y-5">
+      <a href="/" class="text-[13px] font-semibold text-[#7523C0]">← Kembali ke Beranda</a>
+      <h2 class="text-[26px] font-extrabold text-black">Daftar Akun Mahasiswa</h2>
+      <form method="POST" action="/auth/register/" class="space-y-3.5">
+        {% csrf_token %}
+        <div><label class="block text-[12px] font-semibold mb-1">Nama Lengkap</label><input type="text" name="name" required class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px]" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-[12px] font-semibold mb-1">NIM</label><input type="text" name="nim" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px]" /></div>
+          <div><label class="block text-[12px] font-semibold mb-1">Program Studi</label><input type="text" name="program_study" value="Informatika" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px]" /></div>
+        </div>
+        <div><label class="block text-[12px] font-semibold mb-1">Email Kampus</label><input type="email" name="email" required class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px]" /></div>
+        <div><label class="block text-[12px] font-semibold mb-1">Kata Sandi (min. 6 karakter)</label><input type="password" name="password" required minlength="6" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px]" /></div>
+        <button type="submit" class="w-full rounded-full bg-[#7523C0] py-3 text-[14px] font-semibold text-white shadow-brand">Daftar &amp; Masuk Beranda</button>
+      </form>
+      <p class="text-center text-[13px] text-black/60">Sudah punya akun? <a href="/auth/login/" class="font-bold text-[#7523C0]">Masuk di sini</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

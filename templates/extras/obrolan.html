@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Obrolan &amp; Grup Kelas — Lectryx{% endblock %}
+{% block page_title %}Obrolan &amp; Grup Kelas{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">Live Sync 3 Detik</span>{% endblock %}
+
+{% block content %}
+<div class="grid gap-5 lg:grid-cols-12 min-h-[520px]">
+  <aside class="lg:col-span-4 rounded-[20px] border border-black/[0.09] bg-[#F7F7F7] p-3.5 space-y-2">
+    {% for ch in channels %}
+      <a href="/obrolan/?ch={{ ch.key|urlencode }}" class="block rounded-[14px] p-3.5 {% if active_channel.key == ch.key %}bg-[#7523C0] text-white{% else %}bg-white text-black{% endif %}">
+        <p class="truncate text-[13.5px] font-bold">{{ ch.title }}</p>
+        <p class="truncate text-[11px] opacity-75">{{ ch.subtitle }}</p>
+      </a>
+    {% endfor %}
+  </aside>
+  <section class="lg:col-span-8 rounded-[20px] border border-black/[0.09] bg-white flex flex-col justify-between overflow-hidden">
+    <div class="border-b border-black/[0.08] px-5 py-4 flex items-center justify-between">
+      <div>
+        <h2 class="text-[16px] font-extrabold">{{ active_channel.title }}</h2>
+        <p class="text-[12px] text-black/55">{{ active_channel.subtitle }}</p>
+      </div>
+      <span class="rounded-full bg-[#7523C0]/[0.10] px-2.5 py-0.5 text-[10px] font-bold text-[#7523C0]">● Aktif</span>
+    </div>
+    <div id="chat-feed"
+         class="flex-1 p-5 space-y-3 overflow-y-auto max-h-[380px]"
+         hx-get="/obrolan/messages/?channel={{ active_channel.key|urlencode }}"
+         hx-trigger="every 3s"
+         hx-swap="innerHTML">
+      {% include "partials/chat_messages.html" with messages_list=chat_messages %}
+    </div>
+    <form method="POST" action="/obrolan/kirim/" enctype="multipart/form-data" class="border-t border-black/[0.08] p-3.5 flex flex-wrap items-center gap-2">
+      {% csrf_token %}
+      <input type="hidden" name="channel_key" value="{{ active_channel.key }}" />
+      <input type="text" name="body" placeholder="Tulis pesan ke grup kelas..." class="flex-1 min-w-[180px] rounded-full border border-black/[0.14] px-4 py-2 text-[13px]" />
+      <label class="cursor-pointer rounded-full border border-black/[0.14] px-3 py-2 text-[11.5px] font-semibold text-black/75 hover:bg-[#F7F7F7]">
+        📎 File
+        <input type="file" name="attachment" class="hidden" />
+      </label>
+      <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-2 text-[13px] font-semibold text-white">Kirim</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

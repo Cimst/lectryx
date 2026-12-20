@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Beranda Utama — Lectryx{% endblock %}
+{% block page_title %}Beranda Utama{% endblock %}
+{% block page_badge %}
+  {% if semester %}
+    <span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-2.5 py-1 text-[11px] font-semibold text-[#7523C0]">{{ semester.name }}</span>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="space-y-5">
+  {% if semester and semester.is_archived %}
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-black px-5 py-3.5 text-white">
+      <p class="text-[13px] font-semibold">Mode Arsip (Hanya Baca) — Semester {{ semester.name }} telah ditutup.</p>
+      <a href="/archive/" class="rounded-full bg-white px-3.5 py-1.5 text-[11px] font-bold text-black">Kelola Semester</a>
+    </div>
+  {% endif %}
+
+  <!-- Hero Banner Ungu (persis Figma W04) -->
+  <section class="flex flex-col gap-4 rounded-[22px] bg-[#7523C0] px-7 py-5 text-white shadow-brand md:flex-row md:items-center md:justify-between">
+    {% if active_card %}
+      <div class="space-y-1.5">
+        <span class="inline-flex rounded-full border border-white/25 bg-white/[0.14] px-2.5 py-0.5 text-[10px] font-semibold tracking-wide">KELAS BERLANGSUNG SEKARANG</span>
+        <h2 class="text-[20px] md:text-[22px] font-extrabold">{{ active_card.course.name }}</h2>
+        <p class="text-[13px] text-white/85">
+          {{ active_card.course.room }}, {{ active_card.course.time_range }} WIB — Kehadiran saat ini: {{ active_card.summary.ratio }}%
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        {% if risky_courses %}
+          <a href="/campus/" class="inline-flex items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-3.5 py-2 text-[12px] font-semibold text-white">⚠ {{ risky_courses|length }} Kelas &lt;75%</a>
+        {% endif %}
+        <a href="/akademik/" class="inline-flex items-center rounded-full bg-white px-3.5 py-2 text-[12px] font-semibold text-[#7523C0]">14 Menu Kampus</a>
+        {% if not semester.is_archived %}
+          <button type="button" id="hero-checkin-btn" onclick="quickCheckin({{ active_card.course.id }}, {{ active_card.summary.total|add:1 }})"
+                  class="inline-flex items-center gap-1.5 rounded-full bg-black px-4 py-2 text-[12px] font-semibold text-white hover:bg-black/85">
+            ✓ Catat Hadir
+          </button>
+        {% endif %}
+      </div>
+    {% else %}
+      <div>
+        <h2 class="text-[20px] font-extrabold">Belum ada kelas terdaftar di semester aktif</h2>
+        <p class="text-[13px] text-white/85">Admin dapat menambahkan mata kuliah &amp; enrollment melalui Panel Admin / Django Admin.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- 4 KPI Strip -->
+  <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Rata-rata Kehadiran</p><p class="text-[26px] font-extrabold text-[#7523C0]">{{ kpi.avg_attendance }}%</p><p class="text-[11px] font-medium text-[#7523C0]">Batas Aman 75% Aktif</p></div>
+    <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Belum Dikumpulkan</p><p class="text-[26px] font-extrabold text-black">{{ kpi.pending_tasks }} Tugas</p><p class="text-[11px] font-medium text-[#7523C0]">{{ kpi.urgent_tasks }} Mendesak</p></div>
+    <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Folder Materi</p><p class="text-[26px] font-extrabold text-black">{{ kpi.total_materials }} File</p><p class="text-[11px] font-medium text-[#7523C0]">Mudah Dicari</p></div>
+    <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Progres Kelompok</p><p class="text-[26px] font-extrabold text-black">{{ kpi.team_progress }}%</p><p class="text-[11px] font-medium text-[#7523C0]">{{ kpi.team_done }}/{{ kpi.team_total }} Bagian Selesai</p></div>
+  </section>
+
+  <!-- 2-Column Split -->
+  <section class="grid gap-5 lg:grid-cols-12">
+    <div class="space-y-4 lg:col-span-8">
+      <div class="rounded-[20px] border border-black/[0.09] bg-white p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-[15px] font-bold text-black">Kepadatan Tugas 7 Hari ke Depan</h3>
+          <span class="rounded-full bg-black px-3 py-1 text-[11px] font-semibold text-white">Hari Terpadat: {{ busiest_day }}</span>
+        </div>
+        <div class="mt-4 grid h-[150px] grid-cols-7 items-end gap-3 px-2">
+          {% for day in workload_7d %}
+            <div class="flex flex-col items-center gap-1.5">
+              <div style="height: {{ day.height_px }}px" class="w-full max-w-[44px] rounded-[8px] {% if day.is_peak %}bg-black{% else %}bg-[#7523C0]/85{% endif %}"></div>
+              <span class="text-[11px] font-semibold text-black/65">{{ day.label }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="rounded-[20px] border border-black/[0.08] bg-black/[0.03] p-5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[15px] font-bold text-black">3 Tugas Paling Dekat</h3>
+          <a href="/radar/" class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1.5 text-[11px] font-semibold text-[#7523C0]">Lihat Semua Tugas</a>
+        </div>
+        {% for task in upcoming_tasks %}
+          <a href="/radar/" class="flex items-center justify-between gap-3 rounded-[12px] border border-black/[0.06] bg-white px-3.5 py-2.5">
+            <div class="min-w-0">
+              <p class="truncate text-[13px] font-bold text-black">{{ task.title }}</p>
+              <p class="text-[11px] text-black/58">{{ task.source_label }}{% if task.course %}, {{ task.course.name }}{% endif %}</p>
+            </div>
+            <span class="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold {% if task.days_left <= 1 %}bg-black text-white{% elif task.days_left == 2 %}bg-[#7523C0] text-white{% else %}bg-[#7523C0]/[0.12] text-[#7523C0]{% endif %}">
+              {{ task.due_badge }}
+            </span>
+          </a>
+        {% empty %}
+          <p class="rounded-[12px] bg-white p-4 text-center text-[13px] text-black/55">Belum ada tugas yang mendekati tenggat.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="space-y-4 lg:col-span-4">
+      <div class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-[15px] font-bold text-black">Agenda Hari Ini</h3>
+          <a href="/campus/" class="text-[11px] font-semibold text-[#7523C0]">Lihat Jadwal</a>
+        </div>
+        {% for item in course_cards|slice:":3" %}
+          <a href="/campus/?course_id={{ item.course.id }}" class="block rounded-[12px] px-3.5 py-2.5 {% if item.summary.alert_uas %}bg-black text-white{% else %}bg-black/[0.03] text-black{% endif %}">
+            <p class="text-[10px] font-bold {% if item.summary.alert_uas %}text-white{% else %}text-[#7523C0]{% endif %}">{{ item.course.time_range }}</p>
+            <p class="text-[13px] font-bold">{{ item.course.name }}</p>
+            <p class="text-[11px] opacity-75">{{ item.course.room }}, {{ item.summary.ratio }}%{% if item.summary.alert_uas %} (&lt;75%){% endif %}</p>
+          </a>
+        {% empty %}
+          <p class="text-[12px] text-black/55">Belum ada kelas terdaftar.</p>
+        {% endfor %}
+      </div>
+
+      <div class="flex flex-col items-center gap-3 rounded-[20px] border border-[#7523C0]/25 bg-[#7523C0]/[0.06] p-5 text-center">
+        <p class="text-[14px] font-bold text-black">Kerja Kelompok</p>
+        <div class="relative size-[86px]">
+          <svg class="size-full -rotate-90" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(117,35,192,0.16)" stroke-width="3.5"/>
+            <circle cx="18" cy="18" r="15.5" fill="none" stroke="#7523C0" stroke-width="3.5" stroke-dasharray="{{ kpi.team_progress }}, 100" stroke-linecap="round"/>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span class="text-[17px] font-extrabold text-black">{{ kpi.team_progress }}%</span>
+            <span class="text-[9px] font-medium text-black/60">Progres Tim</span>
+          </div>
+        </div>
+        <a href="/teams/" class="w-full rounded-full bg-[#7523C0] py-2.5 text-[13px] font-semibold text-white">Buka Kerja Kelompok →</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function quickCheckin(courseId, meetingNo) {
+  const btn = document.getElementById("hero-checkin-btn");
+  btn.disabled = true;
+  btn.textContent = "Menyimpan...";
+  const fd = new FormData();
+  fd.append("meeting_no", Math.min(16, meetingNo));
+  fd.append("status", "HADIR");
+  fd.append("csrfmiddlewaretoken", "{{ csrf_token }}");
+  const res = await fetch(`/api/attendance/${courseId}/checkin/`, { method: "POST", body: fd });
+  if (res.ok) {
+    btn.textContent = "Tercatat Hadir ✓";
+    setTimeout(() => window.location.reload(), 600);
+  } else {
+    btn.disabled = false;
+    btn.textContent = "Catat Hadir";
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,487 @@
+{% extends "base.html" %}
+{% block title %}Panel Monitoring Admin — Lectryx{% endblock %}
+{% block page_title %}Panel Monitoring Admin{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-black px-2.5 py-1 text-[11px] font-semibold text-white">Role Admin (Staff)</span>{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Shortcut Django Admin -->
+  <section class="rounded-[22px] bg-[#7523C0] p-6 text-white shadow-brand flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="text-[20px] font-extrabold">Pusat Kendali Admin LMS Mandiri (Django 5)</h2>
+      <p class="text-[13px] text-white/85">Kelola data master Semester, Mata Kuliah, Enrollment Mahasiswa, dan pantau mahasiswa dengan kehadiran &lt;75%.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="/panel-admin/absensi/export-csv/" class="rounded-full bg-white px-5 py-2.5 text-[12.5px] font-bold text-[#7523C0]">Export Rekap CSV &darr;</a>
+      <a href="/admin/" target="_blank" class="rounded-full bg-black px-5 py-2.5 text-[12.5px] font-semibold text-white">Buka Django Admin ↗</a>
+      <a href="/admin/lms/course/add/" target="_blank" class="rounded-full border border-white/30 bg-white/10 px-4 py-2.5 text-[12.5px] font-semibold text-white">+ Tambah Kelas</a>
+    </div>
+  </section>
+
+  <!-- KPI Admin -->
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Total Mahasiswa</p><p class="text-[26px] font-extrabold text-[#7523C0]">{{ students|length }}</p></div>
+    <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Total Kelas</p><p class="text-[26px] font-extrabold text-black">{{ courses|length }}</p></div>
+    <div class="rounded-[18px] bg-black p-4 text-white"><p class="text-[12px] font-semibold text-white/75">Waspada Absen &lt;75%</p><p class="text-[26px] font-extrabold">{{ low_attendance_logs|length }}</p></div>
+    <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Pengajuan Surat/Izin</p><p class="text-[26px] font-extrabold text-black">{{ requests_list|length }}</p></div>
+  </section>
+
+  <!-- Manajemen Kelas & Enrollment Mahasiswa (Tugas Utama Admin) -->
+  <section id="kelola-kelas" class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold text-[#7523C0]">TUGAS UTAMA ADMIN</span>
+        <h3 class="mt-1.5 text-[17px] font-extrabold text-black">Buat Kelas &amp; Masukkan Mahasiswa ke Kelas</h3>
+        <p class="text-[12px] text-black/60">Admin membuat kelas, menunjuk dosen pengampu (penampil QR 10 detik), dan memasukkan mahasiswa ke kelas yang sesuai.</p>
+      </div>
+    </div>
+
+    <!-- Form Buat Kelas Baru -->
+    <form method="POST" action="/panel-admin/kelas/create/" class="rounded-[16px] bg-[#F7F7F7] p-4 space-y-3">
+      {% csrf_token %}
+      <p class="text-[12.5px] font-extrabold text-black">+ Buat Kelas Baru</p>
+      <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label class="block text-[11px] font-semibold text-black/70 mb-1">Kode Kelas *</label>
+          <input type="text" name="code" required maxlength="20" placeholder="Contoh: IF309" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-semibold text-black/70 mb-1">Nama Mata Kuliah / Kelas *</label>
+          <input type="text" name="name" required maxlength="120" placeholder="Contoh: Keamanan Siber" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-black/70 mb-1">Semester</label>
+          <select name="semester_id" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]">
+            {% for sem in semesters %}
+              {% if not sem.is_archived %}
+                <option value="{{ sem.id }}" {% if active_semester and active_semester.id == sem.id %}selected{% endif %}>{{ sem.name }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-black/70 mb-1">Dosen Pengampu (QR)</label>
+          <select name="lecturer_id" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]">
+            <option value="">-- Pilih Dosen --</option>
+            {% for lec in lecturers %}
+              <option value="{{ lec.id }}">{{ lec.get_full_name|default:lec.username }} ({{ lec.username }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-black/70 mb-1">Hari &amp; Ruang</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select name="schedule_day" class="rounded-[10px] border border-black/[0.14] bg-white px-2.5 py-2 text-[12px]">
+              {% for day in day_choices %}<option value="{{ day }}">{{ day }}</option>{% endfor %}
+            </select>
+            <input type="text" name="room" value="Ruang 204" maxlength="40" placeholder="Ruang" class="rounded-[10px] border border-black/[0.14] bg-white px-2.5 py-2 text-[12px]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-black/70 mb-1">Jam Mulai – Selesai</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input type="time" name="schedule_time" value="08:00" class="rounded-[10px] border border-black/[0.14] bg-white px-2.5 py-2 text-[12px]" />
+            <input type="time" name="end_time" value="10:30" class="rounded-[10px] border border-black/[0.14] bg-white px-2.5 py-2 text-[12px]" />
+          </div>
+        </div>
+        <div class="flex items-end gap-2">
+          <div class="w-20">
+            <label class="block text-[11px] font-semibold text-black/70 mb-1">SKS</label>
+            <input type="number" name="credits" min="1" max="6" value="3" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-2.5 py-2 text-[12px]" />
+          </div>
+          <button type="submit" class="flex-1 rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-bold text-white hover:bg-[#611CA3]">
+            Buat Kelas
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Daftar Kelas & Masukkan Mahasiswa ke Kelas yang Sesuai -->
+    <div class="space-y-3">
+      {% for c in courses %}
+        <div class="rounded-[16px] border border-black/[0.08] p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[14px] font-extrabold text-black">{{ c.code }} — {{ c.name }}</p>
+              <p class="text-[11.5px] text-black/60">
+                {{ c.semester.name }} • {{ c.schedule_day }}, {{ c.time_range }} • {{ c.room }} • Dosen: <strong>{{ c.lecturer.get_full_name|default:c.lecturer_name }}</strong>
+              </p>
+            </div>
+            <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">{{ c.students.count }} Mahasiswa</span>
+          </div>
+
+          <!-- Daftar Mahasiswa Terdaftar -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            {% for stu in c.students.all %}
+              <form method="POST" action="/panel-admin/kelas/{{ c.id }}/enroll/" class="inline-flex items-center gap-1 rounded-full bg-[#F7F7F7] border border-black/[0.08] pl-3 pr-1.5 py-1 text-[11.5px]">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="remove" />
+                <input type="hidden" name="student_id" value="{{ stu.id }}" />
+                <span class="font-semibold text-black">{{ stu.get_full_name|default:stu.username }}</span>
+                {% if not c.semester.is_archived %}
+                  <button type="submit" title="Keluarkan dari kelas" class="rounded-full px-1.5 text-[10px] font-bold text-black/50 hover:bg-black hover:text-white">✕</button>
+                {% endif %}
+              </form>
+            {% empty %}
+              <span class="text-[11.5px] text-black/45">Belum ada mahasiswa di kelas ini.</span>
+            {% endfor %}
+          </div>
+
+          <!-- Form Masukkan Mahasiswa ke Kelas -->
+          {% if not c.semester.is_archived %}
+            <form method="POST" action="/panel-admin/kelas/{{ c.id }}/enroll/" class="flex flex-wrap items-center gap-2 pt-1 border-t border-black/[0.06]">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="add" />
+              <select name="student_id" required class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-1.5 text-[12px] min-w-[220px]">
+                <option value="" disabled selected>+ Pilih mahasiswa untuk dimasukkan...</option>
+                {% for stu in students %}
+                  <option value="{{ stu.id }}">{{ stu.get_full_name|default:stu.username }} ({{ stu.profile.nim|default:stu.username }})</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="rounded-full bg-black px-4 py-1.5 text-[11.5px] font-bold text-white hover:bg-black/85">
+                Masukkan ke Kelas
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="py-4 text-center text-[13px] text-black/50">Belum ada kelas terdaftar.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Peringatan Indikasi Titip Absen (Perangkat Ganda) -->
+  {% if suspicious_attendances %}
+    <section class="rounded-[20px] border-2 border-[#7523C0] bg-[#7523C0]/[0.05] p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-[16px] font-extrabold text-[#7523C0]">Indikasi Titip Absen / Perangkat Ganda ({{ suspicious_attendances|length }})</h3>
+          <p class="text-[12px] text-black/65">Terdeteksi lebih dari satu akun mahasiswa melakukan scan QR dari IP &amp; browser/perangkat yang identik dalam satu sesi.</p>
+        </div>
+        <span class="rounded-full bg-[#7523C0] px-3 py-1 text-[10.5px] font-bold text-white">Perlu Tinjauan</span>
+      </div>
+      <div class="space-y-2">
+        {% for att in suspicious_attendances %}
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-white border border-black/[0.1] px-4 py-3">
+            <div class="space-y-0.5">
+              <p class="text-[13.5px] font-bold text-black">{{ att.student.get_full_name|default:att.student.username }} — {{ att.course.code }} (P{{ att.meeting_no }})</p>
+              <p class="text-[11.5px] text-black/70">{{ att.suspicious_reason }}</p>
+              <p class="text-[10.5px] text-black/50">IP: {{ att.ip_address|default:"-" }} • {{ att.checked_at|date:"d M Y H:i" }}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <form method="POST" action="/panel-admin/absensi/update/">
+                {% csrf_token %}
+                <input type="hidden" name="student_id" value="{{ att.student_id }}" />
+                <input type="hidden" name="course_id" value="{{ att.course_id }}" />
+                <input type="hidden" name="meeting_no" value="{{ att.meeting_no }}" />
+                <input type="hidden" name="status" value="ALPHA" />
+                <button type="submit" class="rounded-full bg-black px-3.5 py-1.5 text-[11px] font-bold text-white">Ubah ke ALPHA</button>
+              </form>
+              <form method="POST" action="/panel-admin/absensi/{{ att.id }}/clear-flag/">
+                {% csrf_token %}
+                <button type="submit" class="rounded-full border border-black/[0.15] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-black">Tandai Valid</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- Log Monitoring Presensi <75% (Tabel 3 & Tabel 8 Makalah) -->
+  <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+    <h3 class="text-[16px] font-extrabold text-black">Log Monitoring Presensi Mahasiswa (&lt;75% Syarat UAS)</h3>
+    {% for log in low_attendance_logs %}
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-black p-4 text-white">
+        <div>
+          <p class="text-[14px] font-bold">{{ log.student.get_full_name|default:log.student.username }} — {{ log.course.name }}</p>
+          <p class="text-[12px] text-white/75">{{ log.summary.hadir }} Hadir dari {{ log.summary.total }} pertemuan ({{ log.summary.alpha }} Alpha)</p>
+        </div>
+        <span class="rounded-full bg-[#7523C0] px-3 py-1 text-[11px] font-bold">{{ log.summary.ratio }}% • Waspada UAS</span>
+      </div>
+    {% empty %}
+      <p class="py-4 text-center text-[13px] text-black/55">Semua mahasiswa saat ini aman di atas batas kehadiran 75%.</p>
+    {% endfor %}
+  </section>
+
+  <!-- Manajemen & Edit Data Absensi (Khusus Admin) -->
+  <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="text-[16px] font-extrabold text-black">Manajemen &amp; Edit Data Absensi (Hak Akses Penuh Admin)</h3>
+        <p class="text-[12px] text-black/60">Satu-satunya role yang dapat mengubah status absensi mahasiswa dan memantau sesi QR dosen.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">{{ active_qr_sessions|length }} Sesi QR</span>
+        <form method="GET" action="/panel-admin/absensi/export-csv/" class="flex items-center gap-1.5">
+          <select name="course_id" class="rounded-full border border-black/[0.14] bg-white px-3 py-1 text-[11px] font-semibold">
+            <option value="">Semua MK</option>
+            {% for c in courses %}<option value="{{ c.id }}">{{ c.code }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">Unduh CSV</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Form Edit Absensi Mahasiswa oleh Admin -->
+    <form method="POST" action="/panel-admin/absensi/update/" class="grid gap-2.5 sm:grid-cols-6 rounded-[16px] bg-[#F7F7F7] p-4">
+      {% csrf_token %}
+      <select name="student_id" required class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]">
+        {% for stu in students %}
+          <option value="{{ stu.id }}">{{ stu.get_full_name|default:stu.username }}</option>
+        {% endfor %}
+      </select>
+      <select name="course_id" required class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]">
+        {% for c in courses %}
+          <option value="{{ c.id }}">{{ c.code }} — {{ c.name }}</option>
+        {% endfor %}
+      </select>
+      <input type="number" name="meeting_no" min="1" max="16" value="1" required class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" placeholder="Pertemuan" />
+      <select name="status" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px] font-semibold">
+        {% for st in attendance_statuses %}
+          <option value="{{ st }}">{{ st }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" name="reason" maxlength="255" placeholder="Alasan (audit log)" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12px]" />
+      <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-bold text-white hover:bg-[#611CA3]">Simpan Perubahan</button>
+    </form>
+
+    <!-- Log Absensi Terbaru -->
+    <div class="space-y-2">
+      {% for att in recent_attendances|slice:":8" %}
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-black/[0.07] px-4 py-2.5 text-[12.5px]">
+          <div>
+            <span class="font-bold">{{ att.student.get_full_name|default:att.student.username }}</span>
+            <span class="text-black/60">• {{ att.course.code }} (P{{ att.meeting_no }})</span>
+          </div>
+          <div class="flex items-center gap-2">
+            {% if att.is_suspicious %}
+              <span class="rounded-full bg-[#7523C0]/[0.14] px-2.5 py-0.5 text-[10px] font-bold text-[#7523C0]">Mencurigakan</span>
+            {% endif %}
+            <span class="rounded-full bg-black/[0.06] px-2.5 py-0.5 text-[10px] font-semibold text-black/70">via {{ att.checked_in_via }}</span>
+            <span class="rounded-full px-2.5 py-0.5 text-[10.5px] font-bold {% if att.status == 'HADIR' %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">{{ att.status }}</span>
+          </div>
+        </div>
+      {% empty %}
+        <p class="py-3 text-center text-[12.5px] text-black/50">Belum ada log absensi.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Verifikasi Pengajuan Surat/Izin -->
+  <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+    <h3 class="text-[16px] font-extrabold text-black">Verifikasi Bukti Izin &amp; Pengajuan Surat</h3>
+    {% for req in requests_list %}
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-[#F7F7F7] px-4 py-3">
+        <div class="space-y-0.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <p class="text-[13.5px] font-bold">{{ req.subject }}</p>
+            <span class="rounded-full bg-white border border-black/[0.1] px-2 py-0.5 text-[9.5px] font-bold text-black/70">{{ req.req_type }}</span>
+            {% if req.course and req.meeting_no %}
+              <span class="rounded-full bg-[#7523C0]/[0.12] px-2 py-0.5 text-[9.5px] font-bold text-[#7523C0]">{{ req.course.code }} • P{{ req.meeting_no }}</span>
+            {% endif %}
+          </div>
+          <p class="text-[11.5px] text-black/60">{{ req.user.get_full_name|default:req.user.username }}{% if req.note %} • {{ req.note }}{% endif %}</p>
+          {% if req.status == 'DITOLAK' and req.rejection_reason %}
+            <p class="text-[11px] font-semibold text-black">Alasan ditolak: {{ req.rejection_reason }}</p>
+          {% endif %}
+          {% if req.attachment %}
+            <a href="/akademik/surat/{{ req.id }}/lampiran/" class="inline-flex items-center gap-1 text-[11px] font-bold text-[#7523C0] hover:underline">
+              Lihat Lampiran: {{ req.attachment_name }} &darr;
+            </a>
+          {% endif %}
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full px-3 py-1 text-[10.5px] font-bold {% if req.status == 'SELESAI' %}bg-[#7523C0] text-white{% elif req.status == 'DITOLAK' %}bg-black/70 text-white{% else %}bg-black text-white{% endif %}">{{ req.status }}</span>
+          {% if req.status == 'DIPROSES' %}
+            <form method="POST" action="/panel-admin/surat/{{ req.id }}/approve/" class="flex items-center gap-1.5">
+              {% csrf_token %}
+              {% if req.course and req.meeting_no %}
+                {% if req.req_type == 'IZIN' or req.req_type == 'SAKIT' or req.req_type == 'IZIN_SAKIT' %}
+                  <select name="sync_status" class="rounded-full border border-black/[0.14] bg-white px-2.5 py-1 text-[10.5px] font-bold">
+                    <option value="IZIN" {% if req.req_type != 'SAKIT' %}selected{% endif %}>&rarr; IZIN</option>
+                    <option value="SAKIT" {% if req.req_type == 'SAKIT' %}selected{% endif %}>&rarr; SAKIT</option>
+                  </select>
+                {% endif %}
+              {% endif %}
+              <button type="submit" class="rounded-full bg-[#7523C0] px-3.5 py-1 text-[11px] font-semibold text-white">Setujui</button>
+            </form>
+            <form method="POST" action="/panel-admin/surat/{{ req.id }}/reject/" class="flex items-center gap-1">
+              {% csrf_token %}
+              <input type="text" name="reason" maxlength="200" placeholder="Alasan tolak..." class="w-32 rounded-full border border-black/[0.14] bg-white px-2.5 py-1 text-[10.5px]" />
+              <button type="submit" class="rounded-full border border-black/[0.2] bg-white px-3 py-1 text-[11px] font-semibold text-black hover:bg-black hover:text-white">Tolak</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <p class="py-4 text-center text-[13px] text-black/55">Belum ada pengajuan surat/izin.</p>
+    {% endfor %}
+  </section>
+
+  <!-- Jejak Audit Perubahan Absensi & Rekap EDOM Anonim -->
+  <div class="grid gap-6 lg:grid-cols-2">
+    <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+      <h3 class="text-[16px] font-extrabold text-black">Jejak Audit Perubahan Absensi</h3>
+      <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+        {% for log in audit_logs %}
+          <div class="rounded-[12px] bg-[#F7F7F7] px-3.5 py-2.5 text-[12px] space-y-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold">{{ log.student.get_full_name|default:log.student.username }} • {{ log.course.code }} P{{ log.meeting_no }}</span>
+              <span class="rounded-full bg-[#7523C0]/[0.12] px-2 py-0.5 text-[10px] font-bold text-[#7523C0]">{{ log.old_status|default:"BARU" }} &rarr; {{ log.new_status }}</span>
+            </div>
+            <p class="text-[11px] text-black/60">Oleh: {{ log.changed_by.username|default:"sistem" }} • {{ log.created_at|date:"d M Y H:i" }}{% if log.reason %} • {{ log.reason }}{% endif %}</p>
+          </div>
+        {% empty %}
+          <p class="py-4 text-center text-[12.5px] text-black/50">Belum ada perubahan absensi oleh Admin.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+      <h3 class="text-[16px] font-extrabold text-black">Rekap EDOM Dosen (Anonim)</h3>
+      <div class="space-y-2">
+        {% for ed in edom_summaries %}
+          <div class="flex items-center justify-between rounded-[12px] bg-[#F7F7F7] px-3.5 py-2.5 text-[12.5px]">
+            <div>
+              <p class="font-bold">{{ ed.course__code }} — {{ ed.course__name }}</p>
+              <p class="text-[11px] text-black/60">{{ ed.course__lecturer_name }} • {{ ed.total_votes }} responden</p>
+            </div>
+            <span class="rounded-full bg-black px-3 py-1 text-[11.5px] font-bold text-white">{{ ed.avg_rating|floatformat:2 }} / 5</span>
+          </div>
+        {% empty %}
+          <p class="py-4 text-center text-[12.5px] text-black/50">Belum ada evaluasi EDOM masuk.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <!-- SIAKAD Admin: Persetujuan KRS, Tagihan UKT & Verifikasi Bimbingan -->
+  <section id="siakad-admin" class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-5">
+    <div>
+      <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold text-[#7523C0]">SIAKAD ADMIN</span>
+      <h3 class="mt-1.5 text-[17px] font-extrabold text-black">Persetujuan KRS, Keuangan UKT &amp; Bimbingan TA</h3>
+    </div>
+
+    <!-- Persetujuan KRS -->
+    <div class="space-y-2">
+      <p class="text-[13px] font-extrabold text-black">Pengajuan KRS Mahasiswa</p>
+      {% for kp in krs_plans %}
+        <div class="rounded-[14px] bg-[#F7F7F7] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+          <div>
+            <p class="font-bold text-black">{{ kp.student.get_full_name|default:kp.student.username }} — {{ kp.semester.name }} ({{ kp.total_credits }} SKS)</p>
+            <p class="text-black/60">Status: <strong>{{ kp.get_status_display }}</strong> • {{ kp.courses.count }} kelas dipilih</p>
+          </div>
+          {% if kp.status == 'DIAJUKAN' %}
+            <div class="flex items-center gap-1.5">
+              <form method="POST" action="/panel-admin/krs/{{ kp.id }}/review/">
+                {% csrf_token %}<input type="hidden" name="decision" value="approve" />
+                <button type="submit" class="rounded-full bg-[#7523C0] px-3.5 py-1 text-[11px] font-bold text-white">Setujui KRS</button>
+              </form>
+              <form method="POST" action="/panel-admin/krs/{{ kp.id }}/review/" class="flex items-center gap-1">
+                {% csrf_token %}<input type="hidden" name="decision" value="reject" />
+                <input type="text" name="advisor_note" placeholder="Catatan..." class="w-28 rounded-full border border-black/[0.14] bg-white px-2.5 py-1 text-[10.5px]" />
+                <button type="submit" class="rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">Tolak</button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="text-[12px] text-black/50">Belum ada pengajuan KRS.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Buat & Verifikasi Tagihan UKT -->
+    <div class="space-y-3 border-t border-black/[0.08] pt-4">
+      <p class="text-[13px] font-extrabold text-black">Kelola Tagihan UKT Mahasiswa</p>
+      <form method="POST" action="/panel-admin/ukt/create/" class="grid gap-2 sm:grid-cols-5 rounded-[14px] bg-[#F7F7F7] p-3 text-[12px]">
+        {% csrf_token %}
+        <select name="student_id" required class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5">
+          {% for stu in students %}<option value="{{ stu.id }}">{{ stu.get_full_name|default:stu.username }}</option>{% endfor %}
+        </select>
+        <select name="semester_id" required class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5">
+          {% for sem in semesters %}<option value="{{ sem.id }}">{{ sem.name }}</option>{% endfor %}
+        </select>
+        <input type="text" name="title" value="UKT Semester Ganjil 2026" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+        <input type="number" name="amount" value="3500000" min="0" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+        <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[11.5px] font-bold text-white">+ Buat Tagihan</button>
+      </form>
+      {% for b in tuition_bills %}
+        <div class="rounded-[12px] border border-black/[0.08] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+          <div>
+            <p class="font-bold">{{ b.student.get_full_name|default:b.student.username }} — {{ b.title }} (Rp {{ b.amount }})</p>
+            <p class="text-[11px] text-black/55">VA: {{ b.virtual_account }} • Status: <strong>{{ b.get_status_display }}</strong></p>
+          </div>
+          {% if b.status != 'LUNAS' %}
+            <form method="POST" action="/panel-admin/ukt/{{ b.id }}/verify/">
+              {% csrf_token %}<input type="hidden" name="action" value="lunas" />
+              <button type="submit" class="rounded-full bg-[#7523C0] px-3.5 py-1 text-[11px] font-bold text-white">Verifikasi LUNAS ✓</button>
+            </form>
+          {% else %}
+            <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-0.5 text-[10.5px] font-bold text-[#7523C0]">LUNAS</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Verifikasi Bimbingan Skripsi/Magang -->
+    {% if pending_guidance_logs %}
+    <div class="space-y-2 border-t border-black/[0.08] pt-4">
+      <p class="text-[13px] font-extrabold text-black">Verifikasi Logbook Bimbingan Skripsi / Magang</p>
+      {% for gl in pending_guidance_logs %}
+        <form method="POST" action="/siakad/ta/log/{{ gl.id }}/verify/" class="rounded-[12px] bg-[#F7F7F7] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+          {% csrf_token %}
+          <div><p class="font-bold">{{ gl.project.student.get_full_name|default:gl.project.student.username }} — {{ gl.topic }}</p><p class="text-[11px] text-black/55">{{ gl.project.title }}</p></div>
+          <button type="submit" class="rounded-full bg-black px-3.5 py-1 text-[11px] font-bold text-white">Verifikasi ✓</button>
+        </form>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Operasional Lanjutan: Multi-Prodi, Impor CSV Massal & Ekspor PDDikti Neo Feeder -->
+  <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <span class="rounded-full bg-black px-3 py-1 text-[10.5px] font-bold text-white">MULTI-PRODI • CSV MASSAL • PDDIKTI</span>
+        <h3 class="mt-1.5 text-[17px] font-extrabold text-black">Impor Massal CSV &amp; Ekspor PDDikti / Neo Feeder</h3>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="/panel-admin/export/pddikti-csv/?dataset=mahasiswa" class="rounded-full bg-[#7523C0]/[0.12] px-3.5 py-1.5 text-[11.5px] font-bold text-[#7523C0]">PDDikti Mahasiswa CSV ↓</a>
+        <a href="/panel-admin/export/pddikti-csv/?dataset=krs" class="rounded-full bg-[#7523C0]/[0.12] px-3.5 py-1.5 text-[11.5px] font-bold text-[#7523C0]">PDDikti KRS CSV ↓</a>
+        <a href="/panel-admin/export/pddikti-csv/?dataset=nilai" class="rounded-full bg-black px-3.5 py-1.5 text-[11.5px] font-bold text-white">PDDikti Nilai CSV ↓</a>
+      </div>
+    </div>
+
+    <div class="grid gap-4 lg:grid-cols-3 text-[12px]">
+      <form method="POST" action="/panel-admin/prodi/create/" class="rounded-[14px] bg-[#F7F7F7] p-4 space-y-2">
+        {% csrf_token %}
+        <p class="font-extrabold text-black">+ Tambah Fakultas &amp; Prodi</p>
+        <div class="grid grid-cols-2 gap-1.5">
+          <input type="text" name="faculty_code" value="FTI" placeholder="Kode Fak" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+          <input type="text" name="program_code" required placeholder="Kode Prodi (IF)" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+        </div>
+        <input type="text" name="faculty_name" value="Fakultas Teknologi Informasi" class="w-full rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+        <input type="text" name="program_name" required placeholder="Nama Prodi (Informatika)" class="w-full rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+        <button type="submit" class="w-full rounded-full bg-black py-1.5 font-bold text-white">Simpan Prodi</button>
+      </form>
+
+      <form method="POST" action="/panel-admin/import/mahasiswa-csv/" enctype="multipart/form-data" class="rounded-[14px] bg-[#F7F7F7] p-4 space-y-2">
+        {% csrf_token %}
+        <p class="font-extrabold text-black">Impor Mahasiswa Massal (CSV)</p>
+        <p class="text-[11px] text-black/55">Kolom: <code>username,email,full_name,nim,program_study,password</code></p>
+        <input type="file" name="csv_file" accept=".csv" required class="w-full text-[11.5px]" />
+        <button type="submit" class="w-full rounded-full bg-[#7523C0] py-1.5 font-bold text-white">Impor Mahasiswa</button>
+      </form>
+
+      <form method="POST" action="/panel-admin/import/nilai-csv/" enctype="multipart/form-data" class="rounded-[14px] bg-[#F7F7F7] p-4 space-y-2">
+        {% csrf_token %}
+        <p class="font-extrabold text-black">Impor Nilai KHS Massal (CSV)</p>
+        <p class="text-[11px] text-black/55">Kolom: <code>username,course_code,tugas,uts,uas,kehadiran</code></p>
+        <input type="file" name="csv_file" accept=".csv" required class="w-full text-[11.5px]" />
+        <button type="submit" class="w-full rounded-full bg-[#7523C0] py-1.5 font-bold text-white">Impor Nilai KHS</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

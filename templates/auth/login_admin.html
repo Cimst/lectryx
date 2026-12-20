@@ -1,0 +1,68 @@
+{% extends "public_base.html" %}
+{% block title %}Login Admin — Lectryx{% endblock %}
+{% block content %}
+<div class="min-h-screen grid lg:grid-cols-12 bg-white">
+  <div class="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#7523C0] px-14 py-12 text-white">
+    <a href="/" class="flex items-center gap-3">
+      <img src="/static/icons/lectryx-logo-white.png" alt="Lectryx" class="h-[33px] w-[54px] object-contain" />
+      <span class="text-[28px] font-extrabold tracking-tight text-white">Lectryx</span>
+    </a>
+    <div class="space-y-4">
+      <span class="inline-flex rounded-full bg-black px-3.5 py-1 text-[11px] font-bold tracking-wide text-white">PORTAL KHUSUS ADMIN</span>
+      <h1 class="text-[36px] font-extrabold leading-[1.2]">Kelola Kelas &amp;<br />Peserta Mahasiswa.</h1>
+      <p class="text-[15px] leading-relaxed text-white/85">Akses khusus Administrator Akademik untuk membuat kelas, menetapkan dosen pengampu, memasukkan mahasiswa ke kelas yang sesuai, serta memantau kehadiran.</p>
+      <ul class="space-y-2.5 pt-2 text-[14px] font-medium text-white">
+        <li>✓ Buat kelas baru &amp; tentukan dosen pengampu</li>
+        <li>✓ Masukkan mahasiswa ke kelas yang sesuai</li>
+        <li>✓ Pantau rekap absensi, audit log &amp; peringatan &lt;75% UAS</li>
+      </ul>
+    </div>
+    <p class="text-[12px] font-medium text-white/70">© 2026 Lectryx — Administrator Akademik UNU Yogyakarta</p>
+  </div>
+
+  <div class="lg:col-span-7 flex items-center justify-center px-6 py-12">
+    <div class="w-full max-w-[440px] space-y-5">
+      <a href="/" class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#7523C0] hover:underline">← Kembali ke Halaman Depan</a>
+      <div>
+        <span class="inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold text-[#7523C0] mb-2">AKSES ADMIN</span>
+        <h2 class="text-[26px] font-extrabold text-black">Masuk Portal Admin</h2>
+        <p class="text-[14px] text-black/60">Khusus akun Admin untuk pengelolaan kelas, enrollment mahasiswa, dan monitoring.</p>
+      </div>
+
+      <form method="POST" action="/auth/login/admin/" class="space-y-4">
+        {% csrf_token %}
+        {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}" />{% endif %}
+        <div>
+          <label class="block text-[12px] font-semibold mb-1">Username / Email Admin</label>
+          <input type="text" name="email" required placeholder="admin atau admin@unu-jogja.ac.id" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px]" />
+        </div>
+        <div>
+          <label class="block text-[12px] font-semibold mb-1">Kata Sandi</label>
+          <input type="password" name="password" required placeholder="Masukkan kata sandi admin" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px]" />
+        </div>
+        <button type="submit" class="w-full rounded-full bg-black py-3 text-[14px] font-semibold text-white hover:bg-black/85">Masuk sebagai Admin</button>
+      </form>
+
+      {% if demo_login_enabled %}
+        <div class="space-y-2.5 pt-2 border-t border-black/[0.08]">
+          <form method="POST" action="/auth/demo-admin/">
+            {% csrf_token %}
+            <button type="submit" class="w-full rounded-full bg-[#7523C0]/[0.12] py-2.5 text-[13px] font-semibold text-[#7523C0] hover:bg-[#7523C0]/[0.20]">
+              Masuk Demo Admin (Panel Admin &amp; Kelola Kelas)
+            </button>
+          </form>
+        </div>
+      {% endif %}
+
+      <div class="pt-3 border-t border-black/[0.08] flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-black/60">
+        <span>Bukan Admin?</span>
+        <div class="flex items-center gap-3">
+          <a href="/auth/login/" class="font-bold text-[#7523C0] hover:underline">Login Mahasiswa</a>
+          <span class="text-black/30">•</span>
+          <a href="/auth/login/dosen/" class="font-bold text-black hover:underline">Login Dosen</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
