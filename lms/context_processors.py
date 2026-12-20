@@ -32,4 +32,5 @@ def lectryx_globals(request):
         "user_initials": user_initials,
         "user_role": user_role,
         "demo_login_enabled": settings.DEMO_LOGIN_ENABLED,
+        "google_oauth_enabled": bool(getattr(settings, "GOOGLE_CLIENT_ID", "") and getattr(settings, "GOOGLE_CLIENT_SECRET", "")),
     }
