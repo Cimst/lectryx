@@ -2,23 +2,23 @@
 {% block title %}Lectryx — Atur Kuliah, Semester Lebih Tenang{% endblock %}
 {% block content %}
 <header class="border-b border-black/[0.06] bg-white sticky top-0 z-30">
-  <div class="mx-auto max-w-[1440px] px-6 lg:px-[72px] h-[80px] flex items-center justify-between gap-4">
-    <a href="/" class="flex items-center gap-2.5">
-      <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[25px] w-[42px] object-contain" />
-      <span class="text-[22px] font-extrabold tracking-tight text-black">Lectryx</span>
+  <div class="mx-auto max-w-[1440px] px-4 sm:px-6 xl:px-[64px] h-[76px] flex items-center justify-between gap-4">
+    <a href="/" class="flex items-center gap-2.5 shrink-0">
+      <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[24px] w-[40px] object-contain shrink-0" />
+      <span class="text-[21px] font-extrabold tracking-tight text-black whitespace-nowrap">Lectryx</span>
     </a>
-    <nav class="hidden lg:flex items-center gap-4 xl:gap-[22px]">
-      <a href="/" class="flex flex-col items-center gap-1 text-[13px] font-bold text-[#7523C0] whitespace-nowrap"><span>Beranda</span><span class="h-[2.5px] w-[28px] rounded-full bg-[#7523C0]"></span></a>
-      <a href="#menu-utama" class="text-[13px] font-medium text-black/75 hover:text-[#7523C0] whitespace-nowrap">Layanan Akademik</a>
-      <a href="#menu-utama" class="text-[13px] font-medium text-black/75 hover:text-[#7523C0] whitespace-nowrap">Jadwal &amp; Absen</a>
-      <a href="#menu-utama" class="text-[13px] font-medium text-black/75 hover:text-[#7523C0] whitespace-nowrap">Daftar Tugas</a>
-      <a href="#fitur-materi" class="text-[13px] font-medium text-black/75 hover:text-[#7523C0] whitespace-nowrap">Folder Materi</a>
-      <a href="#alur-fitur" class="text-[13px] font-medium text-black/75 hover:text-[#7523C0] whitespace-nowrap">Kerja Kelompok</a>
+    <nav class="hidden lg:flex items-center gap-5 xl:gap-7">
+      <a href="/" class="flex flex-col items-center gap-1 text-[13px] font-bold text-[#7523C0] whitespace-nowrap"><span>Beranda</span><span class="h-[2.5px] w-[26px] rounded-full bg-[#7523C0]"></span></a>
+      <a href="#menu-utama" class="text-[13px] font-medium text-black/75 hover:text-[#7523C0] whitespace-nowrap">Akademik</a>
+      <a href="#menu-utama" class="text-[13px] font-medium text-black/75 hover:text-[#7523C0] whitespace-nowrap">Jadwal</a>
+      <a href="#menu-utama" class="text-[13px] font-medium text-black/75 hover:text-[#7523C0] whitespace-nowrap">Tugas</a>
+      <a href="#fitur-materi" class="text-[13px] font-medium text-black/75 hover:text-[#7523C0] whitespace-nowrap">Materi</a>
+      <a href="#alur-fitur" class="hidden xl:inline text-[13px] font-medium text-black/75 hover:text-[#7523C0] whitespace-nowrap">Kelompok</a>
     </nav>
     <div class="flex items-center gap-2 shrink-0">
-      <a href="/auth/login/dosen/" class="hidden sm:inline-flex whitespace-nowrap rounded-full border border-black/[0.16] bg-white px-3.5 py-[9px] text-[12px] font-semibold text-black hover:bg-[#F7F7F7]">Portal Dosen</a>
-      <a href="/auth/login/admin/" class="hidden sm:inline-flex whitespace-nowrap rounded-full border border-[#7523C0]/30 bg-[#7523C0]/[0.07] px-3.5 py-[9px] text-[12px] font-semibold text-[#7523C0] hover:bg-[#7523C0]/[0.14]">Portal Admin</a>
-      <a href="/auth/login/" class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#7523C0] px-4 py-[9px] text-[12px] font-semibold text-white hover:bg-[#611CA3]">Masuk Mahasiswa →</a>
+      <a href="/auth/login/dosen/" class="hidden sm:inline-flex items-center whitespace-nowrap shrink-0 rounded-full border border-black/[0.16] bg-white px-3.5 py-2 text-[12px] font-semibold text-black hover:bg-[#F7F7F7]">Portal Dosen</a>
+      <a href="/auth/login/admin/" class="hidden sm:inline-flex items-center whitespace-nowrap shrink-0 rounded-full border border-[#7523C0]/30 bg-[#7523C0]/[0.07] px-3.5 py-2 text-[12px] font-semibold text-[#7523C0] hover:bg-[#7523C0]/[0.14]">Portal Admin</a>
+      <a href="/auth/login/" class="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#611CA3]">Masuk Mahasiswa →</a>
     </div>
   </div>
 </header>
@@ -33,22 +33,22 @@
             Aplikasi Kuliah - UNU Yogyakarta
           </span>
           <div class="space-y-1">
-            <h1 class="text-[36px] md:text-[52px] font-extrabold leading-[1.12] tracking-[-1.2px] text-black">
+            <h1 class="text-[34px] md:text-[44px] xl:text-[50px] font-extrabold leading-[1.12] tracking-[-1.1px] text-black">
               Atur Kuliah.<br /><span class="text-[#7523C0]">Semester Lebih Tenang.</span>
             </h1>
-            <div class="h-[5px] w-[236px] rounded-full bg-[#7523C0] mt-2"></div>
+            <div class="h-[4px] w-[180px] rounded-full bg-[#7523C0] mt-2"></div>
           </div>
           <p class="text-[15px] leading-[24px] text-black/65">
             Semua kebutuhan kuliah dalam satu tempat: cek jadwal dan syarat hadir 75%, kumpulkan tugas Google Classroom, simpan folder materi, sampai kerja kelompok.
           </p>
           <div class="flex flex-wrap items-center gap-2.5 pt-1">
-            <a href="/auth/login/" class="inline-flex items-center gap-2 rounded-full bg-[#7523C0] px-6 py-3.5 text-[14px] font-semibold text-white shadow-brand hover:bg-[#611CA3]">
+            <a href="/auth/login/" class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#7523C0] px-5 py-3 text-[13.5px] font-semibold text-white shadow-brand hover:bg-[#611CA3]">
               Login Mahasiswa →
             </a>
-            <a href="/auth/login/dosen/" class="inline-flex items-center gap-2 rounded-full bg-black px-5 py-3.5 text-[14px] font-semibold text-white hover:bg-black/85">
-              Login Dosen (QR 10 dtk)
+            <a href="/auth/login/dosen/" class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-black px-5 py-3 text-[13.5px] font-semibold text-white hover:bg-black/85">
+              Login Dosen
             </a>
-            <a href="/auth/login/admin/" class="inline-flex items-center gap-2 rounded-full border border-black/[0.16] bg-white px-5 py-3.5 text-[14px] font-semibold text-black hover:bg-[#F7F7F7]">
+            <a href="/auth/login/admin/" class="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-black/[0.16] bg-white px-5 py-3 text-[13.5px] font-semibold text-black hover:bg-[#F7F7F7]">
               Login Admin
             </a>
           </div>
