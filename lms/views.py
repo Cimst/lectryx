@@ -727,6 +727,7 @@ def sync_google_classroom(request):
             r_courses.raise_for_status()
             gc_courses = r_courses.json().get("courses", [])
 
+            completed_cnt = 0
             for gc in gc_courses[:10]:
                 gc_id = str(gc.get("id") or "")
                 gc_name = (gc.get("name") or "").strip()
@@ -736,6 +737,20 @@ def sync_google_classroom(request):
                     (c for c in courses if c.name.lower() in gc_name.lower() or c.code.lower() in gc_name.lower()),
                     c1,
                 )
+                # Tarik status pengumpulan semua tugas di kelas ini dalam 1 request (wildcard "-")
+                submission_states = {}
+                r_sub = requests.get(
+                    f"https://classroom.googleapis.com/v1/courses/{gc_id}/courseWork/-/studentSubmissions",
+                    params={"userId": "me", "pageSize": 100},
+                    headers=headers,
+                    timeout=8,
+                )
+                if r_sub.status_code == 200:
+                    for sub in r_sub.json().get("studentSubmissions", []):
+                        sub_cw_id = str(sub.get("courseWorkId") or "")
+                        if sub_cw_id:
+                            submission_states[sub_cw_id] = str(sub.get("state") or "")
+
                 r_cw = requests.get(
                     f"https://classroom.googleapis.com/v1/courses/{gc_id}/courseWork",
                     params={"courseWorkStates": "PUBLISHED", "pageSize": 20},
@@ -750,39 +765,60 @@ def sync_google_classroom(request):
                     if not cw_id or not cw_title:
                         continue
                     due_dt = _parse_gclassroom_due(cw.get("dueDate"), cw.get("dueTime"), now + timedelta(days=3))
-                    _, created = Task.objects.update_or_create(
-                        student=request.user,
-                        external_id=f"gcr-{gc_id}-{cw_id}",
-                        defaults={
-                            "course": matched_course,
-                            "title": cw_title[:200],
-                            "source": "GCLASSROOM",
-                            "due_date": due_dt,
-                            "revision_log": f"[Google Classroom] {gc_name or 'Kelas Google'}",
-                        },
-                    )
-                    if created:
-                        created_cnt += 1
+                    sub_state = submission_states.get(cw_id, "")
+                    is_turned_in = sub_state in ("TURNED_IN", "RETURNED")
 
-            if created_cnt:
+                    ext_id = f"gcr-{gc_id}-{cw_id}"
+                    existing = Task.objects.filter(student=request.user, external_id=ext_id).first()
+                    if existing:
+                        existing.course = matched_course
+                        existing.title = cw_title[:200]
+                        existing.due_date = due_dt
+                        existing.revision_log = f"[Google Classroom] {gc_name or 'Kelas Google'}"
+                        if is_turned_in and existing.status != "DONE":
+                            existing.status = "DONE"
+                            completed_cnt += 1
+                        existing.save()
+                    else:
+                        Task.objects.create(
+                            student=request.user,
+                            external_id=ext_id,
+                            course=matched_course,
+                            title=cw_title[:200],
+                            source="GCLASSROOM",
+                            status="DONE" if is_turned_in else "TODO",
+                            due_date=due_dt,
+                            revision_log=f"[Google Classroom] {gc_name or 'Kelas Google'}",
+                        )
+                        created_cnt += 1
+                        if is_turned_in:
+                            completed_cnt += 1
+
+            if created_cnt or completed_cnt:
+                parts = []
+                if created_cnt:
+                    parts.append(f"{created_cnt} tugas baru ditarik")
+                if completed_cnt:
+                    parts.append(f"{completed_cnt} tugas sudah dikumpulkan di Classroom dan ditandai Selesai")
+                summary_msg = ", ".join(parts) + "."
                 Notification.objects.create(
                     user=request.user,
                     category="DEADLINE_H1",
                     title="Sinkronisasi Google Classroom Selesai",
-                    message=f"{created_cnt} tugas baru berhasil ditarik langsung dari Google Classroom API.",
+                    message=summary_msg,
                 )
-                messages.success(request, f"Berhasil menarik {created_cnt} tugas langsung dari Google Classroom.")
+                messages.success(request, f"Google Classroom tersinkron: {summary_msg}")
             else:
-                messages.info(request, "Tidak ada tugas baru di Google Classroom Anda.")
+                messages.info(request, "Semua tugas Google Classroom sudah sesuai dan terbaru.")
             return redirect("radar")
         except requests.RequestException:
-            messages.error(request, "Gagal menghubungi Google Classroom API. Pastikan koneksi internet aktif dan coba lagi.")
+            messages.error(request, "Gagal menghubungi Google Classroom. Pastikan koneksi internet aktif dan coba lagi.")
             return redirect("radar")
 
-    # 2. Fallback lokal gratis saat belum terhubung ke Google OAuth (mode demo/offline)
+    # 2. Fallback lokal gratis saat belum terhubung ke Google OAuth
     for ext_id, title, days in [
-        (f"gcr-dj-{request.user.id}-1", "Tugas Praktikum Django ORM & Admin", 1),
-        (f"gcr-dj-{request.user.id}-2", "Review Arsitektur MTV & Allauth", 2),
+        (f"gcr-dj-{request.user.id}-1", "Makalah Analisis Studi Kasus", 1),
+        (f"gcr-dj-{request.user.id}-2", "Ringkasan Materi Pertemuan 8", 2),
     ]:
         _, created = Task.objects.get_or_create(
             student=request.user,
