@@ -274,11 +274,25 @@
         <button type="submit" class="py-2 px-2 text-[11px] font-semibold text-black/60">Keluar</button>
       </form>
     {% else %}
-      <a href="/dashboard/" class="py-2 px-2 text-[11px] font-semibold {% if request.path == '/dashboard/' %}text-[#7523C0]{% else %}text-black/55{% endif %}">Beranda</a>
-      <a href="/campus/" class="py-2 px-2 text-[11px] font-semibold {% if '/campus/' in request.path %}text-[#7523C0]{% else %}text-black/55{% endif %}">Jadwal</a>
-      <a href="/absen-qr/scan/" class="-mt-8 flex size-14 items-center justify-center rounded-full bg-[#7523C0] text-white text-[11px] font-extrabold shadow-brand" aria-label="Scan QR Absen">QR</a>
-      <a href="/siakad/" class="py-2 px-2 text-[11px] font-semibold {% if '/siakad/' in request.path %}text-[#7523C0]{% else %}text-black/55{% endif %}">SIAKAD</a>
-      <button type="button" @click="mobileNavOpen = true" class="py-2 px-2 text-[11px] font-bold text-black/75">Menu</button>
+      <a href="/dashboard/" class="flex flex-col items-center gap-0.5 py-1 px-2 text-[10.5px] font-semibold {% if request.path == '/dashboard/' %}text-[#7523C0]{% else %}text-black/55{% endif %}">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        <span>Beranda</span>
+      </a>
+      <a href="/campus/" class="flex flex-col items-center gap-0.5 py-1 px-2 text-[10.5px] font-semibold {% if '/campus/' in request.path or '/kalender/' in request.path %}text-[#7523C0]{% else %}text-black/55{% endif %}">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>Jadwal</span>
+      </a>
+      <a href="/absen-qr/scan/" class="-mt-7 flex size-14 items-center justify-center rounded-full bg-[#7523C0] text-white shadow-brand border-4 border-white" aria-label="Scan QR Absen">
+        <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v7M14 20h3"/></svg>
+      </a>
+      <a href="/vault/" class="flex flex-col items-center gap-0.5 py-1 px-2 text-[10.5px] font-semibold {% if '/vault/' in request.path or '/exam-prep/' in request.path %}text-[#7523C0]{% else %}text-black/55{% endif %}">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Materi</span>
+      </a>
+      <button type="button" @click="mobileNavOpen = true" class="flex flex-col items-center gap-0.5 py-1 px-2 text-[10.5px] font-semibold text-black/65">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Menu</span>
+      </button>
     {% endif %}
   </nav>
 
