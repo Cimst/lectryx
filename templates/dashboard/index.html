@@ -18,7 +18,7 @@
         </div>
         <div class="min-w-0">
           <p class="truncate text-[15px] font-bold text-black">Halo, {{ request.user.first_name|default:request.user.username }}</p>
-          <p class="truncate text-[11.5px] text-black/50">{{ semester.name|default:"Ganjil 2026" }}, hadir {{ kpi.avg_attendance }}%</p>
+          <p class="truncate text-[11.5px] text-black/50">{{ semester.name|default:"Ganjil 2026" }}{% if kpi.has_attendance %}, hadir {{ kpi.avg_attendance }}%{% else %}, belum ada absen{% endif %}</p>
         </div>
       </button>
       <a href="/kalender/" class="rounded-full border border-black/[0.1] bg-white px-3 py-1.5 text-[11.5px] font-semibold text-black">Kalender</a>

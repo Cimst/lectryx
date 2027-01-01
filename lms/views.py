@@ -453,7 +453,9 @@ def dashboard(request):
         if s["alert_uas"]:
             risky_courses.append({"course": c, "summary": s})
 
-    avg_att = int(round(sum(x["summary"]["ratio"] for x in course_cards) / len(course_cards))) if course_cards else 100
+    attended_cards = [x for x in course_cards if x["summary"]["total"] > 0]
+    avg_att = int(round(sum(x["summary"]["ratio"] for x in attended_cards) / len(attended_cards))) if attended_cards else 0
+    has_attendance = bool(attended_cards)
     all_tasks = list(Task.objects.filter(student=request.user).select_related("course"))
     pending_tasks = [t for t in all_tasks if t.status != "DONE"]
     urgent_tasks = [t for t in pending_tasks if t.days_left <= 2]
@@ -494,6 +496,7 @@ def dashboard(request):
             "teams": teams,
             "kpi": {
                 "avg_attendance": avg_att,
+                "has_attendance": has_attendance,
                 "pending_tasks": len(pending_tasks),
                 "urgent_tasks": len(urgent_tasks),
                 "total_materials": total_materials,
