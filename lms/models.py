@@ -338,6 +338,8 @@ class Task(models.Model):
 
     @property
     def due_badge(self) -> str:
+        if self.status == "DONE":
+            return "Selesai"
         d = self.days_left
         if d < 0:
             return f"Terlambat {abs(d)}h"
