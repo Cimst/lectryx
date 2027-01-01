@@ -346,6 +346,14 @@ def admin_login_view(request):
     return _handle_role_login(request, "ADMIN", "auth/login_admin.html", "panel_admin")
 
 
+def privacy_view(request):
+    return render(request, "legal/privacy.html")
+
+
+def terms_view(request):
+    return render(request, "legal/terms.html")
+
+
 def forgot_password_view(request):
     """Halaman pemulihan kata sandi ramah pemula."""
     submitted_email = ""

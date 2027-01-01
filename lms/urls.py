@@ -4,6 +4,8 @@ from lms import advanced_views, edlink_views, enterprise_views, views
 
 urlpatterns = [
     path("", views.landing, name="landing"),
+    path("privacy/", views.privacy_view, name="privacy"),
+    path("terms/", views.terms_view, name="terms"),
     path("auth/login/", views.login_view, name="login"),
     path("auth/login/dosen/", views.dosen_login_view, name="login_dosen"),
     path("auth/login/admin/", views.admin_login_view, name="login_admin"),

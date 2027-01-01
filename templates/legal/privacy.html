@@ -1,0 +1,39 @@
+{% extends "public_base.html" %}
+{% block title %}Kebijakan Privasi — Lectryx{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-[#7523C0]/[0.03] py-12 px-4">
+  <div class="mx-auto max-w-[760px] rounded-[24px] border border-black/[0.08] bg-white p-7 md:p-10 shadow-card space-y-5">
+    <div class="flex items-center justify-between gap-3 border-b border-black/[0.08] pb-4">
+      <a href="/" class="inline-flex items-center gap-2">
+        <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[22px] w-[36px] object-contain" />
+        <span class="text-[20px] font-extrabold text-black">Lectryx</span>
+      </a>
+      <a href="/" class="rounded-full border border-black/[0.14] px-4 py-1.5 text-[12px] font-semibold text-black hover:bg-[#F7F7F7]">Kembali</a>
+    </div>
+
+    <div class="space-y-2">
+      <h1 class="text-[26px] font-extrabold text-black">Kebijakan Privasi</h1>
+      <p class="text-[12.5px] text-black/55">Terakhir diperbarui: Januari 2026 — Prodi Informatika, FTI UNU Yogyakarta</p>
+    </div>
+
+    <div class="space-y-4 text-[14px] leading-relaxed text-black/75">
+      <section class="space-y-1.5">
+        <h2 class="text-[16px] font-bold text-black">1. Data yang Kami Kumpulkan</h2>
+        <p>Lectryx mengumpulkan data dasar akun akademik seperti nama lengkap, alamat email, NIM/NIDN, program studi, jadwal perkuliahan, catatan kehadiran, tugas, serta materi kuliah yang diunggah oleh pengguna.</p>
+      </section>
+      <section class="space-y-1.5">
+        <h2 class="text-[16px] font-bold text-black">2. Penggunaan Akses Akun Google &amp; Google Classroom</h2>
+        <p>Saat pengguna masuk menggunakan Akun Google, Lectryx hanya meminta izin baca profil dasar serta daftar kelas dan tugas Google Classroom untuk ditampilkan di Daftar Tugas Lectryx. Lectryx tidak pernah mengubah, menghapus, atau membagikan data Google Classroom pengguna ke pihak ketiga.</p>
+      </section>
+      <section class="space-y-1.5">
+        <h2 class="text-[16px] font-bold text-black">3. Keamanan &amp; Penyimpanan Data</h2>
+        <p>Seluruh data disimpan secara aman pada database terenkripsi dan digunakan semata-mata untuk menunjang kegiatan perkuliahan. Pengguna dapat memperbarui profil atau menghubungi Admin Prodi untuk penghapusan akun kapan saja.</p>
+      </section>
+      <section class="space-y-1.5">
+        <h2 class="text-[16px] font-bold text-black">4. Kontak</h2>
+        <p>Pertanyaan mengenai privasi dapat dikirimkan ke <strong>zakimubatok1@gmail.com</strong>.</p>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
