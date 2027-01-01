@@ -24,6 +24,7 @@ html.lectryx-dark .bg-white {
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
 html.lectryx-dark .bg-\[\#F7F7F7\],
+html.lectryx-dark .bg-\[\#FAFAFC\],
 html.lectryx-dark .bg-black\/\[0\.03\],
 html.lectryx-dark .bg-black\/\[0\.04\] {
   background-color: #161616 !important;

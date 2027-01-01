@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="/static/css/app.css" />
 </head>
 <body
-  class="min-h-screen bg-white text-black antialiased"
+  class="min-h-screen bg-[#FAFAFC] text-black antialiased"
   x-data="{ cmdOpen: false, quickOpen: false, mobileNavOpen: false, profileOpen: false }"
   @keydown.window.ctrl.k.prevent="cmdOpen = true; $nextTick(() => $refs.cmdInput && $refs.cmdInput.focus())"
   @keydown.window.meta.k.prevent="cmdOpen = true; $nextTick(() => $refs.cmdInput && $refs.cmdInput.focus())"
@@ -87,21 +87,45 @@
             <span>Kelola Data Lanjutan <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></span>
           </a>
           {% else %}
-          <a href="/dashboard/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if p == '/dashboard/' %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Beranda</span></a>
+          <a href="/dashboard/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if p == '/dashboard/' %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}">
+            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+            <span>Beranda</span>
+          </a>
           <a href="/absen-qr/scan/" class="flex items-center justify-between rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/absen-qr/scan/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-bold text-[#7523C0] bg-[#7523C0]/[0.08] hover:bg-[#7523C0]/[0.14]{% endif %}">
-            <span class="flex items-center gap-2">
+            <span class="flex items-center gap-2.5">
               <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="13.5" y="2.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="16" y="5" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="2.5" y="13.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="5" y="16" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="13" y="13" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="19.5" y="13" width="2.5" height="2.5" rx="0.6" fill="currentColor"/><rect x="16" y="16" width="3.2" height="3.2" rx="0.6" fill="currentColor"/><rect x="13" y="19.5" width="2.5" height="2.5" rx="0.6" fill="currentColor"/><rect x="19" y="19" width="3" height="3" rx="0.6" fill="currentColor"/></svg>
               <span>Scan QR Absen</span>
             </span>
             <span class="text-[9px] uppercase">10 dtk</span>
           </a>
-          <a href="/campus/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/campus/' in p or '/kalender/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Jadwal &amp; Absen</span></a>
-          <a href="/radar/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/radar/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Daftar Tugas</span></a>
-          <a href="/kelas/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/kelas/' in p or '/cbt/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Ruang Kelas</span></a>
-          <a href="/vault/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/vault/' in p or '/exam-prep/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Folder Materi</span></a>
-          <a href="/teams/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/teams/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Kerja Kelompok</span></a>
-          <a href="/obrolan/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/obrolan/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Obrolan Kelas</span></a>
-          <a href="/siakad/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/siakad/' in p or '/akademik/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>SIAKAD</span></a>
+          <a href="/campus/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/campus/' in p or '/kalender/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}">
+            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <span>Jadwal &amp; Absen</span>
+          </a>
+          <a href="/radar/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/radar/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}">
+            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Daftar Tugas</span>
+          </a>
+          <a href="/kelas/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/kelas/' in p or '/cbt/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}">
+            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg>
+            <span>Ruang Kelas</span>
+          </a>
+          <a href="/vault/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/vault/' in p or '/exam-prep/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}">
+            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span>Folder Materi</span>
+          </a>
+          <a href="/teams/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/teams/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}">
+            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Kerja Kelompok</span>
+          </a>
+          <a href="/obrolan/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/obrolan/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}">
+            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Obrolan Kelas</span>
+          </a>
+          <a href="/siakad/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/siakad/' in p or '/akademik/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}">
+            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            <span>SIAKAD</span>
+          </a>
           {% endif %}
           {% endwith %}
         </nav>

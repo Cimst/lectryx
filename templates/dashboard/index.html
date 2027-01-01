@@ -148,7 +148,13 @@
             </span>
           </a>
         {% empty %}
-          <p class="rounded-[12px] bg-white p-4 text-center text-[13px] text-black/55">Belum ada tugas yang mendekati tenggat.</p>
+          <div class="flex flex-col items-center gap-2 rounded-[14px] bg-[#FAFAFC] py-6 px-4 text-center">
+            <span class="flex size-10 items-center justify-center rounded-full bg-[#7523C0]/[0.09] text-[#7523C0]">
+              <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <p class="text-[13px] font-semibold text-black/70">Belum ada tugas mendekati tenggat</p>
+            <a href="/radar/" class="text-[12px] font-semibold text-[#7523C0] hover:underline">Buka Daftar Tugas</a>
+          </div>
         {% endfor %}
       </div>
     </div>
@@ -166,7 +172,13 @@
             <p class="text-[11px] opacity-75">{{ item.course.room }}, {{ item.summary.ratio }}%{% if item.summary.alert_uas %} (&lt;75%){% endif %}</p>
           </a>
         {% empty %}
-          <p class="text-[12px] text-black/55">Belum ada kelas terdaftar.</p>
+          <div class="flex flex-col items-center gap-2 rounded-[14px] bg-[#FAFAFC] py-5 px-4 text-center">
+            <span class="flex size-9 items-center justify-center rounded-full bg-black/[0.06] text-black/60">
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </span>
+            <p class="text-[12.5px] font-medium text-black/55">Belum ada kelas terdaftar</p>
+            <a href="/siakad/" class="text-[12px] font-semibold text-[#7523C0] hover:underline">Pilih kelas di SIAKAD</a>
+          </div>
         {% endfor %}
       </div>
 
