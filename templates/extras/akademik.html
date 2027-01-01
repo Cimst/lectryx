@@ -37,7 +37,7 @@
         <!-- 1. Absen QR -->
         <button type="button" @click="panel = 'qr'" class="group rounded-[18px] border border-black/[0.08] bg-white p-4 text-center shadow-card/40 hover:border-[#7523C0]/40 hover:shadow-card transition flex flex-col items-center justify-center gap-2 min-h-[126px]">
           <span class="flex size-10 items-center justify-center rounded-[12px] bg-[#7523C0]/[0.10] text-[#7523C0] group-hover:bg-[#7523C0] group-hover:text-white transition">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="13.5" y="2.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="16" y="5" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="2.5" y="13.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="5" y="16" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="13" y="13" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="19.5" y="13" width="2.5" height="2.5" rx="0.6" fill="currentColor"/><rect x="16" y="16" width="3.2" height="3.2" rx="0.6" fill="currentColor"/><rect x="13" y="19.5" width="2.5" height="2.5" rx="0.6" fill="currentColor"/><rect x="19" y="19" width="3" height="3" rx="0.6" fill="currentColor"/></svg>
           </span>
           <div>
             <p class="text-[12.5px] font-bold text-black leading-snug">Absen QR</p>
@@ -309,7 +309,7 @@
       <div x-show="panel === 'qr'" class="space-y-4">
         <div class="rounded-[18px] bg-[#7523C0]/[0.06] border border-[#7523C0]/20 p-5 text-center space-y-3">
           <div class="mx-auto flex size-32 items-center justify-center rounded-[18px] bg-white border border-black/[0.1]">
-            <svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="#7523C0" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"/></svg>
+            <svg width="76" height="76" viewBox="0 0 24 24" fill="none" class="text-[#7523C0]" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="13.5" y="2.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="16" y="5" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="2.5" y="13.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="5" y="16" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="13" y="13" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="19.5" y="13" width="2.5" height="2.5" rx="0.6" fill="currentColor"/><rect x="16" y="16" width="3.2" height="3.2" rx="0.6" fill="currentColor"/><rect x="13" y="19.5" width="2.5" height="2.5" rx="0.6" fill="currentColor"/><rect x="19" y="19" width="3" height="3" rx="0.6" fill="currentColor"/></svg>
           </div>
           <p class="text-[13px] font-semibold text-black">Arahkan kamera ke QR presensi kelas atau catat hadir cepat di halaman Jadwal &amp; Absen.</p>
           <div class="flex flex-wrap justify-center gap-2">
@@ -346,7 +346,7 @@
               <p class="text-[12px] opacity-75 mt-0.5">{{ request.user.email }}</p>
             </div>
             <div class="rounded-[12px] bg-white p-2 text-black text-center">
-              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" class="text-black" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="13.5" y="2.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="16" y="5" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="2.5" y="13.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="5" y="16" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="13" y="13" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="19.5" y="13" width="2.5" height="2.5" rx="0.6" fill="currentColor"/><rect x="16" y="16" width="3.2" height="3.2" rx="0.6" fill="currentColor"/><rect x="13" y="19.5" width="2.5" height="2.5" rx="0.6" fill="currentColor"/><rect x="19" y="19" width="3" height="3" rx="0.6" fill="currentColor"/></svg>
               <p class="text-[8.5px] font-bold mt-0.5">QR Perpus</p>
             </div>
           </div>
