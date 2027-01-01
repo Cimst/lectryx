@@ -91,6 +91,9 @@ def _parse_database_url(url: str) -> dict:
         options = {}
         if "sslmode" in query and query["sslmode"]:
             options["sslmode"] = query["sslmode"][0]
+        if IS_VERCEL:
+            # Wajib untuk psycopg v3 di atas Neon PgBouncer transaction pooler
+            options["prepare_threshold"] = None
         return {
             "ENGINE": "django.db.backends.postgresql",
             "NAME": unquote(parsed.path.lstrip("/")),
@@ -98,7 +101,8 @@ def _parse_database_url(url: str) -> dict:
             "PASSWORD": unquote(parsed.password or ""),
             "HOST": parsed.hostname or "localhost",
             "PORT": str(parsed.port or 5432),
-            "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", "600")),
+            "CONN_MAX_AGE": 0 if IS_VERCEL else int(os.getenv("DB_CONN_MAX_AGE", "600")),
+            "DISABLE_SERVER_SIDE_CURSORS": IS_VERCEL,
             "OPTIONS": options,
         }
     if scheme == "sqlite":
