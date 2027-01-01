@@ -62,7 +62,10 @@
           </a>
           {% elif user_role == 'DOSEN' %}
           <a href="/absen-qr/dosen/" class="flex items-center justify-between rounded-[11px] px-3 py-[8px] text-[12.5px] transition {% if '/absen-qr/dosen/' in p %}bg-black font-bold text-white{% else %}font-bold text-[#7523C0] bg-[#7523C0]/[0.08] hover:bg-[#7523C0]/[0.14]{% endif %}">
-            <span>Tampilkan QR Absen</span>
+            <span class="flex items-center gap-2">
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4" rx="0.5"/><rect x="13" y="7" width="4" height="4" rx="0.5"/><rect x="7" y="13" width="4" height="4" rx="0.5"/><path d="M13 13h2v2h-2zM15 15h2v2h-2z"/></svg>
+              <span>Tampilkan QR Absen</span>
+            </span>
             <span class="rounded-full bg-[#7523C0] px-2 py-0.5 text-[9px] uppercase text-white">10 dtk</span>
           </a>
           <a href="/dosen/kelas/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[12.5px] transition {% if '/dosen/kelas/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Kelola Kelas &amp; Nilai</span></a>
@@ -86,7 +89,10 @@
           {% else %}
           <a href="/dashboard/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if p == '/dashboard/' %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Beranda</span></a>
           <a href="/absen-qr/scan/" class="flex items-center justify-between rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/absen-qr/scan/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-bold text-[#7523C0] bg-[#7523C0]/[0.08] hover:bg-[#7523C0]/[0.14]{% endif %}">
-            <span>Scan QR Absen</span>
+            <span class="flex items-center gap-2">
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4" rx="0.5"/><rect x="13" y="7" width="4" height="4" rx="0.5"/><rect x="7" y="13" width="4" height="4" rx="0.5"/><path d="M13 13h2v2h-2zM15 15h2v2h-2z"/></svg>
+              <span>Scan QR Absen</span>
+            </span>
             <span class="text-[9px] uppercase">10 dtk</span>
           </a>
           <a href="/campus/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[8px] text-[13px] transition {% if '/campus/' in p or '/kalender/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Jadwal &amp; Absen</span></a>
@@ -278,7 +284,7 @@
         <span>Jadwal</span>
       </a>
       <a href="/absen-qr/scan/" class="-mt-7 flex size-14 items-center justify-center rounded-full bg-[#7523C0] text-white shadow-brand border-4 border-white" aria-label="Scan QR Absen">
-        <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v7M14 20h3"/></svg>
+        <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4" rx="0.5"/><rect x="13" y="7" width="4" height="4" rx="0.5"/><rect x="7" y="13" width="4" height="4" rx="0.5"/><path d="M13 13h2v2h-2zM15 15h2v2h-2z"/></svg>
       </a>
       <a href="/vault/" class="flex flex-col items-center gap-0.5 py-1 px-2 text-[10.5px] font-semibold {% if '/vault/' in request.path or '/exam-prep/' in request.path %}text-[#7523C0]{% else %}text-black/55{% endif %}">
         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>

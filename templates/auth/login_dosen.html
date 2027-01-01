@@ -1,68 +1,54 @@
 {% extends "public_base.html" %}
-{% block title %}Login Dosen — Lectryx{% endblock %}
+{% block title %}Masuk Dosen — Lectryx{% endblock %}
 {% block content %}
-<div class="min-h-screen grid lg:grid-cols-12 bg-white">
-  <div class="hidden lg:flex lg:col-span-5 flex-col justify-between bg-black px-14 py-12 text-white">
-    <a href="/" class="flex items-center gap-3">
-      <img src="/static/icons/lectryx-logo-white.png" alt="Lectryx" class="h-[33px] w-[54px] object-contain" />
-      <span class="text-[28px] font-extrabold tracking-tight text-white">Lectryx</span>
+<div class="min-h-screen bg-[#FAFAFC] flex flex-col justify-between px-4 py-8 sm:py-12">
+  <div class="mx-auto w-full max-w-[420px] flex items-center justify-between">
+    <a href="/" class="inline-flex items-center gap-2">
+      <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[22px] w-[36px] object-contain" />
+      <span class="text-[19px] font-extrabold tracking-tight text-black">Lectryx</span>
     </a>
-    <div class="space-y-4">
-      <span class="inline-flex rounded-full bg-[#7523C0] px-3.5 py-1 text-[11px] font-bold tracking-wide text-white">PORTAL KHUSUS DOSEN</span>
-      <h1 class="text-[36px] font-extrabold leading-[1.2]">Tampilkan QR Dinamis<br />Setiap 10 Detik.</h1>
-      <p class="text-[15px] leading-relaxed text-white/80">Akses khusus Dosen untuk membuka sesi kelas dan menampilkan QR absen yang berganti tiap 10 detik.</p>
-      <ul class="space-y-2.5 pt-2 text-[14px] font-medium text-white/90">
-        <li><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Kode QR berganti tiap 10 detik untuk mencegah titip absen</li>
-        <li><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Foto QR yang disebar langsung kedaluwarsa</li>
-        <li><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Fokus satu layar proyektor tanpa menu rumit</li>
-      </ul>
-    </div>
-    <p class="text-[12px] font-medium text-white/60">© 2026 Lectryx — Portal Dosen UNU Yogyakarta</p>
+    <a href="/" class="text-[12.5px] font-semibold text-black/55 hover:text-black">Halaman Awal</a>
   </div>
 
-  <div class="lg:col-span-7 flex items-center justify-center px-6 py-12">
-    <div class="w-full max-w-[440px] space-y-5">
-      <a href="/" class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#7523C0] hover:underline"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg> Kembali ke Halaman Depan</a>
-      <div>
-        <span class="inline-flex rounded-full bg-black px-3 py-1 text-[10.5px] font-bold text-white mb-2">AKSES DOSEN</span>
-        <h2 class="text-[26px] font-extrabold text-black">Masuk Portal Dosen</h2>
-        <p class="text-[14px] text-black/60">Khusus akun Dosen pengampu mata kuliah untuk menampilkan QR absensi.</p>
+  <main class="mx-auto my-8 w-full max-w-[420px]">
+    <div class="rounded-[20px] border border-black/[0.08] bg-white p-6 sm:p-8 shadow-[0_2px_12px_rgba(0,0,0,0.04)] space-y-5">
+      <div class="space-y-1">
+        <span class="inline-flex rounded-full bg-black px-2.5 py-0.5 text-[10.5px] font-semibold text-white">Portal Dosen</span>
+        <h1 class="text-[22px] font-extrabold tracking-tight text-black pt-1">Masuk sebagai Dosen</h1>
+        <p class="text-[13px] text-black/55">Buka sesi QR absen 10 detik, kelola kelas, dan input nilai.</p>
       </div>
 
       <form method="POST" action="/auth/login/dosen/" class="space-y-4">
         {% csrf_token %}
         {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}" />{% endif %}
         <div>
-          <label class="block text-[12px] font-semibold mb-1">Email / Username Dosen</label>
-          <input type="text" name="email" required placeholder="dosen atau hendra.dosen@unu-jogja.ac.id" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px]" />
+          <label class="block text-[12.5px] font-semibold text-black/80 mb-1.5">Email atau Username Dosen</label>
+          <input type="text" name="email" required placeholder="hendra.dosen@unu-jogja.ac.id" class="w-full rounded-[11px] border border-black/[0.14] px-3.5 py-2.5 text-[14px] focus:border-[#7523C0] focus:outline-none" />
         </div>
         <div>
-          <label class="block text-[12px] font-semibold mb-1">Kata Sandi</label>
-          <input type="password" name="password" required placeholder="Masukkan kata sandi dosen" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px]" />
+          <label class="block text-[12.5px] font-semibold text-black/80 mb-1.5">Kata Sandi</label>
+          <input type="password" name="password" required placeholder="Masukkan kata sandi" class="w-full rounded-[11px] border border-black/[0.14] px-3.5 py-2.5 text-[14px] focus:border-[#7523C0] focus:outline-none" />
         </div>
-        <button type="submit" class="w-full rounded-full bg-[#7523C0] py-3 text-[14px] font-semibold text-white shadow-brand hover:bg-[#611CA3]">Masuk sebagai Dosen</button>
+        <button type="submit" class="w-full rounded-[12px] bg-black py-2.5 text-[14px] font-semibold text-white hover:bg-black/85 transition">Masuk</button>
       </form>
 
       {% if demo_login_enabled %}
-        <div class="space-y-2.5 pt-2 border-t border-black/[0.08]">
-          <form method="POST" action="/auth/demo-dosen/">
-            {% csrf_token %}
-            <button type="submit" class="w-full rounded-full bg-black py-2.5 text-[13px] font-semibold text-white hover:bg-black/85">
-              Masuk Demo Dosen (Pak Hendra — QR 10 Detik)
-            </button>
-          </form>
-        </div>
+        <form method="POST" action="/auth/demo-dosen/">
+          {% csrf_token %}
+          <button type="submit" class="w-full rounded-[12px] bg-[#7523C0]/[0.1] py-2.5 text-[13px] font-semibold text-[#7523C0] hover:bg-[#7523C0]/[0.18]">
+            Masuk Demo Dosen
+          </button>
+        </form>
       {% endif %}
-
-      <div class="pt-3 border-t border-black/[0.08] flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-black/60">
-        <span>Bukan Dosen?</span>
-        <div class="flex items-center gap-3">
-          <a href="/auth/login/" class="font-bold text-[#7523C0] hover:underline">Login Mahasiswa</a>
-          <span class="text-black/30">/</span>
-          <a href="/auth/login/admin/" class="font-bold text-black hover:underline">Login Admin</a>
-        </div>
-      </div>
     </div>
-  </div>
+
+    <div class="mt-4 flex items-center justify-center gap-4 text-[12.5px] text-black/55">
+      <a href="/auth/login/" class="hover:text-black font-medium">Portal Mahasiswa</a>
+      <span class="text-black/25">/</span>
+      <a href="/auth/login/admin/" class="hover:text-black font-medium">Portal Admin</a>
+    </div>
+  </main>
+
+  <p class="text-center text-[11.5px] text-black/40">UNU Yogyakarta — Lectryx</p>
 </div>
 {% endblock %}

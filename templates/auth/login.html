@@ -1,94 +1,78 @@
 {% extends "public_base.html" %}
-{% block title %}Masuk Akun — Lectryx{% endblock %}
+{% block title %}Masuk — Lectryx{% endblock %}
 {% block content %}
-<div class="min-h-screen grid lg:grid-cols-12 bg-white">
-  <div class="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#7523C0] px-14 py-12 text-white">
-    <a href="/" class="flex items-center gap-3">
-      <img src="/static/icons/lectryx-logo-white.png" alt="Lectryx" class="h-[33px] w-[54px] object-contain" />
-      <span class="text-[28px] font-extrabold tracking-tight text-white">Lectryx</span>
+<div class="min-h-screen bg-[#FAFAFC] flex flex-col justify-between px-4 py-8 sm:py-12">
+  <div class="mx-auto w-full max-w-[420px] flex items-center justify-between">
+    <a href="/" class="inline-flex items-center gap-2">
+      <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[22px] w-[36px] object-contain" />
+      <span class="text-[19px] font-extrabold tracking-tight text-black">Lectryx</span>
     </a>
-    <div class="space-y-4">
-      <h1 class="text-[36px] font-extrabold leading-[1.2]">Sekali Masuk,<br />Semua Kelas &amp; Tugas Rapi.</h1>
-      <p class="text-[15px] leading-relaxed text-white/85">Semua kebutuhan kuliah dalam satu tempat untuk Mahasiswa, Dosen, dan Admin, lengkap dengan akses akun Google dan Google Classroom.</p>
-      <ul class="space-y-2.5 pt-2 text-[14px] font-medium text-white">
-        <li><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Panel Admin untuk kelola semester, kelas, dan mahasiswa</li>
-        <li><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Pantau kehadiran tiap kelas dengan syarat hadir 75%</li>
-        <li><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Sinkronisasi tugas Google Classroom &amp; kerja kelompok</li>
-      </ul>
-    </div>
-    <p class="text-[12px] font-medium text-white/70">© 2026 Lectryx — UNU Yogyakarta</p>
+    <a href="/" class="text-[12.5px] font-semibold text-black/55 hover:text-black">Halaman Awal</a>
   </div>
 
-  <div class="lg:col-span-7 flex items-start lg:items-center justify-center px-5 sm:px-6 py-7 lg:py-12">
-    <div class="w-full max-w-[440px] space-y-5">
-      <div class="flex items-center justify-between gap-2">
-        <a href="/" class="lg:hidden inline-flex items-center gap-2">
-          <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[22px] w-[36px] object-contain" />
-          <span class="text-[19px] font-extrabold text-black">Lectryx</span>
+  <main class="mx-auto my-8 w-full max-w-[420px]">
+    <div class="rounded-[20px] border border-black/[0.08] bg-white p-6 sm:p-8 shadow-[0_2px_12px_rgba(0,0,0,0.04)] space-y-5">
+      <div class="space-y-1">
+        <h1 class="text-[22px] font-extrabold tracking-tight text-black">Masuk ke Lectryx</h1>
+        <p class="text-[13px] text-black/55">Gunakan akun kampus atau Akun Google untuk melanjutkan.</p>
+      </div>
+
+      {% if google_oauth_enabled %}
+        <a href="/accounts/google/login/" class="flex items-center justify-center gap-2.5 w-full rounded-[12px] border border-black/[0.14] bg-white py-2.5 text-[13.5px] font-semibold text-black hover:bg-[#F7F7F7] transition">
+          <svg class="size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.28a12 12 0 0 0 0 10.8l4-3.1z"/>
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.6l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/>
+          </svg>
+          <span>Lanjutkan dengan Google</span>
         </a>
-        <a href="/" class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#7523C0] hover:underline"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg> Kembali</a>
-      </div>
-      <div>
-        <span class="inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold text-[#7523C0] mb-2">Portal Mahasiswa</span>
-        <h2 class="text-[24px] sm:text-[26px] font-extrabold text-black">Masuk ke Lectryx</h2>
-        <p class="text-[13.5px] text-black/60">Masuk dengan akun mahasiswa atau Google untuk membuka jadwal dan tugas.</p>
-      </div>
+        <div class="relative flex items-center py-0.5">
+          <div class="flex-grow border-t border-black/[0.08]"></div>
+          <span class="mx-3 text-[11.5px] font-medium text-black/40">atau pakai email</span>
+          <div class="flex-grow border-t border-black/[0.08]"></div>
+        </div>
+      {% endif %}
 
       <form method="POST" action="/auth/login/" class="space-y-4">
         {% csrf_token %}
         {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}" />{% endif %}
         <div>
-          <label class="block text-[12px] font-semibold mb-1">Email / Username Mahasiswa</label>
-          <input type="text" name="email" required placeholder="zaki@unu-jogja.ac.id atau zaki" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px]" />
+          <label class="block text-[12.5px] font-semibold text-black/80 mb-1.5">Email atau Username</label>
+          <input type="text" name="email" required placeholder="nama@unu-jogja.ac.id" class="w-full rounded-[11px] border border-black/[0.14] px-3.5 py-2.5 text-[14px] focus:border-[#7523C0] focus:outline-none" />
         </div>
         <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="block text-[12px] font-semibold">Kata Sandi</label>
-            <a href="/auth/forgot-password/" class="text-[11.5px] font-semibold text-[#7523C0] hover:underline">Lupa kata sandi?</a>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-[12.5px] font-semibold text-black/80">Kata Sandi</label>
+            <a href="/auth/forgot-password/" class="text-[12px] font-semibold text-[#7523C0] hover:underline">Lupa sandi?</a>
           </div>
-          <input type="password" name="password" required placeholder="Masukkan kata sandi" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[14px]" />
+          <input type="password" name="password" required placeholder="Masukkan kata sandi" class="w-full rounded-[11px] border border-black/[0.14] px-3.5 py-2.5 text-[14px] focus:border-[#7523C0] focus:outline-none" />
         </div>
-        <button type="submit" class="w-full rounded-full bg-[#7523C0] py-3 text-[14px] font-semibold text-white shadow-brand hover:bg-[#611CA3]">Masuk sebagai Mahasiswa</button>
+        <button type="submit" class="w-full rounded-[12px] bg-[#7523C0] py-2.5 text-[14px] font-semibold text-white hover:bg-[#611CA3] transition">Masuk</button>
       </form>
 
-      <div class="space-y-2.5 pt-2 border-t border-black/[0.08]">
-        {% if google_oauth_enabled %}
-          <a href="/accounts/google/login/" class="flex items-center justify-center gap-2.5 w-full rounded-full border border-black/[0.16] bg-white py-2.5 text-[13px] font-semibold text-black hover:bg-[#F7F7F7]">
-            <svg class="size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
-              <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.28a12 12 0 0 0 0 10.8l4-3.1z"/>
-              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.6l4 3.1c.95-2.84 3.6-4.95 6.72-4.95z"/>
-            </svg>
-            <span>Lanjutkan dengan Akun Google</span>
-          </a>
-        {% else %}
-          <div class="rounded-[12px] border border-black/[0.1] bg-[#F7F7F7] px-3.5 py-2.5 text-center text-[12px] text-black/60">
-            Login Google belum aktif di server ini (isi <code>GOOGLE_CLIENT_ID</code> &amp; <code>GOOGLE_CLIENT_SECRET</code> di Environment Variables).
-          </div>
-        {% endif %}
-        {% if demo_login_enabled %}
-          <form method="POST" action="/auth/demo/">
-            {% csrf_token %}
-            {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}" />{% endif %}
-            <button type="submit" class="w-full rounded-full bg-black py-2.5 text-[13px] font-semibold text-white hover:bg-black/85">
-              Masuk Demo Mahasiswa (Zaki — Ganjil 2026)
-            </button>
-          </form>
-        {% endif %}
-      </div>
+      {% if demo_login_enabled %}
+        <form method="POST" action="/auth/demo/">
+          {% csrf_token %}
+          {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}" />{% endif %}
+          <button type="submit" class="w-full rounded-[12px] bg-black py-2.5 text-[13px] font-semibold text-white hover:bg-black/85">
+            Masuk Demo Mahasiswa
+          </button>
+        </form>
+      {% endif %}
 
-      <p class="text-center text-[13px] text-black/60">Belum punya akun? <a href="/auth/register/" class="font-bold text-[#7523C0] hover:underline">Daftar Akun Mahasiswa</a></p>
-
-      <div class="pt-3 border-t border-black/[0.08] flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-black/60">
-        <span>Portal terpisah:</span>
-        <div class="flex items-center gap-3">
-          <a href="/auth/login/dosen/" class="font-bold text-[#7523C0] hover:underline">Login Dosen</a>
-          <span class="text-black/30">/</span>
-          <a href="/auth/login/admin/" class="font-bold text-black hover:underline">Login Admin</a>
-        </div>
-      </div>
+      <p class="text-center text-[13px] text-black/60">
+        Belum punya akun? <a href="/auth/register/" class="font-semibold text-[#7523C0] hover:underline">Daftar</a>
+      </p>
     </div>
-  </div>
+
+    <div class="mt-4 flex items-center justify-center gap-4 text-[12.5px] text-black/55">
+      <a href="/auth/login/dosen/" class="hover:text-black font-medium">Portal Dosen</a>
+      <span class="text-black/25">/</span>
+      <a href="/auth/login/admin/" class="hover:text-black font-medium">Portal Admin</a>
+    </div>
+  </main>
+
+  <p class="text-center text-[11.5px] text-black/40">UNU Yogyakarta — Lectryx</p>
 </div>
 {% endblock %}
