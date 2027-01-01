@@ -30,7 +30,7 @@
         {% if risky_courses %}
           <a href="/campus/" class="inline-flex items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-3.5 py-2 text-[12px] font-semibold text-white"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> {{ risky_courses|length }} Kelas &lt;75%</a>
         {% endif %}
-        <a href="/akademik/" class="inline-flex items-center rounded-full bg-white px-3.5 py-2 text-[12px] font-semibold text-[#7523C0]">14 Menu Kampus</a>
+        <a href="/kalender/" class="inline-flex items-center rounded-full bg-white px-3.5 py-2 text-[12px] font-semibold text-[#7523C0]">Kalender</a>
         {% if not semester.is_archived %}
           <button type="button" id="hero-checkin-btn" onclick="quickCheckin({{ active_card.course.id }}, {{ active_card.summary.total|add:1 }})"
                   class="inline-flex items-center gap-1.5 rounded-full bg-black px-4 py-2 text-[12px] font-semibold text-white hover:bg-black/85">
@@ -39,10 +39,11 @@
         {% endif %}
       </div>
     {% else %}
-      <div>
+      <div class="space-y-2">
         <h2 class="text-[20px] font-extrabold">Belum ada kelas terdaftar di semester aktif</h2>
-        <p class="text-[13px] text-white/85">Admin bisa menambahkan mata kuliah dan peserta kelas lewat Panel Admin.</p>
+        <p class="text-[13px] text-white/85">Ajukan pilihan mata kuliah di menu SIAKAD (KRS) atau hubungi Admin Prodi.</p>
       </div>
+      <a href="/siakad/" class="inline-flex shrink-0 items-center rounded-full bg-white px-4 py-2 text-[12.5px] font-bold text-[#7523C0]">Isi KRS Sekarang</a>
     {% endif %}
   </section>
 

@@ -19,9 +19,12 @@
           <h2 class="text-[20px] font-extrabold text-black">{{ selected_course.name }}</h2>
           <p class="text-[12px] text-black/60">Progres baca materi: <strong class="text-[#7523C0]">{{ done_course_items }}/{{ total_course_items }} ({{ completion_pct }}%)</strong></p>
         </div>
-        {% if not semester.is_archived %}
-          <button type="button" @click="showAdd = !showAdd" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-semibold text-white">+ Tambah Materi / Catatan</button>
-        {% endif %}
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="/exam-prep/" class="rounded-full border border-[#7523C0]/30 bg-[#7523C0]/[0.08] px-4 py-2 text-[12px] font-semibold text-[#7523C0] hover:bg-[#7523C0]/[0.15]">Persiapan Ujian (#UTS)</a>
+          {% if not semester.is_archived %}
+            <button type="button" @click="showAdd = !showAdd" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-semibold text-white">+ Tambah Materi / Catatan</button>
+          {% endif %}
+        </div>
       </div>
       <div class="h-2 w-full rounded-full bg-black/[0.08] overflow-hidden">
         <div class="h-full rounded-full bg-[#7523C0] transition-all" style="width: {{ completion_pct }}%"></div>

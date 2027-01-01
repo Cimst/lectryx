@@ -1,0 +1,21 @@
+{% extends "public_base.html" %}
+{% block title %}Login Google Gagal — Lectryx{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-[#7523C0]/[0.04] flex items-center justify-center px-4">
+  <div class="w-full max-w-[460px] rounded-[24px] border border-black/[0.08] bg-white p-8 text-center shadow-card space-y-4">
+    <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="mx-auto h-8 object-contain" />
+    <h1 class="text-[22px] font-extrabold text-black">Sesi Login Google Kedaluwarsa</h1>
+    <p class="text-[13.5px] leading-relaxed text-black/65">
+      Terjadi gangguan atau tombol Kembali (Back) ditekan saat proses login Google. Klik tombol di bawah untuk memulai sesi login Google yang baru.
+    </p>
+    <div class="pt-2 flex flex-col gap-2.5">
+      <a href="/accounts/google/login/" class="w-full rounded-full bg-[#7523C0] px-5 py-2.5 text-[13.5px] font-semibold text-white hover:bg-[#611CA3]">
+        Coba Login Google Lagi
+      </a>
+      <a href="/auth/login/" class="w-full rounded-full border border-black/[0.15] bg-white px-5 py-2.5 text-[13px] font-semibold text-black hover:bg-[#F7F7F7]">
+        Kembali ke Halaman Login
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
