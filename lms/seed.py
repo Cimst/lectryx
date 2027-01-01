@@ -363,7 +363,7 @@ def ensure_demo_users_and_data():
         nov_krs, nov_krs_created = KRSPlan.objects.get_or_create(
             student=novisa,
             semester=sem,
-            defaults={"status": "DIAJUKAN", "max_credits": 24, "note": "Mohon persetujuan KRS Semester Ganjil 2026."},
+            defaults={"status": "DIAJUKAN", "max_credits": 24, "advisor_note": "Menunggu verifikasi KRS Semester Ganjil 2026.", "submitted_at": timezone.now()},
         )
         if nov_krs_created:
             nov_krs.courses.set(list(sem.courses.all()))
