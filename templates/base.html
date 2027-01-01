@@ -124,45 +124,40 @@
 
     <!-- Main Column -->
     <div class="flex flex-1 flex-col min-w-0">
-      <header class="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-2 sm:gap-3 border-b border-black/[0.08] bg-white/95 backdrop-blur px-3 sm:px-4 lg:px-8">
-        <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-          <button type="button" @click="mobileNavOpen = true"
-                  class="lg:hidden flex size-9 shrink-0 items-center justify-center rounded-full border border-black/[0.12] bg-white text-black hover:bg-[#F7F7F7]"
-                  aria-label="Buka Menu Navigasi" title="Menu">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-          </button>
-          <a href="{% if user_role == 'ADMIN' %}/panel-admin/{% elif user_role == 'DOSEN' %}/absen-qr/dosen/{% elif user_role == 'WALI' %}/wali/{% else %}/dashboard/{% endif %}" class="lg:hidden flex shrink-0 items-center">
+      <header class="sticky top-0 z-30 flex h-[60px] lg:h-[72px] items-center justify-between gap-2 sm:gap-3 border-b border-black/[0.07] bg-white/95 backdrop-blur px-4 lg:px-8">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <a href="{% if user_role == 'ADMIN' %}/panel-admin/{% elif user_role == 'DOSEN' %}/absen-qr/dosen/{% elif user_role == 'WALI' %}/wali/{% else %}/dashboard/{% endif %}" class="lg:hidden flex shrink-0 items-center gap-2">
             <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[20px] w-[32px] object-contain" />
           </a>
-          <h1 class="truncate text-[15px] sm:text-[18px] lg:text-[20px] font-extrabold text-black min-w-0">{% block page_title %}Beranda Utama{% endblock %}</h1>
+          <h1 class="truncate text-[16px] lg:text-[20px] font-extrabold text-black min-w-0">{% block page_title %}Beranda{% endblock %}</h1>
           <div class="hidden xl:flex shrink-0 whitespace-nowrap">{% block page_badge %}{% endblock %}</div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
           {% if user_role != 'DOSEN' and user_role != 'WALI' %}
           <button type="button" @click="cmdOpen = true; $nextTick(() => $refs.cmdInput && $refs.cmdInput.focus())"
-                  class="flex items-center justify-between gap-2 rounded-full bg-black/[0.04] border border-black/[0.09] h-[38px] px-3 md:w-[220px] xl:w-[260px] text-left hover:border-[#7523C0]/40 transition shrink-0">
-            <span class="hidden md:inline truncate text-[12px] text-black/50">Cari jadwal, tugas, materi...</span>
+                  class="hidden lg:flex items-center justify-between gap-2 rounded-full bg-black/[0.04] border border-black/[0.09] h-[38px] px-3 md:w-[220px] xl:w-[260px] text-left hover:border-[#7523C0]/40 transition shrink-0">
+            <span class="truncate text-[12px] text-black/50">Cari jadwal, tugas, materi...</span>
             <span class="rounded-full bg-black/[0.06] px-2 py-0.5 text-[10px] font-semibold text-black whitespace-nowrap shrink-0">Cari</span>
           </button>
 
           {% if user_role == 'MAHASISWA' %}
           <button type="button" @click="quickOpen = true" class="hidden sm:inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-full bg-[#7523C0] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#611CA3]">
-            + Catat Cepat
+            + Catat Tugas
           </button>
           {% endif %}
           {% endif %}
 
           <button type="button" onclick="document.documentElement.classList.toggle('lectryx-dark'); localStorage.setItem('lectryx_dark', document.documentElement.classList.contains('lectryx-dark') ? '1' : '0')"
-                  class="flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full border border-black/[0.1] bg-white hover:bg-[#F7F7F7]" aria-label="Mode Gelap" title="Mode Gelap">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                  class="flex size-9 lg:size-10 shrink-0 items-center justify-center rounded-full border border-black/[0.09] bg-white hover:bg-[#F7F7F7]" aria-label="Mode Gelap" title="Mode Gelap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
           </button>
 
           {% if user_role != 'DOSEN' and user_role != 'WALI' %}
-          <a href="/notifications/" class="relative flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full border border-[#7523C0]/[0.16] bg-[#7523C0]/[0.08]" aria-label="Notifikasi">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7523C0" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <a href="/notifications/" class="relative flex size-9 lg:size-10 shrink-0 items-center justify-center rounded-full border border-black/[0.09] bg-white hover:bg-[#F7F7F7]" aria-label="Notifikasi">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             {% if unread_notifications > 0 %}
-              <span class="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-black text-[9px] font-bold text-white">{{ unread_notifications }}</span>
+              <span class="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-[#7523C0] text-[9px] font-bold text-white">{{ unread_notifications }}</span>
             {% endif %}
           </a>
           {% endif %}
