@@ -47,7 +47,7 @@
           <span class="text-[11.5px] font-semibold text-black/55">Oleh {{ post.author.get_full_name|default:post.author.username }}</span>
           <div class="flex items-center gap-2">
             {% if post.external_url %}
-              <a href="{{ post.external_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-black px-3.5 py-1 text-[11px] font-bold text-white">Daftar / Info ↗</a>
+              <a href="{{ post.external_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-black px-3.5 py-1 text-[11px] font-bold text-white">Daftar / Info <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
             {% endif %}
             <form method="POST" action="/kampus-feed/{{ post.id }}/like/">
               {% csrf_token %}

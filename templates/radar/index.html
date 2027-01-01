@@ -46,7 +46,7 @@
                     <form method="POST" action="/radar/{{ t.id }}/update/">
                       {% csrf_token %}
                       <input type="hidden" name="status" value="{{ st_key }}" />
-                      <button type="submit" class="rounded-full border border-black/[0.12] px-2.5 py-1 text-[10px] font-semibold hover:bg-[#7523C0] hover:text-white">→ {{ st_key }}</button>
+                      <button type="submit" class="rounded-full border border-black/[0.12] px-2.5 py-1 text-[10px] font-semibold hover:bg-[#7523C0] hover:text-white"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> {{ st_key }}</button>
                     </form>
                   {% endif %}
                 {% endfor %}

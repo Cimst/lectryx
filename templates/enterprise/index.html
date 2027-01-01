@@ -90,7 +90,7 @@
         <div class="rounded-[14px] bg-[#F7F7F7] p-4 flex flex-wrap items-center justify-between gap-3 text-[12.5px]">
           <div>
             <p class="font-extrabold text-black">{{ m.title }} ({{ m.converted_credits }} SKS)</p>
-            <p class="text-[11.5px] text-black/60">{{ m.student.get_full_name|default:m.student.username }}, {{ m.get_program_type_display }}, Mitra: {{ m.partner_org }}{% if m.target_course %} → {{ m.target_course.code }}{% endif %}</p>
+            <p class="text-[11.5px] text-black/60">{{ m.student.get_full_name|default:m.student.username }}, {{ m.get_program_type_display }}, Mitra: {{ m.partner_org }}{% if m.target_course %} <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> {{ m.target_course.code }}{% endif %}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="rounded-full px-3 py-1 text-[11px] font-bold {% if m.status == 'DISETUJUI' %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">{{ m.get_status_display }}{% if m.converted_score %} ({{ m.converted_score|floatformat:0 }}){% endif %}</span>
@@ -150,7 +150,7 @@
             {% if user_role == 'ADMIN' and a.status == 'MENUNGGU' %}
               <form method="POST" action="/enterprise/skpi/{{ a.id }}/verify/">
                 {% csrf_token %}<input type="hidden" name="decision" value="approve" />
-                <button type="submit" class="rounded-full bg-[#7523C0] px-3 py-1 text-[11px] font-bold text-white">Verifikasi ✓</button>
+                <button type="submit" class="rounded-full bg-[#7523C0] px-3 py-1 text-[11px] font-bold text-white">Verifikasi <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
               </form>
             {% endif %}
           </div>
@@ -194,7 +194,7 @@
             <p class="text-[12px] text-black/60">{{ b.author }}, Tersedia: <strong>{{ b.available_copies }}/{{ b.total_copies }}</strong></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            {% if b.ebook_url %}<a href="{{ b.ebook_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full border border-black/[0.15] px-3 py-1 text-[11px] font-bold text-black">Baca E-Book ↗</a>{% endif %}
+            {% if b.ebook_url %}<a href="{{ b.ebook_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full border border-black/[0.15] px-3 py-1 text-[11px] font-bold text-black">Baca E-Book <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>{% endif %}
             <form method="POST" action="/enterprise/library/{{ b.id }}/borrow/">
               {% csrf_token %}
               <button type="submit" {% if b.available_copies == 0 %}disabled{% endif %} class="rounded-full bg-[#7523C0] px-4 py-1 text-[11px] font-bold text-white disabled:opacity-40">Pinjam (7 Hari)</button>

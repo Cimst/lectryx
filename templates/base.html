@@ -83,7 +83,7 @@
           <a href="/kampus-feed/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if '/kampus-feed/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Feed Kampus &amp; Beasiswa</span></a>
           <a href="/komunitas/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if '/komunitas/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Komunitas &amp; UKM</span></a>
           <a href="/admin/" target="_blank" class="flex items-center justify-between rounded-[11px] px-3 py-[7px] text-[12.5px] font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]">
-            <span>Kelola Data Lanjutan ↗</span>
+            <span>Kelola Data Lanjutan <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></span>
           </a>
           <a href="/archive/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if '/archive/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Arsip Semester</span></a>
           <a href="/enterprise/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if '/enterprise/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>OBE, MBKM, BKD &amp; Audit</span></a>
@@ -207,7 +207,7 @@
             <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[22px] w-[36px] object-contain" />
             <span class="text-[18px] font-extrabold text-black">Menu Lectryx</span>
           </div>
-          <button type="button" @click="mobileNavOpen = false" class="flex size-8 items-center justify-center rounded-full bg-black/[0.06] text-black text-[13px] font-bold" aria-label="Tutup Menu">✕</button>
+          <button type="button" @click="mobileNavOpen = false" class="flex size-8 items-center justify-center rounded-full bg-black/[0.06] text-black text-[13px] font-bold" aria-label="Tutup Menu"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
 
         <nav class="space-y-1" aria-label="Navigasi Drawer Mobile">
@@ -228,7 +228,7 @@
             <a href="/dosen/kelas/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/dosen/kelas/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Kelola RPS, CBT &amp; Nilai</a>
             <a href="/kampus-feed/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/kampus-feed/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Feed Kampus &amp; Beasiswa</a>
             <a href="/komunitas/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/komunitas/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Komunitas &amp; UKM</a>
-            <a href="/admin/" target="_blank" class="block rounded-[11px] px-3 py-2 text-[13px] font-medium text-black/80">Kelola Data Lanjutan ↗</a>
+            <a href="/admin/" target="_blank" class="block rounded-[11px] px-3 py-2 text-[13px] font-medium text-black/80">Kelola Data Lanjutan <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
             <a href="/archive/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/archive/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Arsip Semester</a>
             <a href="/enterprise/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/enterprise/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">OBE, MBKM, BKD &amp; Audit</a>
             <a href="/keamanan/2fa/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/keamanan/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Keamanan 2FA</a>
@@ -327,7 +327,7 @@
     <div class="w-full max-w-md rounded-[22px] bg-white border border-black/[0.1] p-6 shadow-card space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-[18px] font-extrabold text-black">Catat Tugas Baru</h2>
-        <button type="button" @click="quickOpen = false" class="rounded-full px-2.5 py-1 text-[12px] font-bold text-black/60">✕</button>
+        <button type="button" @click="quickOpen = false" class="rounded-full px-2.5 py-1 text-[12px] font-bold text-black/60"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
       <form method="POST" action="/radar/create/" class="space-y-3">
         {% csrf_token %}

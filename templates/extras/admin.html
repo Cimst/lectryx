@@ -13,7 +13,7 @@
     </div>
     <div class="flex flex-wrap gap-2">
       <a href="/panel-admin/absensi/export-csv/" class="rounded-full bg-white px-5 py-2.5 text-[12.5px] font-bold text-[#7523C0]">Export Rekap CSV &darr;</a>
-      <a href="/admin/" target="_blank" class="rounded-full bg-black px-5 py-2.5 text-[12.5px] font-semibold text-white">Buka Panel Data ↗</a>
+      <a href="/admin/" target="_blank" class="rounded-full bg-black px-5 py-2.5 text-[12.5px] font-semibold text-white">Buka Panel Data <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
       <a href="/admin/lms/course/add/" target="_blank" class="rounded-full border border-white/30 bg-white/10 px-4 py-2.5 text-[12.5px] font-semibold text-white">+ Tambah Kelas</a>
     </div>
   </section>
@@ -128,7 +128,7 @@
                 <input type="hidden" name="student_id" value="{{ stu.id }}" />
                 <span class="font-semibold text-black">{{ stu.get_full_name|default:stu.username }}</span>
                 {% if not c.semester.is_archived %}
-                  <button type="submit" title="Keluarkan dari kelas" class="rounded-full px-1.5 text-[10px] font-bold text-black/50 hover:bg-black hover:text-white">✕</button>
+                  <button type="submit" title="Keluarkan dari kelas" class="rounded-full px-1.5 text-[10px] font-bold text-black/50 hover:bg-black hover:text-white"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
                 {% endif %}
               </form>
             {% empty %}
@@ -424,7 +424,7 @@
           {% if b.status != 'LUNAS' %}
             <form method="POST" action="/panel-admin/ukt/{{ b.id }}/verify/">
               {% csrf_token %}<input type="hidden" name="action" value="lunas" />
-              <button type="submit" class="rounded-full bg-[#7523C0] px-3.5 py-1 text-[11px] font-bold text-white">Verifikasi LUNAS ✓</button>
+              <button type="submit" class="rounded-full bg-[#7523C0] px-3.5 py-1 text-[11px] font-bold text-white">Verifikasi LUNAS <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
             </form>
           {% else %}
             <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-0.5 text-[10.5px] font-bold text-[#7523C0]">LUNAS</span>
@@ -441,7 +441,7 @@
         <form method="POST" action="/siakad/ta/log/{{ gl.id }}/verify/" class="rounded-[12px] bg-[#F7F7F7] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
           {% csrf_token %}
           <div><p class="font-bold">{{ gl.project.student.get_full_name|default:gl.project.student.username }} — {{ gl.topic }}</p><p class="text-[11px] text-black/55">{{ gl.project.title }}</p></div>
-          <button type="submit" class="rounded-full bg-black px-3.5 py-1 text-[11px] font-bold text-white">Verifikasi ✓</button>
+          <button type="submit" class="rounded-full bg-black px-3.5 py-1 text-[11px] font-bold text-white">Verifikasi <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
         </form>
       {% endfor %}
     </div>

@@ -10,7 +10,7 @@
     {% if doc %}
       <div class="rounded-[16px] bg-[#7523C0] p-5 text-white space-y-1">
         <p class="text-[11px] font-bold tracking-wide text-white/80">STATUS KEASLIAN DOKUMEN</p>
-        <p class="text-[20px] font-extrabold">✓ DOKUMEN SAH &amp; TERVERIFIKASI</p>
+        <p class="text-[20px] font-extrabold"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> DOKUMEN SAH &amp; TERVERIFIKASI</p>
         <p class="text-[12px] text-white/85">Kode Verifikasi: <code>{{ doc.verify_code }}</code></p>
       </div>
       <div class="space-y-2 text-[13px]">
@@ -23,7 +23,7 @@
       </div>
     {% else %}
       <div class="rounded-[16px] bg-black p-5 text-white space-y-1">
-        <p class="text-[18px] font-extrabold">✕ DOKUMEN TIDAK DITEMUKAN</p>
+        <p class="text-[18px] font-extrabold"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg> DOKUMEN TIDAK DITEMUKAN</p>
         <p class="text-[12.5px] text-white/75">Kode verifikasi <code>{{ verify_code }}</code> tidak terdaftar pada sistem Lectryx.</p>
       </div>
     {% endif %}

@@ -38,7 +38,7 @@
               <div class="flex items-center justify-between gap-2">
                 <span class="rounded-full bg-black px-2.5 py-0.5 text-[10px] font-bold text-white">Pertemuan {{ sp.meeting_no }}</span>
                 {% if sp.meeting_url %}
-                  <a href="{{ sp.meeting_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-[#7523C0] px-3 py-0.5 text-[10.5px] font-bold text-white">Gabung Live ↗</a>
+                  <a href="{{ sp.meeting_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-[#7523C0] px-3 py-0.5 text-[10.5px] font-bold text-white">Gabung Live <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
                 {% endif %}
               </div>
               <p class="text-[13.5px] font-extrabold text-black">{{ sp.topic }}</p>
@@ -64,7 +64,7 @@
               {% if card.submission and card.submission.score is not None %}
                 <span class="rounded-full bg-[#7523C0] px-3.5 py-1 text-[11.5px] font-bold text-white">Nilai: {{ card.submission.score|floatformat:1 }} / {{ card.assignment.max_score }}</span>
               {% elif card.submission %}
-                <span class="rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">Sudah Dikumpulkan ✓</span>
+                <span class="rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">Sudah Dikumpulkan <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
               {% else %}
                 <span class="rounded-full bg-black/[0.08] px-3 py-1 text-[11px] font-bold text-black">Belum Dikumpulkan</span>
               {% endif %}
@@ -93,13 +93,13 @@
       <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-2.5">
         <div class="flex items-center justify-between">
           <h3 class="text-[15.5px] font-extrabold text-black">Kuis &amp; Ujian Online (CBT)</h3>
-          <a href="/cbt/" class="text-[12px] font-bold text-[#7523C0] hover:underline">Lihat Semua →</a>
+          <a href="/cbt/" class="text-[12px] font-bold text-[#7523C0] hover:underline">Lihat Semua <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
         </div>
         {% for qz in quizzes %}
           <div class="flex items-center justify-between rounded-[14px] bg-[#F7F7F7] px-4 py-3 text-[13px]">
             <div><p class="font-bold text-black">{{ qz.title }}</p><p class="text-[11px] text-black/55">{{ qz.duration_minutes }} menit, {{ qz.questions.count }} soal</p></div>
             {% if user_role == 'MAHASISWA' %}
-              <a href="/cbt/{{ qz.id }}/take/" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[11.5px] font-bold text-white">Kerjakan →</a>
+              <a href="/cbt/{{ qz.id }}/take/" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[11.5px] font-bold text-white">Kerjakan <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
             {% endif %}
           </div>
         {% endfor %}

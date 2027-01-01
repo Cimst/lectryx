@@ -66,7 +66,7 @@
       {% if user_role == 'MAHASISWA' and krs_plan and krs_plan.status != 'DISETUJUI' %}
         <div class="flex flex-wrap gap-2.5 pt-2">
           <button type="submit" name="action" value="draft" class="rounded-full border border-black/[0.16] bg-white px-5 py-2.5 text-[12.5px] font-bold text-black hover:bg-[#F7F7F7]">Simpan Draft</button>
-          <button type="submit" name="action" value="submit" class="rounded-full bg-[#7523C0] px-6 py-2.5 text-[12.5px] font-bold text-white shadow-brand hover:bg-[#611CA3]">Ajukan KRS ke PA/Admin →</button>
+          <button type="submit" name="action" value="submit" class="rounded-full bg-[#7523C0] px-6 py-2.5 text-[12.5px] font-bold text-white shadow-brand hover:bg-[#611CA3]">Ajukan KRS ke PA/Admin <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
         </div>
       {% endif %}
     </form>
@@ -183,7 +183,7 @@
               {% endif %}
             </div>
           {% elif bill.status == 'LUNAS' %}
-            <span class="text-[12px] font-bold text-[#7523C0]">✓ Terverifikasi Lunas</span>
+            <span class="text-[12px] font-bold text-[#7523C0]"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Terverifikasi Lunas</span>
           {% endif %}
         </div>
       {% empty %}
@@ -228,7 +228,7 @@
           <p class="text-[12px] text-black/60">Syarat ujian: Kehadiran minimal 75% per mata kuliah dan UKT sudah lunas.</p>
         </div>
         <span class="rounded-full px-3 py-1 text-[11px] font-bold {% if has_unpaid_bill %}bg-black text-white{% else %}bg-[#7523C0]/[0.12] text-[#7523C0]{% endif %}">
-          UKT: {% if has_unpaid_bill %}Belum Lunas{% else %}Lunas ✓{% endif %}
+          UKT: {% if has_unpaid_bill %}Belum Lunas{% else %}Lunas <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{% endif %}
         </span>
       </div>
       <div class="space-y-2">
@@ -239,7 +239,7 @@
               <p class="text-[11px] text-black/60">{{ row.course.schedule_day }}, {{ row.course.time_range }}, Kehadiran: {{ row.summary.ratio }}%</p>
             </div>
             <span class="rounded-full px-3 py-1 text-[11px] font-bold {% if row.eligible %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">
-              {% if row.eligible %}LAYAK UJIAN ✓{% else %}BELUM LAYAK{% endif %}
+              {% if row.eligible %}LAYAK UJIAN <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{% else %}BELUM LAYAK{% endif %}
             </span>
           </div>
         {% empty %}
@@ -306,7 +306,7 @@
                     {% if log.advisor_feedback %}<p class="text-[11px] text-[#7523C0] font-semibold">Feedback: {{ log.advisor_feedback }}</p>{% endif %}
                   </div>
                   <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold {% if log.is_verified %}bg-[#7523C0] text-white{% else %}bg-black/15 text-black{% endif %}">
-                    {% if log.is_verified %}Terverifikasi ✓{% else %}Menunggu{% endif %}
+                    {% if log.is_verified %}Terverifikasi <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{% else %}Menunggu{% endif %}
                   </span>
                 </div>
               {% empty %}
@@ -331,7 +331,7 @@
               <p class="text-[11px] text-black/60">{{ chk.detail }}</p>
             </div>
             <span class="rounded-full px-3 py-1 text-[10.5px] font-bold {% if chk.ok %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">
-              {% if chk.ok %}OK ✓{% else %}Belum{% endif %}
+              {% if chk.ok %}OK <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{% else %}Belum{% endif %}
             </span>
           </div>
         {% endfor %}

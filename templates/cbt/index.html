@@ -25,10 +25,10 @@
                 <a href="/cbt/{{ card.quiz.id }}/take/" class="text-[12px] font-bold text-[#7523C0] hover:underline">Kerjakan Ulang</a>
               </div>
             {% else %}
-              <a href="/cbt/{{ card.quiz.id }}/take/" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-bold text-white hover:bg-[#611CA3]">Mulai Ujian →</a>
+              <a href="/cbt/{{ card.quiz.id }}/take/" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-bold text-white hover:bg-[#611CA3]">Mulai Ujian <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
             {% endif %}
           {% else %}
-            <a href="/dosen/kelas/?course_id={{ card.quiz.course_id }}" class="text-[12px] font-bold text-[#7523C0] hover:underline">Kelola Soal &amp; Hasil →</a>
+            <a href="/dosen/kelas/?course_id={{ card.quiz.course_id }}" class="text-[12px] font-bold text-[#7523C0] hover:underline">Kelola Soal &amp; Hasil <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
           {% endif %}
         </div>
       </article>

@@ -18,7 +18,7 @@
       {% endfor %}
     </div>
     {% if user_role == 'DOSEN' %}
-      <a href="/absen-qr/dosen/" class="rounded-full bg-black px-4 py-2 text-[12px] font-bold text-white">Buka QR Absen 10 Detik →</a>
+      <a href="/absen-qr/dosen/" class="rounded-full bg-black px-4 py-2 text-[12px] font-bold text-white">Buka QR Absen 10 Detik <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
     {% endif %}
   </section>
 
@@ -65,7 +65,7 @@
           <div class="flex items-center justify-between gap-2">
             <span class="rounded-full bg-black px-2.5 py-0.5 text-[10px] font-bold text-white">Pertemuan {{ sp.meeting_no }}</span>
             {% if sp.meeting_url %}
-              <a href="{{ sp.meeting_url }}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-[#7523C0] hover:underline">Gabung Kelas Live ↗</a>
+              <a href="{{ sp.meeting_url }}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-[#7523C0] hover:underline">Gabung Kelas Live <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
             {% endif %}
           </div>
           <p class="text-[13.5px] font-extrabold text-black">{{ sp.topic }}</p>
@@ -187,7 +187,7 @@
                 <div class="rounded-[10px] bg-[#7523C0]/[0.07] px-3 py-2 text-[11.5px] flex flex-wrap items-center justify-between gap-2">
                   <span class="font-bold text-[#7523C0]">
                     {{ att.student.get_full_name|default:att.student.username }}: {{ att.score|floatformat:0 }}/{{ att.max_score|floatformat:0 }}
-                    {% if att.tab_switch_count > 0 %}, ⚠️ Pindah Tab {{ att.tab_switch_count }}x{% endif %}
+                    {% if att.tab_switch_count > 0 %}, <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> Pindah Tab {{ att.tab_switch_count }}x{% endif %}
                   </span>
                   {% if not att.is_graded %}
                     <form method="POST" action="/dosen/cbt/attempt/{{ att.id }}/grade-essay/" class="flex flex-wrap items-center gap-1.5">
@@ -273,7 +273,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input type="text" name="advisor_feedback" placeholder="Catatan pembimbing..." class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
-          <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[11px] font-bold text-white">Verifikasi ✓</button>
+          <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[11px] font-bold text-white">Verifikasi <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
         </div>
       </form>
     {% endfor %}

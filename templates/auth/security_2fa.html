@@ -9,7 +9,7 @@
       <p class="text-[12.5px] text-black/60">100% gratis, melindungi akun Anda dengan kode OTP 6 digit tiap 30 detik.</p>
     </div>
     <span class="rounded-full px-3 py-1 text-[11px] font-bold {% if profile.totp_enabled %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">
-      {% if profile.totp_enabled %}AKTIF ✓{% else %}NONAKTIF{% endif %}
+      {% if profile.totp_enabled %}AKTIF <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{% else %}NONAKTIF{% endif %}
     </span>
   </div>
 

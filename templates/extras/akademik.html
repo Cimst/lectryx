@@ -302,7 +302,7 @@
           berita: 'Berita Kampus Terbaru',
           misi: 'Misi Belajar Harian'
         }[panel] || 'Detail Layanan'"></h3>
-        <button type="button" @click="panel = ''" class="rounded-full border border-black/[0.12] px-3 py-1 text-[12px] font-bold text-black/70 hover:bg-[#F7F7F7]">Tutup ✕</button>
+        <button type="button" @click="panel = ''" class="rounded-full border border-black/[0.12] px-3 py-1 text-[12px] font-bold text-black/70 hover:bg-[#F7F7F7]">Tutup <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
 
       <!-- 1. Absen QR -->
@@ -322,7 +322,7 @@
             {% endif %}
             <a href="/campus/" class="rounded-full border border-black/[0.14] px-5 py-2 text-[12px] font-bold text-black">Lihat Jadwal &amp; Absen</a>
           </div>
-          <p x-show="qrDone" class="text-[12px] font-bold text-[#7523C0]">✓ Presensi QR terverifikasi! Lanjutkan pengecekan persentase 75% di menu Jadwal &amp; Absen.</p>
+          <p x-show="qrDone" class="text-[12px] font-bold text-[#7523C0]"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Presensi QR terverifikasi! Lanjutkan pengecekan persentase 75% di menu Jadwal &amp; Absen.</p>
         </div>
       </div>
 
@@ -437,9 +437,9 @@
       <div x-show="panel === 'skripsi'" class="space-y-2.5">
         <p class="text-[13px] text-black/65">Progres tahapan Tugas Akhir / Skripsi (3 dari 4 tahap selesai):</p>
         <div class="space-y-2 text-[13px]">
-          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]">✓ 1. Pengajuan Judul &amp; Pembimbing</div>
-          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]">✓ 2. Seminar Proposal (Sempro)</div>
-          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]">✓ 3. Pengembangan Sistem &amp; Pengujian</div>
+          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 1. Pengajuan Judul &amp; Pembimbing</div>
+          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 2. Seminar Proposal (Sempro)</div>
+          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 3. Pengembangan Sistem &amp; Pengujian</div>
           <div class="rounded-[12px] bg-[#F7F7F7] px-4 py-2.5 font-semibold text-black/70">○ 4. Sidang Pendadaran</div>
         </div>
       </div>
@@ -611,8 +611,8 @@
           <span class="rounded-full bg-[#7523C0] px-3.5 py-1 text-[12px] font-bold">+120 Poin</span>
         </div>
         <div class="space-y-2 text-[13px]">
-          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]">✓ Catat kehadiran kuliah hari ini (+30 poin)</div>
-          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]">✓ Baca 1 catatan di Folder Materi (+40 poin)</div>
+          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Catat kehadiran kuliah hari ini (+30 poin)</div>
+          <div class="rounded-[12px] bg-[#7523C0]/[0.08] px-4 py-2.5 font-semibold text-[#7523C0]"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Baca 1 catatan di Folder Materi (+40 poin)</div>
           <a href="/exam-prep/?mode=flashcard" class="block rounded-[12px] bg-[#F7F7F7] px-4 py-2.5 font-semibold text-black hover:bg-[#7523C0]/[0.08]">○ Latihan 5 kartu hafalan di Persiapan Ujian (+50 poin) &rarr;</a>
         </div>
       </div>

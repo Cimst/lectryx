@@ -69,13 +69,13 @@
                 <form method="POST" action="/vault/{{ row.item.id }}/progress/">
                   {% csrf_token %}
                   <button type="submit" class="rounded-full px-3 py-1.5 text-[11px] font-bold transition {% if row.is_completed %}bg-[#7523C0]/[0.14] text-[#7523C0]{% else %}border border-black/[0.15] text-black/70 hover:bg-[#F7F7F7]{% endif %}">
-                    {% if row.is_completed %}✓ Selesai Dibaca{% else %}Tandai Selesai{% endif %}
+                    {% if row.is_completed %}<svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Selesai Dibaca{% else %}Tandai Selesai{% endif %}
                   </button>
                 </form>
                 {% if row.item.item_type == 'FILE' and row.item.file %}
                   <a href="/vault/{{ row.item.id }}/download/" class="rounded-full bg-[#7523C0] px-3.5 py-1.5 text-[11px] font-semibold text-white">Unduh {{ row.item.file_name }}</a>
                 {% elif row.item.item_type == 'LINK' %}
-                  <a href="{{ row.item.external_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-[#7523C0] px-3.5 py-1.5 text-[11px] font-semibold text-white">Buka Tautan ↗</a>
+                  <a href="{{ row.item.external_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-[#7523C0] px-3.5 py-1.5 text-[11px] font-semibold text-white">Buka Tautan <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
                 {% endif %}
                 {% if not semester.is_archived %}
                   {% if row.item.uploaded_by_id == request.user.id or user_role == 'ADMIN' or selected_course.lecturer_id == request.user.id %}

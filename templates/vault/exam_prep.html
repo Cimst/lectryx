@@ -17,7 +17,7 @@
       <button type="button" @click="mode = 'flashcard'" :class="mode === 'flashcard' ? 'bg-[#7523C0] text-white' : 'text-black/70'" class="rounded-full px-4 py-1.5 text-[12px] font-semibold">Kartu Hafalan ({{ flashcards|length }})</button>
       <button type="button" @click="mode = 'timer'" :class="mode === 'timer' ? 'bg-[#7523C0] text-white' : 'text-black/70'" class="rounded-full px-4 py-1.5 text-[12px] font-semibold">Timer Fokus Belajar</button>
     </div>
-    <a href="/archive/" class="rounded-full border border-black/[0.14] px-4 py-1.5 text-[12px] font-semibold">Arsip Semester →</a>
+    <a href="/archive/" class="rounded-full border border-black/[0.14] px-4 py-1.5 text-[12px] font-semibold">Arsip Semester <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
   </div>
 
   <div x-show="mode === 'materi'" class="space-y-4">
@@ -54,7 +54,7 @@
           <form method="POST" action="/exam-prep/flashcards/{{ card.id }}/toggle/" @click.stop>
             {% csrf_token %}
             <button type="submit" class="rounded-full px-3 py-1 text-[11px] font-semibold {% if card.mastered %}bg-[#7523C0] text-white{% else %}bg-[#F7F7F7] text-black{% endif %}">
-              {% if card.mastered %}Sudah Hafal ✓{% else %}Tandai Hafal{% endif %}
+              {% if card.mastered %}Sudah Hafal <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{% else %}Tandai Hafal{% endif %}
             </button>
           </form>
         </div>

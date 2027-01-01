@@ -28,13 +28,13 @@
       </div>
       <div class="flex flex-wrap items-center gap-2">
         {% if risky_courses %}
-          <a href="/campus/" class="inline-flex items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-3.5 py-2 text-[12px] font-semibold text-white">⚠ {{ risky_courses|length }} Kelas &lt;75%</a>
+          <a href="/campus/" class="inline-flex items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-3.5 py-2 text-[12px] font-semibold text-white"><svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> {{ risky_courses|length }} Kelas &lt;75%</a>
         {% endif %}
         <a href="/akademik/" class="inline-flex items-center rounded-full bg-white px-3.5 py-2 text-[12px] font-semibold text-[#7523C0]">14 Menu Kampus</a>
         {% if not semester.is_archived %}
           <button type="button" id="hero-checkin-btn" onclick="quickCheckin({{ active_card.course.id }}, {{ active_card.summary.total|add:1 }})"
                   class="inline-flex items-center gap-1.5 rounded-full bg-black px-4 py-2 text-[12px] font-semibold text-white hover:bg-black/85">
-            ✓ Catat Hadir
+            <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Catat Hadir
           </button>
         {% endif %}
       </div>
@@ -122,7 +122,7 @@
             <span class="text-[9px] font-medium text-black/60">Progres Tim</span>
           </div>
         </div>
-        <a href="/teams/" class="w-full rounded-full bg-[#7523C0] py-2.5 text-[13px] font-semibold text-white">Buka Kerja Kelompok →</a>
+        <a href="/teams/" class="w-full rounded-full bg-[#7523C0] py-2.5 text-[13px] font-semibold text-white">Buka Kerja Kelompok <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
       </div>
     </div>
   </section>
@@ -141,7 +141,7 @@ async function quickCheckin(courseId, meetingNo) {
   fd.append("csrfmiddlewaretoken", "{{ csrf_token }}");
   const res = await fetch(`/api/attendance/${courseId}/checkin/`, { method: "POST", body: fd });
   if (res.ok) {
-    btn.textContent = "Tercatat Hadir ✓";
+    btn.textContent = "Tercatat Hadir";
     setTimeout(() => window.location.reload(), 600);
   } else {
     btn.disabled = false;
