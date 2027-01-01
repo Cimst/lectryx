@@ -20,7 +20,7 @@ if IS_VERCEL:
             ALLOWED_HOSTS.append(host)
 
 # Keamanan & fitur berbasis environment (default aman saat DEBUG=false)
-DEMO_LOGIN_ENABLED = os.getenv("DEMO_LOGIN_ENABLED", "true" if DEBUG else "false").lower() == "true"
+DEMO_LOGIN_ENABLED = os.getenv("DEMO_LOGIN_ENABLED", "true").lower() == "true"
 TRUST_PROXY_HEADERS = os.getenv("TRUST_PROXY_HEADERS", "true" if IS_VERCEL else "false").lower() == "true"
 CSRF_TRUSTED_ORIGINS = [
     o.strip() for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()
