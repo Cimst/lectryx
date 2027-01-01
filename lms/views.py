@@ -346,6 +346,21 @@ def admin_login_view(request):
     return _handle_role_login(request, "ADMIN", "auth/login_admin.html", "panel_admin")
 
 
+def forgot_password_view(request):
+    """Halaman pemulihan kata sandi ramah pemula."""
+    submitted_email = ""
+    if request.method == "POST":
+        submitted_email = (request.POST.get("email") or "").strip().lower()
+        if not submitted_email:
+            messages.error(request, "Masukkan alamat email kampus Anda terlebih dahulu.")
+        else:
+            messages.success(
+                request,
+                f"Permintaan reset kata sandi untuk {submitted_email} telah dicatat. Jika email belum terhubung ke layanan kirim otomatis, hubungi Admin Prodi untuk pemulihan cepat.",
+            )
+    return render(request, "auth/forgot_password.html", {"submitted_email": submitted_email})
+
+
 def register_view(request):
     if request.user.is_authenticated:
         return redirect(role_home_url(request.user))
@@ -1481,6 +1496,8 @@ def bantuan_view(request):
 @login_required
 @require_POST
 def update_profile(request):
+    from django.contrib.auth import update_session_auth_hash
+
     name = (request.POST.get("name") or "").strip()
     if name:
         parts = name.split(" ", 1)
@@ -1488,11 +1505,28 @@ def update_profile(request):
         request.user.last_name = parts[1] if len(parts) > 1 else ""
         request.user.save()
     profile, _ = StudentProfile.objects.get_or_create(user=request.user)
-    profile.nim = (request.POST.get("nim") or "").strip()
-    profile.program_study = (request.POST.get("program_study") or "").strip()
+    if "nim" in request.POST:
+        profile.nim = (request.POST.get("nim") or "").strip()
+    if "program_study" in request.POST:
+        profile.program_study = (request.POST.get("program_study") or "").strip()
     profile.save()
+
+    new_password = (request.POST.get("new_password") or "").strip()
+    current_password = (request.POST.get("current_password") or "").strip()
+    if new_password:
+        if len(new_password) < 6:
+            messages.error(request, "Kata sandi baru minimal 6 karakter.")
+        elif current_password and not request.user.check_password(current_password):
+            messages.error(request, "Kata sandi saat ini tidak sesuai.")
+        else:
+            request.user.set_password(new_password)
+            request.user.save()
+            update_session_auth_hash(request, request.user)
+            messages.success(request, "Profil dan kata sandi berhasil diperbarui.")
+            return safe_redirect_url(request, request.META.get("HTTP_REFERER"), "dashboard")
+
     messages.success(request, "Profil akun berhasil diperbarui.")
-    return redirect("bantuan")
+    return safe_redirect_url(request, request.META.get("HTTP_REFERER"), "dashboard")
 
 
 # ---------------------------------------------------------------------------

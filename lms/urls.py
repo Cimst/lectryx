@@ -9,6 +9,7 @@ urlpatterns = [
     path("auth/login/admin/", views.admin_login_view, name="login_admin"),
     path("auth/login/wali/", advanced_views.wali_login_view, name="login_wali"),
     path("auth/register/", views.register_view, name="register"),
+    path("auth/forgot-password/", views.forgot_password_view, name="forgot_password"),
     path("auth/demo/", views.demo_student_login, name="demo_student"),
     path("auth/demo-dosen/", views.demo_dosen_login, name="demo_dosen"),
     path("auth/demo-admin/", views.demo_admin_login, name="demo_admin"),

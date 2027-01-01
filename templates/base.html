@@ -30,10 +30,10 @@
 </head>
 <body
   class="min-h-screen bg-white text-black antialiased"
-  x-data="{ cmdOpen: false, quickOpen: false, mobileNavOpen: false }"
+  x-data="{ cmdOpen: false, quickOpen: false, mobileNavOpen: false, profileOpen: false }"
   @keydown.window.ctrl.k.prevent="cmdOpen = true; $nextTick(() => $refs.cmdInput && $refs.cmdInput.focus())"
   @keydown.window.meta.k.prevent="cmdOpen = true; $nextTick(() => $refs.cmdInput && $refs.cmdInput.focus())"
-  @keydown.window.escape="cmdOpen = false; quickOpen = false; mobileNavOpen = false"
+  @keydown.window.escape="cmdOpen = false; quickOpen = false; mobileNavOpen = false; profileOpen = false"
 >
   <div class="flex min-h-screen">
     <!-- Desktop Sidebar (Sticky, Scrollable, 256px) -->
@@ -128,10 +128,13 @@
             <p class="truncate text-[10px] text-black/55">{% if user_role == 'ADMIN' %}Peran Admin{% elif user_role == 'DOSEN' %}Peran Dosen{% elif user_role == 'WALI' %}Orang Tua / Wali{% else %}Mahasiswa{% endif %}</p>
           </div>
         </div>
-        <form method="POST" action="/auth/logout/">
-          {% csrf_token %}
-          <button type="submit" class="w-full rounded-full border border-black/[0.12] py-1.5 text-[11px] font-semibold text-black hover:bg-[#F7F7F7]">Keluar</button>
-        </form>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" @click="profileOpen = true" class="w-full rounded-full border border-[#7523C0]/25 bg-[#7523C0]/[0.07] py-1.5 text-[11px] font-semibold text-[#7523C0] hover:bg-[#7523C0]/[0.14]">Edit Profil</button>
+          <form method="POST" action="/auth/logout/">
+            {% csrf_token %}
+            <button type="submit" class="w-full rounded-full border border-black/[0.12] py-1.5 text-[11px] font-semibold text-black hover:bg-[#F7F7F7]">Keluar</button>
+          </form>
+        </div>
       </div>
     </aside>
 
@@ -265,10 +268,13 @@
             <p class="truncate text-[10px] text-black/55">{% if user_role == 'ADMIN' %}Peran Admin{% elif user_role == 'DOSEN' %}Peran Dosen{% elif user_role == 'WALI' %}Orang Tua / Wali{% else %}Mahasiswa{% endif %}</p>
           </div>
         </div>
-        <form method="POST" action="/auth/logout/">
-          {% csrf_token %}
-          <button type="submit" class="w-full rounded-full bg-black py-2 text-[12px] font-bold text-white">Keluar dari Akun</button>
-        </form>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" @click="mobileNavOpen = false; profileOpen = true" class="w-full rounded-full border border-[#7523C0]/30 bg-[#7523C0]/[0.08] py-2 text-[12px] font-bold text-[#7523C0]">Edit Profil</button>
+          <form method="POST" action="/auth/logout/">
+            {% csrf_token %}
+            <button type="submit" class="w-full rounded-full bg-black py-2 text-[12px] font-bold text-white">Keluar</button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -354,6 +360,42 @@
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" @click="quickOpen = false" class="rounded-full border border-black/[0.14] px-4 py-2 text-[12px] font-semibold">Batal</button>
           <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-semibold text-white">Simpan Tugas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Edit Profil & Ganti Kata Sandi -->
+  <div x-show="profileOpen" x-transition.opacity style="display: none;" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center px-4" @click.self="profileOpen = false">
+    <div class="w-full max-w-md rounded-[22px] bg-white border border-black/[0.1] p-6 shadow-card space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-extrabold text-black">Edit Profil &amp; Sandi</h2>
+        <button type="button" @click="profileOpen = false" class="rounded-full px-2.5 py-1 text-[12px] font-bold text-black/60" aria-label="Tutup">Tutup</button>
+      </div>
+      <form method="POST" action="/profil/update/" class="space-y-3">
+        {% csrf_token %}
+        <div>
+          <label class="block text-[12px] font-semibold mb-1">Nama Lengkap</label>
+          <input type="text" name="name" required value="{{ request.user.get_full_name|default:request.user.username }}" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2 text-[13.5px]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[12px] font-semibold mb-1">NIM / NIDN</label>
+            <input type="text" name="nim" value="{{ user_profile.nim|default:'' }}" placeholder="251111070" class="w-full rounded-[12px] border border-black/[0.14] px-3 py-2 text-[13px]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold mb-1">Program Studi</label>
+            <input type="text" name="program_study" value="{{ user_profile.program_study|default:'' }}" placeholder="Informatika" class="w-full rounded-[12px] border border-black/[0.14] px-3 py-2 text-[13px]" />
+          </div>
+        </div>
+        <div class="border-t border-black/[0.08] pt-3 space-y-2.5">
+          <p class="text-[11.5px] font-bold text-black/60">Ganti Kata Sandi (Opsional)</p>
+          <input type="password" name="current_password" placeholder="Kata sandi saat ini" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2 text-[13px]" />
+          <input type="password" name="new_password" minlength="6" placeholder="Kata sandi baru (minimal 6 karakter)" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2 text-[13px]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="profileOpen = false" class="rounded-full border border-black/[0.14] px-4 py-2 text-[12px] font-semibold">Batal</button>
+          <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-semibold text-white">Simpan Profil</button>
         </div>
       </form>
     </div>
