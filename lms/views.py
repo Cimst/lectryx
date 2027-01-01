@@ -1469,39 +1469,117 @@ def kalender_view(request):
     )
 
 
+def user_can_access_chat_channel(user, channel_key: str) -> bool:
+    if channel_key.startswith("course:") and channel_key.split(":", 1)[1].isdigit():
+        course = Course.objects.filter(id=int(channel_key.split(":", 1)[1])).first()
+        return bool(course and user_can_access_course(user, course))
+    if channel_key.startswith("pa:") and channel_key.split(":", 1)[1].isdigit():
+        stu_id = int(channel_key.split(":", 1)[1])
+        return user.id == stu_id or get_user_role(user) in ("DOSEN", "ADMIN")
+    if channel_key == "dosen:pa":
+        return True
+    return False
+
+
+def get_chat_messages_for_channel(user, channel_key: str):
+    if channel_key.startswith("course:"):
+        return list(
+            ChatMessage.objects.filter(channel_key=channel_key)
+            .exclude(deleted_for=user)
+            .select_related("user")
+        )
+    if channel_key.startswith("pa:") and channel_key.split(":", 1)[1].isdigit():
+        stu_id = int(channel_key.split(":", 1)[1])
+        return list(
+            ChatMessage.objects.filter(
+                Q(channel_key=channel_key) | Q(channel_key="dosen:pa", user_id=stu_id)
+            )
+            .exclude(deleted_for=user)
+            .select_related("user")
+        )
+    return list(
+        ChatMessage.objects.filter(user=user, channel_key=channel_key)
+        .exclude(deleted_for=user)
+        .select_related("user")
+    )
+
+
 @login_required
 def obrolan_view(request):
     semester = get_selected_semester(request)
     courses = get_student_courses(request.user, semester)
-    channels = [{"key": "dosen:pa", "title": "Dosen Pembimbing Akademik", "subtitle": "Konsultasi KRS, Absen & Studi", "badge": "Dosen PA"}]
+    role = get_user_role(request.user)
+    channels = []
+
+    if role == "MAHASISWA":
+        channels.append({
+            "key": f"pa:{request.user.id}",
+            "title": "Dosen Pembimbing Akademik",
+            "subtitle": "Konsultasi 2 arah KRS, Absen & Studi",
+            "badge": "Dosen PA",
+        })
+    elif role in ("DOSEN", "ADMIN"):
+        # Kumpulkan mahasiswa yang pernah chat PA + mahasiswa di kelas yang diampu
+        pa_keys = ChatMessage.objects.filter(channel_key__startswith="pa:").values_list("channel_key", flat=True).distinct()
+        pa_student_ids = {int(k.split(":", 1)[1]) for k in pa_keys if k.split(":", 1)[1].isdigit()}
+        course_student_ids = set(
+            User.objects.filter(enrolled_courses__in=courses, is_staff=False)
+            .exclude(profile__role__in=["DOSEN", "WALI"])
+            .values_list("id", flat=True)
+        )
+        combined_ids = pa_student_ids | course_student_ids
+        if not combined_ids:
+            combined_ids = set(
+                User.objects.filter(is_staff=False)
+                .exclude(profile__role__in=["DOSEN", "WALI"])
+                .values_list("id", flat=True)[:15]
+            )
+        pa_students = (
+            User.objects.filter(id__in=combined_ids)
+            .select_related("profile")
+            .order_by("first_name", "username")[:25]
+        )
+        for stu in pa_students:
+            nim_label = getattr(getattr(stu, "profile", None), "nim", "") or stu.username
+            channels.append({
+                "key": f"pa:{stu.id}",
+                "title": f"PA — {stu.get_full_name() or stu.username}",
+                "subtitle": f"Konsultasi Mahasiswa ({nim_label})",
+                "badge": "PA",
+            })
+
     for c in courses:
         channels.append({"key": f"course:{c.id}", "title": f"Grup {c.code} — {c.name}", "subtitle": c.lecturer.get_full_name() if c.lecturer else c.lecturer_name, "badge": c.code})
-    active_key = request.GET.get("ch") or request.GET.get("channel") or channels[0]["key"]
-    active_channel = next((ch for ch in channels if ch["key"] == active_key), channels[0])
-    if active_channel["key"].startswith("course:"):
-        msgs = list(ChatMessage.objects.filter(channel_key=active_channel["key"]).exclude(deleted_for=request.user).select_related("user"))
-    else:
-        msgs = list(ChatMessage.objects.filter(user=request.user, channel_key=active_channel["key"]).exclude(deleted_for=request.user).select_related("user"))
+
+    if not channels:
+        channels.append({"key": f"pa:{request.user.id}", "title": "Dosen Pembimbing Akademik", "subtitle": "Konsultasi KRS, Absen & Studi", "badge": "Dosen PA"})
+
+    raw_key = request.GET.get("ch") or request.GET.get("channel") or channels[0]["key"]
+    if raw_key == "dosen:pa" and role == "MAHASISWA":
+        raw_key = f"pa:{request.user.id}"
+    active_channel = next((ch for ch in channels if ch["key"] == raw_key), channels[0])
+    msgs = get_chat_messages_for_channel(request.user, active_channel["key"])
     return render(request, "extras/obrolan.html", {"channels": channels, "active_channel": active_channel, "chat_messages": msgs})
 
 
 @login_required
 @require_POST
 def send_chat(request):
-    ch = (request.POST.get("channel_key") or "dosen:pa").strip()
+    ch = (request.POST.get("channel_key") or "").strip()
+    role = get_user_role(request.user)
+    if not ch or (ch == "dosen:pa" and role == "MAHASISWA"):
+        ch = f"pa:{request.user.id}"
     body = (request.POST.get("body") or "").strip()
     upload = request.FILES.get("attachment")
-    if ch.startswith("course:") and ch.split(":", 1)[1].isdigit():
-        course = get_object_or_404(Course, id=int(ch.split(":", 1)[1]))
-        if not user_can_access_course(request.user, course):
-            return HttpResponseForbidden("Anda tidak terdaftar pada grup kelas ini.")
+    if not user_can_access_chat_channel(request.user, ch):
+        return HttpResponseForbidden("Anda tidak memiliki akses ke ruang obrolan ini.")
     if upload:
         ext = os.path.splitext(upload.name)[1].lower()
         if ext not in ALLOWED_VAULT_EXTS or upload.size > MAX_VAULT_BYTES:
             messages.error(request, "Format lampiran chat tidak didukung atau melebihi 15 MB.")
             return redirect(f"/obrolan/?ch={ch}")
     if body or upload:
-        role_tag = " [Dosen]" if get_user_role(request.user) == "DOSEN" else (" [Admin]" if get_user_role(request.user) == "ADMIN" else "")
+        role_tag = " [Dosen]" if role == "DOSEN" else (" [Admin]" if role == "ADMIN" else "")
         ChatMessage.objects.create(
             user=request.user,
             channel_key=ch,
@@ -1620,6 +1698,7 @@ def update_profile(request):
 def panel_admin(request):
     students = User.objects.filter(is_staff=False).exclude(profile__role__in=["DOSEN", "WALI"]).select_related("profile").order_by("first_name", "username")
     lecturers = User.objects.filter(profile__role="DOSEN").select_related("profile").order_by("first_name", "username")
+    all_users = User.objects.select_related("profile").order_by("-is_staff", "profile__role", "first_name", "username")
     courses = Course.objects.select_related("semester", "lecturer").prefetch_related("students")
     requests_list = AcademicRequest.objects.select_related("user", "course")
     semesters = Semester.objects.all()
@@ -1652,6 +1731,7 @@ def panel_admin(request):
         {
             "students": students,
             "lecturers": lecturers,
+            "all_users": all_users,
             "courses": courses,
             "requests_list": requests_list,
             "semesters": semesters,
@@ -1798,6 +1878,221 @@ def admin_manage_course_students(request, course_id):
         course.students.add(*eligible)
         messages.success(request, f"{len(eligible)} mahasiswa berhasil dimasukkan ke kelas {course.code} — {course.name}.")
     return redirect("panel_admin")
+
+
+@staff_required
+@require_POST
+def admin_edit_course(request, course_id):
+    """Admin mengubah jadwal, ruang, SKS, nama, atau dosen pengampu kelas."""
+    course = get_object_or_404(Course.objects.select_related("semester"), id=course_id)
+    if course.semester.is_archived:
+        return HttpResponseForbidden("Semester arsip tidak dapat diubah.")
+
+    code = (request.POST.get("code") or course.code).strip().upper()[:20]
+    name = (request.POST.get("name") or course.name).strip()[:120]
+    room = (request.POST.get("room") or course.room or "Ruang Kelas").strip()[:40]
+    schedule_day = (request.POST.get("schedule_day") or course.schedule_day).strip()
+    valid_days = {d[0] for d in Course.DAY_CHOICES}
+    if schedule_day not in valid_days:
+        schedule_day = course.schedule_day
+    try:
+        credits = max(1, min(6, int(request.POST.get("credits") or course.credits)))
+    except (TypeError, ValueError):
+        credits = course.credits
+
+    schedule_time = _parse_time_input(request.POST.get("schedule_time") or "", course.schedule_time)
+    end_time = _parse_time_input(request.POST.get("end_time") or "", course.end_time)
+
+    if Course.objects.filter(code__iexact=code).exclude(id=course.id).exists():
+        messages.error(request, f"Kode kelas {code} sudah dipakai kelas lain.")
+        return redirect("/panel-admin/#kelola-kelas")
+
+    room_clash = (
+        Course.objects.filter(
+            semester=course.semester,
+            schedule_day=schedule_day,
+            room__iexact=room,
+            schedule_time__lt=end_time,
+            end_time__gt=schedule_time,
+        )
+        .exclude(id=course.id)
+        .first()
+    )
+    if room_clash:
+        messages.error(
+            request,
+            f"Bentrok ruangan: {room} sudah dipakai {room_clash.code} ({room_clash.name}) pada {schedule_day} {room_clash.time_range}.",
+        )
+        return redirect("/panel-admin/#kelola-kelas")
+
+    lecturer_id = (request.POST.get("lecturer_id") or "").strip()
+    if lecturer_id.isdigit():
+        lecturer = User.objects.filter(id=int(lecturer_id), profile__role="DOSEN").first()
+        course.lecturer = lecturer
+        if lecturer:
+            course.lecturer_name = lecturer.get_full_name() or lecturer.username
+    elif lecturer_id == "":
+        course.lecturer = None
+
+    course.code = code
+    course.name = name
+    course.room = room
+    course.schedule_day = schedule_day
+    course.schedule_time = schedule_time
+    course.end_time = end_time
+    course.credits = credits
+    course.save()
+
+    from lms.enterprise_views import log_system_action
+    log_system_action(request, "COURSE_EDIT", "Course", f"{course.code} - {course.name}", f"Ruang {course.room}, {course.schedule_day} {course.time_range}")
+    messages.success(request, f"Perubahan kelas {course.code} — {course.name} berhasil disimpan.")
+    return redirect("/panel-admin/#kelola-kelas")
+
+
+@staff_required
+@require_POST
+def admin_delete_course(request, course_id):
+    """Admin menghapus kelas pada semester aktif."""
+    course = get_object_or_404(Course.objects.select_related("semester"), id=course_id)
+    if course.semester.is_archived:
+        return HttpResponseForbidden("Kelas pada semester arsip tidak dapat dihapus.")
+    label = f"{course.code} — {course.name}"
+    course.delete()
+    from lms.enterprise_views import log_system_action
+    log_system_action(request, "COURSE_DELETE", "Course", label, "Dihapus oleh Admin")
+    messages.info(request, f"Kelas {label} berhasil dihapus.")
+    return redirect("/panel-admin/#kelola-kelas")
+
+
+@staff_required
+@require_POST
+def admin_create_semester(request):
+    """Admin membuat semester baru dan opsional menjadikannya aktif."""
+    name = (request.POST.get("name") or "").strip()[:60]
+    set_active = request.POST.get("is_active") == "on"
+    if not name:
+        messages.error(request, "Nama semester wajib diisi (contoh: Genap 2027).")
+        return redirect("/panel-admin/#kelola-kelas")
+    if Semester.objects.filter(name__iexact=name).exists():
+        messages.error(request, f"Semester {name} sudah terdaftar.")
+        return redirect("/panel-admin/#kelola-kelas")
+    if set_active:
+        Semester.objects.filter(is_active=True).update(is_active=False)
+    Semester.objects.create(name=name, is_active=set_active, is_archived=False)
+    messages.success(request, f"Semester {name} berhasil ditambahkan.")
+    return redirect("/panel-admin/#kelola-kelas")
+
+
+@staff_required
+@require_POST
+def admin_activate_semester(request, semester_id):
+    """Admin mengganti semester aktif."""
+    sem = get_object_or_404(Semester, id=semester_id)
+    if sem.is_archived:
+        messages.error(request, "Semester yang sudah diarsipkan tidak dapat diaktifkan kembali.")
+        return redirect("/panel-admin/#kelola-kelas")
+    Semester.objects.filter(is_active=True).update(is_active=False)
+    sem.is_active = True
+    sem.save(update_fields=["is_active"])
+    messages.success(request, f"Semester aktif diubah ke {sem.name}.")
+    return redirect("/panel-admin/#kelola-kelas")
+
+
+@staff_required
+@require_POST
+def admin_create_user(request):
+    """Admin membuat akun baru (Mahasiswa, Dosen, atau Admin)."""
+    username = (request.POST.get("username") or "").strip().lower()[:60]
+    email = (request.POST.get("email") or "").strip().lower()[:150]
+    full_name = (request.POST.get("full_name") or "").strip()[:120]
+    role = (request.POST.get("role") or "MAHASISWA").strip().upper()
+    nim = (request.POST.get("nim") or "").strip()[:32]
+    program_study = (request.POST.get("program_study") or "Informatika").strip()[:80]
+    password = (request.POST.get("password") or "").strip()
+
+    if role not in ("MAHASISWA", "DOSEN", "ADMIN"):
+        role = "MAHASISWA"
+    if not username or len(password) < 6:
+        messages.error(request, "Username wajib diisi dan kata sandi minimal 6 karakter.")
+        return redirect("/panel-admin/#kelola-akun")
+    if User.objects.filter(username__iexact=username).exists():
+        messages.error(request, f"Username '{username}' sudah digunakan.")
+        return redirect("/panel-admin/#kelola-akun")
+    if email and User.objects.filter(email__iexact=email).exists():
+        messages.error(request, f"Email '{email}' sudah terdaftar.")
+        return redirect("/panel-admin/#kelola-akun")
+
+    parts = full_name.split(" ", 1) if full_name else [username, ""]
+    new_user = User.objects.create_user(
+        username=username,
+        email=email,
+        password=password,
+        first_name=parts[0],
+        last_name=parts[1] if len(parts) > 1 else "",
+        is_staff=(role == "ADMIN"),
+    )
+    StudentProfile.objects.update_or_create(
+        user=new_user,
+        defaults={
+            "role": role,
+            "nim": nim,
+            "program_study": program_study or "Informatika",
+        },
+    )
+    from lms.enterprise_views import log_system_action
+    log_system_action(request, "USER_CREATE", "User", f"{new_user.username} ({role})", f"Email: {email or '-'}")
+    messages.success(request, f"Akun {new_user.get_full_name() or new_user.username} ({role}) berhasil dibuat.")
+    return redirect("/panel-admin/#kelola-akun")
+
+
+@staff_required
+@require_POST
+def admin_update_user(request, user_id):
+    """Admin mengubah peran (role), NIM/NIDN, atau mereset kata sandi akun."""
+    target = get_object_or_404(User, id=user_id)
+    role = (request.POST.get("role") or get_user_role(target)).strip().upper()
+    if role not in ("MAHASISWA", "DOSEN", "ADMIN"):
+        messages.error(request, "Peran tidak valid.")
+        return redirect("/panel-admin/#kelola-akun")
+    if target.id == request.user.id and role != "ADMIN":
+        messages.error(request, "Anda tidak dapat menurunkan peran akun Admin Anda sendiri.")
+        return redirect("/panel-admin/#kelola-akun")
+
+    target.is_staff = role == "ADMIN"
+    new_password = (request.POST.get("new_password") or "").strip()
+    if new_password:
+        if len(new_password) < 6:
+            messages.error(request, "Kata sandi baru minimal 6 karakter.")
+            return redirect("/panel-admin/#kelola-akun")
+        target.set_password(new_password)
+    target.save()
+
+    profile, _ = StudentProfile.objects.get_or_create(user=target)
+    profile.role = role
+    if "nim" in request.POST:
+        profile.nim = (request.POST.get("nim") or "").strip()[:32]
+    profile.save()
+
+    from lms.enterprise_views import log_system_action
+    detail = f"Role -> {role}" + (", sandi direset" if new_password else "")
+    log_system_action(request, "USER_UPDATE", "User", target.username, detail)
+    messages.success(request, f"Akun {target.get_full_name() or target.username} diperbarui ({detail}).")
+    return redirect("/panel-admin/#kelola-akun")
+
+
+@staff_required
+@require_POST
+def admin_toggle_user_active(request, user_id):
+    """Admin mengaktifkan atau menonaktifkan akun user."""
+    target = get_object_or_404(User, id=user_id)
+    if target.id == request.user.id:
+        messages.error(request, "Anda tidak dapat menonaktifkan akun Anda sendiri.")
+        return redirect("/panel-admin/#kelola-akun")
+    target.is_active = not target.is_active
+    target.save(update_fields=["is_active"])
+    status_label = "diaktifkan" if target.is_active else "dinonaktifkan"
+    messages.info(request, f"Akun {target.get_full_name() or target.username} {status_label}.")
+    return redirect("/panel-admin/#kelola-akun")
 
 
 @staff_required

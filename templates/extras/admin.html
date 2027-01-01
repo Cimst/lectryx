@@ -4,7 +4,7 @@
 {% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-black px-2.5 py-1 text-[11px] font-semibold text-white">Role Admin (Staff)</span>{% endblock %}
 
 {% block content %}
-<div class="space-y-6" x-data="{ adminTab: 'ringkasan', syncHash() { if (window.location.hash === '#kelola-kelas') this.adminTab = 'kelas'; else if (window.location.hash === '#siakad-admin') this.adminTab = 'siakad'; } }" x-init="syncHash()" @hashchange.window="syncHash()">
+<div class="space-y-6" x-data="{ adminTab: 'ringkasan', syncHash() { if (window.location.hash === '#kelola-kelas') this.adminTab = 'kelas'; else if (window.location.hash === '#kelola-akun') this.adminTab = 'akun'; else if (window.location.hash === '#siakad-admin') this.adminTab = 'siakad'; } }" x-init="syncHash()" @hashchange.window="syncHash()">
   <!-- Shortcut Django Admin -->
   <section class="rounded-[22px] bg-[#7523C0] p-6 text-white shadow-brand flex flex-wrap items-center justify-between gap-4">
     <div>
@@ -29,7 +29,8 @@
   <!-- Sub-Navigasi Tab Panel Admin (Memecah 9 Bagian agar Ringkas & Mudah Diakses) -->
   <nav class="flex flex-wrap items-center gap-2 rounded-[16px] border border-black/[0.08] bg-white p-2" aria-label="Tab Panel Admin">
     <button type="button" @click="adminTab = 'ringkasan'" :class="adminTab === 'ringkasan' ? 'bg-[#7523C0] text-white font-bold' : 'text-black/70 hover:bg-black/[0.04] font-semibold'" class="rounded-full px-4 py-2 text-[12px] whitespace-nowrap transition">Ringkasan &amp; Absen</button>
-    <button type="button" @click="adminTab = 'kelas'" :class="adminTab === 'kelas' ? 'bg-[#7523C0] text-white font-bold' : 'text-black/70 hover:bg-black/[0.04] font-semibold'" class="rounded-full px-4 py-2 text-[12px] whitespace-nowrap transition">Kelas &amp; Mahasiswa</button>
+    <button type="button" @click="adminTab = 'kelas'" :class="adminTab === 'kelas' ? 'bg-[#7523C0] text-white font-bold' : 'text-black/70 hover:bg-black/[0.04] font-semibold'" class="rounded-full px-4 py-2 text-[12px] whitespace-nowrap transition">Kelas &amp; Semester</button>
+    <button type="button" @click="adminTab = 'akun'" :class="adminTab === 'akun' ? 'bg-[#7523C0] text-white font-bold' : 'text-black/70 hover:bg-black/[0.04] font-semibold'" class="rounded-full px-4 py-2 text-[12px] whitespace-nowrap transition">Akun &amp; Role ({{ all_users|length }})</button>
     <button type="button" @click="adminTab = 'surat'" :class="adminTab === 'surat' ? 'bg-[#7523C0] text-white font-bold' : 'text-black/70 hover:bg-black/[0.04] font-semibold'" class="rounded-full px-4 py-2 text-[12px] whitespace-nowrap transition">Surat, Audit &amp; EDOM</button>
     <button type="button" @click="adminTab = 'siakad'" :class="adminTab === 'siakad' ? 'bg-[#7523C0] text-white font-bold' : 'text-black/70 hover:bg-black/[0.04] font-semibold'" class="rounded-full px-4 py-2 text-[12px] whitespace-nowrap transition">SIAKAD (KRS &amp; UKT)</button>
     <button type="button" @click="adminTab = 'impor'" :class="adminTab === 'impor' ? 'bg-[#7523C0] text-white font-bold' : 'text-black/70 hover:bg-black/[0.04] font-semibold'" class="rounded-full px-4 py-2 text-[12px] whitespace-nowrap transition">Impor CSV &amp; PDDikti</button>
@@ -42,6 +43,39 @@
         <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold text-[#7523C0]">TUGAS UTAMA ADMIN</span>
         <h3 class="mt-1.5 text-[17px] font-extrabold text-black">Buat Kelas &amp; Masukkan Mahasiswa ke Kelas</h3>
         <p class="text-[12px] text-black/60">Admin membuat kelas, menunjuk dosen pengampu (penampil QR 10 detik), dan memasukkan mahasiswa ke kelas yang sesuai.</p>
+      </div>
+    </div>
+
+    <!-- Kelola Semester -->
+    <div class="rounded-[16px] border border-black/[0.08] bg-[#FAFAFC] p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-[12.5px] font-extrabold text-black">Kelola Semester</p>
+        <form method="POST" action="/panel-admin/semester/create/" class="flex flex-wrap items-center gap-2">
+          {% csrf_token %}
+          <input type="text" name="name" required maxlength="60" placeholder="Contoh: Genap 2027" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-1.5 text-[12px] w-44" />
+          <label class="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-black/75">
+            <input type="checkbox" name="is_active" checked class="rounded border-black/20" />
+            Aktifkan
+          </label>
+          <button type="submit" class="rounded-full bg-black px-3.5 py-1.5 text-[11.5px] font-bold text-white hover:bg-black/85">+ Tambah Semester</button>
+        </form>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        {% for sem in semesters %}
+          <div class="inline-flex items-center gap-2 rounded-full border {% if sem.is_active %}border-[#7523C0] bg-[#7523C0]/[0.08]{% else %}border-black/[0.1] bg-white{% endif %} px-3 py-1 text-[11.5px]">
+            <span class="font-bold text-black">{{ sem.name }}</span>
+            {% if sem.is_active %}
+              <span class="rounded-full bg-[#7523C0] px-2 py-0.5 text-[9.5px] font-bold text-white">Aktif</span>
+            {% elif sem.is_archived %}
+              <span class="rounded-full bg-black/10 px-2 py-0.5 text-[9.5px] font-semibold text-black/60">Arsip</span>
+            {% else %}
+              <form method="POST" action="/panel-admin/semester/{{ sem.id }}/activate/" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="text-[10.5px] font-bold text-[#7523C0] hover:underline">Jadikan Aktif</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
       </div>
     </div>
 
@@ -108,16 +142,76 @@
     <!-- Daftar Kelas & Masukkan Mahasiswa ke Kelas yang Sesuai -->
     <div class="space-y-3">
       {% for c in courses %}
-        <div class="rounded-[16px] border border-black/[0.08] p-4 space-y-3">
+        <div class="rounded-[16px] border border-black/[0.08] p-4 space-y-3" x-data="{ editing: false }">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p class="text-[14px] font-extrabold text-black">{{ c.code }} — {{ c.name }}</p>
+              <p class="text-[14px] font-extrabold text-black">{{ c.code }} — {{ c.name }} <span class="text-[11.5px] font-semibold text-black/50">({{ c.credits }} SKS)</span></p>
               <p class="text-[11.5px] text-black/60">
                 {{ c.semester.name }}, {{ c.schedule_day }}, {{ c.time_range }}, {{ c.room }}, Dosen: <strong>{{ c.lecturer.get_full_name|default:c.lecturer_name }}</strong>
               </p>
             </div>
-            <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">{{ c.students.count }} Mahasiswa</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">{{ c.students.count }} Mahasiswa</span>
+              {% if not c.semester.is_archived %}
+                <button type="button" @click="editing = !editing" class="rounded-full border border-black/[0.15] bg-white px-3 py-1 text-[11px] font-semibold text-black hover:bg-[#F7F7F7]" x-text="editing ? 'Tutup Edit' : 'Edit'"></button>
+                <form method="POST" action="/panel-admin/kelas/{{ c.id }}/delete/" class="inline" onsubmit="return confirm('Hapus kelas {{ c.code }} — {{ c.name }}? Semua data absensi & tugas di kelas ini akan terhapus.');">
+                  {% csrf_token %}
+                  <button type="submit" class="rounded-full border border-black/[0.15] bg-white px-3 py-1 text-[11px] font-semibold text-black/75 hover:bg-black hover:text-white">Hapus</button>
+                </form>
+              {% endif %}
+            </div>
           </div>
+
+          <!-- Form Edit Kelas Inline -->
+          {% if not c.semester.is_archived %}
+            <form x-show="editing" style="display: none;" method="POST" action="/panel-admin/kelas/{{ c.id }}/edit/" class="rounded-[14px] bg-[#F7F7F7] p-3.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-[12px]">
+              {% csrf_token %}
+              <div>
+                <label class="block text-[10.5px] font-semibold text-black/65 mb-1">Kode</label>
+                <input type="text" name="code" value="{{ c.code }}" required maxlength="20" class="w-full rounded-[9px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[10.5px] font-semibold text-black/65 mb-1">Nama Mata Kuliah</label>
+                <input type="text" name="name" value="{{ c.name }}" required maxlength="120" class="w-full rounded-[9px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-semibold text-black/65 mb-1">Dosen Pengampu</label>
+                <select name="lecturer_id" class="w-full rounded-[9px] border border-black/[0.14] bg-white px-2.5 py-1.5">
+                  <option value="">-- Tanpa Akun Dosen --</option>
+                  {% for lec in lecturers %}
+                    <option value="{{ lec.id }}" {% if c.lecturer_id == lec.id %}selected{% endif %}>{{ lec.get_full_name|default:lec.username }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-semibold text-black/65 mb-1">Hari</label>
+                <select name="schedule_day" class="w-full rounded-[9px] border border-black/[0.14] bg-white px-2.5 py-1.5">
+                  {% for day in day_choices %}<option value="{{ day }}" {% if c.schedule_day == day %}selected{% endif %}>{{ day }}</option>{% endfor %}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-semibold text-black/65 mb-1">Ruang</label>
+                <input type="text" name="room" value="{{ c.room }}" maxlength="40" class="w-full rounded-[9px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[10.5px] font-semibold text-black/65 mb-1">Mulai</label>
+                  <input type="time" name="schedule_time" value="{{ c.schedule_time|time:'H:i' }}" class="w-full rounded-[9px] border border-black/[0.14] bg-white px-2 py-1.5" />
+                </div>
+                <div>
+                  <label class="block text-[10.5px] font-semibold text-black/65 mb-1">Selesai</label>
+                  <input type="time" name="end_time" value="{{ c.end_time|time:'H:i' }}" class="w-full rounded-[9px] border border-black/[0.14] bg-white px-2 py-1.5" />
+                </div>
+              </div>
+              <div class="flex items-end gap-2">
+                <div class="w-16">
+                  <label class="block text-[10.5px] font-semibold text-black/65 mb-1">SKS</label>
+                  <input type="number" name="credits" min="1" max="6" value="{{ c.credits }}" class="w-full rounded-[9px] border border-black/[0.14] bg-white px-2 py-1.5" />
+                </div>
+                <button type="submit" class="flex-1 rounded-full bg-[#7523C0] px-3.5 py-1.5 text-[11.5px] font-bold text-white hover:bg-[#611CA3]">Simpan</button>
+              </div>
+            </form>
+          {% endif %}
 
           <!-- Daftar Mahasiswa Terdaftar -->
           <div class="flex flex-wrap items-center gap-1.5">
@@ -155,6 +249,100 @@
         </div>
       {% empty %}
         <p class="py-4 text-center text-[13px] text-black/50">Belum ada kelas terdaftar.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Manajemen Akun & Role (Mahasiswa, Dosen, Admin) -->
+  <section id="kelola-akun" x-show="adminTab === 'akun'" class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-5">
+    <div>
+      <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold text-[#7523C0]">MANAJEMEN AKUN</span>
+      <h3 class="mt-1.5 text-[17px] font-extrabold text-black">Kelola Akun Mahasiswa, Dosen &amp; Admin</h3>
+      <p class="text-[12px] text-black/60">Buat akun baru, ubah peran akun yang mendaftar lewat Google (misalnya menjadi Dosen/Admin), atau reset kata sandi user yang lupa password.</p>
+    </div>
+
+    <!-- Form Tambah Akun Baru -->
+    <form method="POST" action="/panel-admin/akun/create/" class="rounded-[16px] bg-[#F7F7F7] p-4 space-y-3">
+      {% csrf_token %}
+      <p class="text-[12.5px] font-extrabold text-black">+ Tambah Akun Baru</p>
+      <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label class="block text-[11px] font-semibold text-black/70 mb-1">Nama Lengkap *</label>
+          <input type="text" name="full_name" required maxlength="120" placeholder="Dr. Budi Santoso" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-black/70 mb-1">Username *</label>
+          <input type="text" name="username" required maxlength="60" placeholder="budi_dosen" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-black/70 mb-1">Email</label>
+          <input type="email" name="email" maxlength="150" placeholder="budi@unu-jogja.ac.id" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-black/70 mb-1">Peran (Role) *</label>
+          <select name="role" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px] font-semibold">
+            <option value="MAHASISWA">Mahasiswa</option>
+            <option value="DOSEN">Dosen</option>
+            <option value="ADMIN">Admin</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-black/70 mb-1">NIM / NIDN</label>
+          <input type="text" name="nim" maxlength="32" placeholder="Opsional" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-black/70 mb-1">Program Studi</label>
+          <input type="text" name="program_study" value="Informatika" maxlength="80" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-black/70 mb-1">Kata Sandi Awal *</label>
+          <input type="password" name="password" required minlength="6" placeholder="Min. 6 karakter" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="w-full rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-bold text-white hover:bg-[#611CA3]">Buat Akun</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Daftar Seluruh Akun -->
+    <div class="space-y-2.5">
+      {% for u in all_users %}
+        <div class="rounded-[14px] border border-black/[0.08] p-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <p class="text-[13.5px] font-extrabold text-black truncate">{{ u.get_full_name|default:u.username }}</p>
+              <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold {% if u.is_staff %}bg-black text-white{% elif u.profile.role == 'DOSEN' %}bg-[#7523C0] text-white{% else %}bg-[#7523C0]/[0.12] text-[#7523C0]{% endif %}">
+                {% if u.is_staff %}ADMIN{% else %}{{ u.profile.role|default:"MAHASISWA" }}{% endif %}
+              </span>
+              {% if not u.is_active %}
+                <span class="rounded-full bg-black/10 px-2 py-0.5 text-[10px] font-bold text-black/60">Nonaktif</span>
+              {% endif %}
+            </div>
+            <p class="text-[11.5px] text-black/55 truncate">@{{ u.username }}{% if u.email %} — {{ u.email }}{% endif %}{% if u.profile.nim %} ({{ u.profile.nim }}){% endif %}</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <form method="POST" action="/panel-admin/akun/{{ u.id }}/update/" class="flex flex-wrap items-center gap-1.5">
+              {% csrf_token %}
+              <select name="role" class="rounded-[9px] border border-black/[0.14] bg-white px-2.5 py-1.5 text-[11.5px] font-semibold">
+                <option value="MAHASISWA" {% if not u.is_staff and u.profile.role != 'DOSEN' %}selected{% endif %}>Mahasiswa</option>
+                <option value="DOSEN" {% if not u.is_staff and u.profile.role == 'DOSEN' %}selected{% endif %}>Dosen</option>
+                <option value="ADMIN" {% if u.is_staff %}selected{% endif %}>Admin</option>
+              </select>
+              <input type="text" name="nim" value="{{ u.profile.nim|default:'' }}" placeholder="NIM/NIDN" class="w-24 rounded-[9px] border border-black/[0.14] bg-white px-2.5 py-1.5 text-[11.5px]" />
+              <input type="password" name="new_password" minlength="6" placeholder="Reset sandi..." class="w-28 rounded-[9px] border border-black/[0.14] bg-white px-2.5 py-1.5 text-[11.5px]" />
+              <button type="submit" class="rounded-full bg-[#7523C0] px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#611CA3]">Simpan</button>
+            </form>
+            {% if u.id != request.user.id %}
+              <form method="POST" action="/panel-admin/akun/{{ u.id }}/toggle-active/">
+                {% csrf_token %}
+                <button type="submit" class="rounded-full border border-black/[0.15] bg-white px-3 py-1.5 text-[11px] font-semibold text-black/75 hover:bg-black hover:text-white">
+                  {% if u.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
       {% endfor %}
     </div>
   </section>

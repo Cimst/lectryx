@@ -579,8 +579,11 @@ class LectryxDjangoLMSTests(TestCase):
             }]
         }
 
+        resp_subs = MagicMock(status_code=200)
+        resp_subs.json.return_value = {"studentSubmissions": []}
+
         self.client.force_login(self.student)
-        with patch("lms.views.requests.get", side_effect=[resp_courses, resp_cw]):
+        with patch("lms.views.requests.get", side_effect=[resp_courses, resp_subs, resp_cw]):
             r = self.client.post("/radar/sync-classroom/")
         self.assertEqual(r.status_code, 302)
         t = Task.objects.get(student=self.student, external_id="gcr-101-cw9")
@@ -1262,3 +1265,57 @@ class LectryxDjangoLMSTests(TestCase):
         self.assertRedirects(r_login, "/auth/2fa-verify/")
         r_2fa = self.client.post("/auth/2fa-verify/", {"otp_code": totp_code_at(prof.totp_secret)})
         self.assertRedirects(r_2fa, "/dashboard/")
+
+    def test_t33_admin_user_course_semester_and_pa_chat(self):
+        """T33: Admin kelola user (buat/ubah role/reset sandi/nonaktif), edit & hapus kelas, buat semester, serta Chat PA 2 arah."""
+        self.client.force_login(self.admin)
+
+        # 1. Buat semester baru dan aktifkan
+        self.client.post("/panel-admin/semester/create/", {"name": "Genap 2027", "is_active": "on"})
+        sem = Semester.objects.get(name="Genap 2027")
+        self.assertTrue(sem.is_active)
+
+        # 2. Buat akun Dosen baru via Panel Admin, lalu ubah NIM/reset sandi
+        self.client.post("/panel-admin/akun/create/", {
+            "full_name": "Dr. Rina Wijaya",
+            "username": "rina_dosen",
+            "email": "rina@unu-jogja.ac.id",
+            "role": "DOSEN",
+            "nim": "05123456",
+            "password": "password123",
+        })
+        dosen = User.objects.get(username="rina_dosen")
+        self.assertEqual(dosen.profile.role, "DOSEN")
+        self.client.post(f"/panel-admin/akun/{dosen.id}/update/", {"role": "DOSEN", "nim": "05999999", "new_password": "newpass999"})
+        dosen.refresh_from_db()
+        self.assertTrue(dosen.check_password("newpass999"))
+
+        # 3. Buat kelas, edit jadwal/nama, lalu hapus
+        self.client.post("/panel-admin/kelas/create/", {
+            "semester_id": sem.id, "code": "IF701", "name": "Cloud Computing", "credits": 3, "room": "Lab 3",
+            "lecturer_id": dosen.id, "schedule_day": "Selasa", "schedule_time": "08:00", "end_time": "10:30",
+        })
+        course = Course.objects.get(code="IF701")
+        self.client.post(f"/panel-admin/kelas/{course.id}/edit/", {
+            "code": "IF701", "name": "Cloud Computing Lanjut", "credits": 4, "room": "Lab 4",
+            "lecturer_id": dosen.id, "schedule_day": "Rabu", "schedule_time": "09:00", "end_time": "11:30",
+        })
+        course.refresh_from_db()
+        self.assertEqual(course.name, "Cloud Computing Lanjut")
+        self.assertEqual(course.credits, 4)
+        self.client.post(f"/panel-admin/kelas/{course.id}/delete/")
+        self.assertFalse(Course.objects.filter(id=course.id).exists())
+
+        # 4. Chat PA 2 arah antara Mahasiswa dan Dosen
+        StudentProfile.objects.get_or_create(user=self.student, defaults={"role": "MAHASISWA"})
+        self.client.force_login(self.student)
+        self.client.post("/obrolan/kirim/", {"channel_key": f"pa:{self.student.id}", "body": "Halo Pak, izin konsultasi KRS."})
+
+        self.client.force_login(dosen)
+        r_dosen_chat = self.client.get(f"/obrolan/?ch=pa:{self.student.id}")
+        self.assertContains(r_dosen_chat, "Halo Pak, izin konsultasi KRS.")
+        self.client.post("/obrolan/kirim/", {"channel_key": f"pa:{self.student.id}", "body": "Silakan, KRS kamu sudah aman."})
+
+        self.client.force_login(self.student)
+        r_mhs_partial = self.client.get(f"/obrolan/messages/?channel=pa:{self.student.id}")
+        self.assertContains(r_mhs_partial, "Silakan, KRS kamu sudah aman.")

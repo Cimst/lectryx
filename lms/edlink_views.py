@@ -1041,14 +1041,13 @@ def toggle_feed_like(request, post_id):
 
 @login_required
 def chat_messages_partial(request):
-    """Endpoint HTMX polling tiap 3 detik untuk Chat Grup Kelas bersama (tanpa broker berbayar)."""
-    channel = (request.GET.get("channel") or "dosen:pa").strip()
-    if channel.startswith("course:") and channel.split(":", 1)[1].isdigit():
-        cid = int(channel.split(":", 1)[1])
-        course = get_object_or_404(Course, id=cid)
-        if not user_can_access_course(request.user, course):
-            return HttpResponseForbidden("Anda tidak terdaftar pada grup kelas ini.")
-        msgs = list(ChatMessage.objects.filter(channel_key=channel).exclude(deleted_for=request.user).select_related("user"))
-    else:
-        msgs = list(ChatMessage.objects.filter(user=request.user, channel_key=channel).exclude(deleted_for=request.user).select_related("user"))
+    """Endpoint HTMX polling tiap 3 detik untuk Chat Grup Kelas & Dosen PA 2 arah."""
+    from lms.views import get_chat_messages_for_channel, user_can_access_chat_channel
+
+    channel = (request.GET.get("channel") or "").strip()
+    if not channel or (channel == "dosen:pa" and get_user_role(request.user) == "MAHASISWA"):
+        channel = f"pa:{request.user.id}"
+    if not user_can_access_chat_channel(request.user, channel):
+        return HttpResponseForbidden("Anda tidak memiliki akses ke ruang obrolan ini.")
+    msgs = get_chat_messages_for_channel(request.user, channel)
     return render(request, "partials/chat_messages.html", {"messages_list": msgs})
