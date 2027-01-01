@@ -15,27 +15,49 @@
     <!-- Area Feedback Status -->
     <div id="scan-feedback" class="hidden rounded-[12px] px-4 py-3 text-[13px] font-semibold"></div>
 
-    <!-- Viewfinder Kamera -->
-    <div class="rounded-[18px] bg-[#111114] p-4 sm:p-5 text-white space-y-4">
-      <div id="qr-reader" class="w-full overflow-hidden rounded-[12px]"></div>
-      <div id="qr-placeholder" class="py-6 flex flex-col items-center justify-center text-center space-y-3">
+    <!-- Viewfinder Kamera (Gaya QRIS modern: bingkai 1:1 penuh tanpa bezel tebal) -->
+    <div class="relative mx-auto w-full max-w-[360px] aspect-square overflow-hidden rounded-[20px] bg-[#111114] border border-black/[0.08]">
+      <div id="qr-reader" class="qr-clean-reader absolute inset-0 w-full h-full"></div>
+
+      <!-- Overlay sudut halus saat kamera aktif -->
+      <div id="qr-active-overlay" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+        <div class="relative size-[210px]">
+          <span class="absolute top-0 left-0 size-7 border-t-[3px] border-l-[3px] border-white rounded-tl-[10px]"></span>
+          <span class="absolute top-0 right-0 size-7 border-t-[3px] border-r-[3px] border-white rounded-tr-[10px]"></span>
+          <span class="absolute bottom-0 left-0 size-7 border-b-[3px] border-l-[3px] border-white rounded-bl-[10px]"></span>
+          <span class="absolute bottom-0 right-0 size-7 border-b-[3px] border-r-[3px] border-white rounded-br-[10px]"></span>
+          <div class="qr-scan-line absolute inset-x-3 top-1/2 h-[2px] rounded-full bg-[#A855F7] shadow-[0_0_12px_#A855F7]"></div>
+        </div>
+      </div>
+
+      <!-- Placeholder sebelum kamera aktif -->
+      <div id="qr-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center space-y-4">
         <div class="flex size-14 items-center justify-center rounded-[16px] bg-white/10 text-white">
           <svg class="size-7" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="13.5" y="2.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="16" y="5" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="2.5" y="13.5" width="8" height="8" rx="1.8" stroke="currentColor" stroke-width="2"/><rect x="5" y="16" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="13" y="13" width="3" height="3" rx="0.6" fill="currentColor"/><rect x="19.5" y="13" width="2.5" height="2.5" rx="0.6" fill="currentColor"/><rect x="16" y="16" width="3.2" height="3.2" rx="0.6" fill="currentColor"/><rect x="13" y="19.5" width="2.5" height="2.5" rx="0.6" fill="currentColor"/><rect x="19" y="19" width="3" height="3" rx="0.6" fill="currentColor"/></svg>
         </div>
-        <div class="space-y-0.5">
-          <p class="text-[13.5px] font-bold text-white">Kamera belum aktif</p>
-          <p class="text-[12px] text-white/60">Tekan tombol di bawah untuk mulai memindai</p>
+        <div class="space-y-1">
+          <p class="text-[14px] font-bold text-white">Siap Memindai QR</p>
+          <p class="text-[12px] text-white/60">Arahkan kamera ke kode QR di layar dosen</p>
         </div>
-      </div>
-      <div class="flex gap-2">
-        <button type="button" id="start-cam-btn" class="w-full rounded-[12px] bg-[#7523C0] py-2.5 text-[13px] font-semibold text-white hover:bg-[#611CA3] transition">
+        <button type="button" id="start-cam-btn" class="rounded-full bg-[#7523C0] px-6 py-2.5 text-[13px] font-semibold text-white hover:bg-[#611CA3] transition">
           Buka Kamera
         </button>
-        <button type="button" id="stop-cam-btn" class="hidden w-full rounded-[12px] border border-white/20 bg-white/10 py-2.5 text-[13px] font-semibold text-white hover:bg-white/20 transition">
+      </div>
+
+      <!-- Tombol Matikan Kamera melayang halus di bawah kamera -->
+      <div id="stop-cam-wrap" class="hidden absolute bottom-3 inset-x-0 flex justify-center z-10">
+        <button type="button" id="stop-cam-btn" class="rounded-full bg-black/65 backdrop-blur-md border border-white/20 px-5 py-2 text-[12px] font-semibold text-white hover:bg-black/80 transition">
           Matikan Kamera
         </button>
       </div>
     </div>
+
+    <style>
+      .qr-clean-reader video { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+      #qr-shaded-region { display: none !important; }
+      @keyframes lectryxScan { 0%, 100% { transform: translateY(-76px); opacity: 0.7; } 50% { transform: translateY(76px); opacity: 1; } }
+      .qr-scan-line { animation: lectryxScan 2.2s ease-in-out infinite; }
+    </style>
 
     <!-- Input Kode Manual -->
     <form id="manual-token-form" class="space-y-2 border-t border-black/[0.07] pt-4">
@@ -150,15 +172,17 @@
         scanner = new Html5Qrcode("qr-reader");
         await scanner.start(
           { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 230, height: 230 } },
+          { fps: 10, qrbox: { width: 210, height: 210 } },
           (decodedText) => {
             submitToken(decodedText);
           }
         );
-        startBtn.classList.add("hidden");
-        stopBtn.classList.remove("hidden");
         const ph = document.getElementById("qr-placeholder");
+        const ov = document.getElementById("qr-active-overlay");
+        const sw = document.getElementById("stop-cam-wrap");
         if (ph) ph.classList.add("hidden");
+        if (ov) ov.classList.remove("hidden");
+        if (sw) sw.classList.remove("hidden");
       } catch (err) {
         showFeedback(false, "Kamera tidak tersedia atau izin kamera ditolak. Gunakan kolom kode manual di bawah.");
       }
@@ -169,9 +193,11 @@
         await scanner.stop().catch(() => {});
         scanner = null;
       }
-      stopBtn.classList.add("hidden");
-      startBtn.classList.remove("hidden");
       const ph = document.getElementById("qr-placeholder");
+      const ov = document.getElementById("qr-active-overlay");
+      const sw = document.getElementById("stop-cam-wrap");
+      if (ov) ov.classList.add("hidden");
+      if (sw) sw.classList.add("hidden");
       if (ph) ph.classList.remove("hidden");
     });
   })();
