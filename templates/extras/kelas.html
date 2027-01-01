@@ -197,6 +197,17 @@
           <div class="rounded-[16px] bg-[#F7F7F7] p-6 text-center text-[13px] text-black/55">Belum ada kiriman di forum kelas ini.</div>
         {% endfor %}
       </section>
+    {% else %}
+      <section class="rounded-[20px] border border-black/[0.08] bg-white p-8 text-center space-y-3">
+        <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-[#7523C0]/[0.1] text-[#7523C0]">
+          <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/></svg>
+        </span>
+        <div class="space-y-1">
+          <h2 class="text-[16px] font-extrabold text-black">Belum Ada Kelas Terdaftar</h2>
+          <p class="text-[13px] text-black/55 max-w-sm mx-auto">Pilih mata kuliah lewat menu SIAKAD (KRS) atau tunggu Admin memasukkan kamu ke kelas.</p>
+        </div>
+        <a href="/siakad/" class="inline-flex rounded-full bg-[#7523C0] px-5 py-2.5 text-[12.5px] font-semibold text-white hover:bg-[#611CA3]">Buka SIAKAD (KRS)</a>
+      </section>
     {% endif %}
   </div>
 </div>

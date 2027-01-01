@@ -99,8 +99,10 @@ html.lectryx-dark .text-black\/55 {
 html.lectryx-dark .text-black\/50,
 html.lectryx-dark .text-black\/45,
 html.lectryx-dark .text-black\/40,
-html.lectryx-dark .text-black\/35 {
-  color: rgba(255, 255, 255, 0.5) !important;
+html.lectryx-dark .text-black\/35,
+html.lectryx-dark .text-black\/30,
+html.lectryx-dark .text-black\/25 {
+  color: rgba(255, 255, 255, 0.52) !important;
 }
 /* Kontras tinggi aksen ungu di Mode Gelap (WCAG AA+ di atas #111115) */
 html.lectryx-dark .text-\[\#7523C0\] {
