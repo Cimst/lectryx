@@ -10,65 +10,140 @@ body {
   color: #000000;
 }
 
-/* Mode Gelap Belajar Malam (W47 — tetap 3 warna: #000000, #7523C0, #FFFFFF) */
+/* Mode Gelap Belajar Malam (Palet tenang, kontras WCAG AA+, hierarki teks & border jelas) */
+html.lectryx-dark {
+  color-scheme: dark;
+}
 html.lectryx-dark body {
-  background-color: #000000;
-  color: #FFFFFF;
+  background-color: #09090B !important;
+  color: #FAFAFA !important;
 }
 html.lectryx-dark header,
 html.lectryx-dark aside,
 html.lectryx-dark nav.fixed,
-html.lectryx-dark .bg-white {
-  background-color: #0D0D0D !important;
-  color: #FFFFFF !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+html.lectryx-dark .bg-white,
+html.lectryx-dark .bg-white\/95 {
+  background-color: #111115 !important;
+  color: #FAFAFA !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
 }
+/* Surface sekunder & kartu bersarang */
 html.lectryx-dark .bg-\[\#F7F7F7\],
 html.lectryx-dark .bg-\[\#FAFAFC\],
+html.lectryx-dark .bg-black\/\[0\.02\],
 html.lectryx-dark .bg-black\/\[0\.03\],
 html.lectryx-dark .bg-black\/\[0\.04\] {
-  background-color: #161616 !important;
-  color: #FFFFFF !important;
+  background-color: #18181D !important;
+  color: #FAFAFA !important;
 }
+/* Track progress bar, chip netral, dan batang 0-tugas tetap terlihat */
+html.lectryx-dark .bg-black\/\[0\.05\],
+html.lectryx-dark .bg-black\/\[0\.06\],
+html.lectryx-dark .bg-black\/\[0\.07\],
+html.lectryx-dark .bg-black\/\[0\.08\] {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+/* Tint ungu lembut di atas permukaan gelap */
+html.lectryx-dark .bg-\[\#7523C0\]\/\[0\.04\],
+html.lectryx-dark .bg-\[\#7523C0\]\/\[0\.06\],
+html.lectryx-dark .bg-\[\#7523C0\]\/\[0\.07\],
+html.lectryx-dark .bg-\[\#7523C0\]\/\[0\.08\],
+html.lectryx-dark .bg-\[\#7523C0\]\/\[0\.1\],
+html.lectryx-dark .bg-\[\#7523C0\]\/\[0\.10\],
+html.lectryx-dark .bg-\[\#7523C0\]\/\[0\.12\] {
+  background-color: rgba(139, 92, 246, 0.18) !important;
+}
+/* Tombol putih di dalam banner ungu tetap kontras & bersih */
+html.lectryx-dark .bg-\[\#7523C0\] .bg-white {
+  background-color: #FFFFFF !important;
+  color: #7523C0 !important;
+  border-color: transparent !important;
+}
+/* Cincin FAB QR mobile menyatu dengan bottom nav gelap */
+html.lectryx-dark nav.fixed .border-white {
+  border-color: #111115 !important;
+}
+/* Sel kalender bulan sebelumnya */
 html.lectryx-dark .lectryx-cal-muted {
-  background-color: #121216 !important;
-  color: rgba(255, 255, 255, 0.45) !important;
+  background-color: #141419 !important;
+  color: rgba(255, 255, 255, 0.4) !important;
   border-color: rgba(255, 255, 255, 0.06) !important;
-  opacity: 0.7 !important;
+  opacity: 0.75 !important;
 }
+/* Semua garis pemisah & border hitam berubah menjadi hairline terang halus */
+html.lectryx-dark .border-black\/\[0\.06\],
+html.lectryx-dark .border-black\/\[0\.07\],
+html.lectryx-dark .border-black\/\[0\.08\],
+html.lectryx-dark .border-black\/\[0\.09\],
+html.lectryx-dark .border-black\/\[0\.1\],
+html.lectryx-dark .border-black\/\[0\.12\],
+html.lectryx-dark .border-black\/\[0\.14\],
+html.lectryx-dark .border-black\/\[0\.15\],
+html.lectryx-dark .border-black\/\[0\.16\] {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+/* Hierarki tipografi gelap (judul terang, subjudul lembut, metadata redup) */
 html.lectryx-dark .text-black,
 html.lectryx-dark .text-black\/80,
-html.lectryx-dark .text-black\/75,
+html.lectryx-dark .text-black\/75 {
+  color: rgba(255, 255, 255, 0.94) !important;
+}
 html.lectryx-dark .text-black\/70,
 html.lectryx-dark .text-black\/65,
 html.lectryx-dark .text-black\/60,
 html.lectryx-dark .text-black\/58,
-html.lectryx-dark .text-black\/55,
-html.lectryx-dark .text-black\/50,
-html.lectryx-dark .text-black\/45 {
-  color: rgba(255, 255, 255, 0.88) !important;
+html.lectryx-dark .text-black\/55 {
+  color: rgba(255, 255, 255, 0.68) !important;
 }
-/* Kontras tinggi aksen ungu di Mode Gelap (WCAG AA+ di atas #0D0D0D) */
+html.lectryx-dark .text-black\/50,
+html.lectryx-dark .text-black\/45,
+html.lectryx-dark .text-black\/40,
+html.lectryx-dark .text-black\/35 {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+/* Kontras tinggi aksen ungu di Mode Gelap (WCAG AA+ di atas #111115) */
 html.lectryx-dark .text-\[\#7523C0\] {
   color: #D8B4FE !important;
 }
+/* Hover states aman (tidak berkedip putih silau atau teks menghilang) */
+html.lectryx-dark .hover\:bg-\[\#F7F7F7\]:hover,
+html.lectryx-dark .hover\:bg-black\/\[0\.04\]:hover,
+html.lectryx-dark .hover\:bg-black\/\[0\.05\]:hover {
+  background-color: rgba(255, 255, 255, 0.09) !important;
+}
+html.lectryx-dark .hover\:text-black:hover {
+  color: #FFFFFF !important;
+}
+html.lectryx-dark .hover\:text-\[\#7523C0\]:hover {
+  color: #E9D5FF !important;
+}
 /* Tombol & kartu gelap tetap terpisah jelas di Mode Gelap */
 html.lectryx-dark .bg-black {
-  background-color: #1F1F24 !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  background-color: #23232A !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
   color: #FFFFFF !important;
 }
 /* Input, Select, Textarea jelas & kontras di Mode Gelap */
 html.lectryx-dark input,
 html.lectryx-dark select,
 html.lectryx-dark textarea {
-  background-color: #16161A !important;
+  background-color: #18181F !important;
   color: #FFFFFF !important;
-  border-color: rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
 }
 html.lectryx-dark input::placeholder,
 html.lectryx-dark textarea::placeholder {
-  color: rgba(255, 255, 255, 0.5) !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+html.lectryx-dark input[type="file"]::file-selector-button {
+  background-color: #272730;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 4px 10px;
+  margin-right: 10px;
+  cursor: pointer;
 }
 /* Markdown tetap terbaca terang di Mode Gelap */
 html.lectryx-dark .markdown-body h1,
