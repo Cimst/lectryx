@@ -435,6 +435,9 @@ class ChatMessage(models.Model):
     is_me = models.BooleanField(default=True)
     body = models.TextField(blank=True, default="")
     attachment = models.FileField(upload_to="chat_attachments/", null=True, blank=True)
+    is_edited = models.BooleanField(default=False)
+    is_deleted_for_all = models.BooleanField(default=False)
+    deleted_for = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="hidden_chat_messages", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

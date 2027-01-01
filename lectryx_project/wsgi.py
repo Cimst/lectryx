@@ -10,7 +10,11 @@ if os.getenv("VERCEL") or os.getenv("VERCEL_URL"):
     try:
         from django.db import connection
         existing_tables = connection.introspection.table_names()
-        if "lms_semester" not in existing_tables or "django_session" not in existing_tables:
+        if (
+            "lms_semester" not in existing_tables
+            or "django_session" not in existing_tables
+            or "lms_chatmessage_deleted_for" not in existing_tables
+        ):
             from django.core.management import call_command
             print("[Lectryx] Running initial migrate on Vercel...", file=sys.stderr)
             call_command("migrate", interactive=False, verbosity=1)

@@ -60,6 +60,9 @@ urlpatterns = [
     path("kalender/", views.kalender_view, name="kalender"),
     path("obrolan/", views.obrolan_view, name="obrolan"),
     path("obrolan/kirim/", views.send_chat, name="send_chat"),
+    path("obrolan/<int:msg_id>/edit/", views.edit_chat_message, name="edit_chat_message"),
+    path("obrolan/<int:msg_id>/delete-me/", views.delete_chat_for_me, name="delete_chat_for_me"),
+    path("obrolan/<int:msg_id>/delete-all/", views.delete_chat_for_all, name="delete_chat_for_all"),
     path("bantuan/", views.bantuan_view, name="bantuan"),
     path("profil/update/", views.update_profile, name="update_profile"),
 

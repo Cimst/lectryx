@@ -1,10 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Obrolan &amp; Grup Kelas — Lectryx{% endblock %}
-{% block page_title %}Obrolan &amp; Grup Kelas{% endblock %}
-{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">Live Sync 3 Detik</span>{% endblock %}
+{% block title %}Obrolan Kelas — Lectryx{% endblock %}
+{% block page_title %}Obrolan Kelas{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-semibold text-[#7523C0]">Live Sync</span>{% endblock %}
 
 {% block content %}
-<div class="grid gap-5 lg:grid-cols-12 min-h-[520px]">
+<div class="grid gap-5 lg:grid-cols-12 min-h-[520px]"
+     x-data="{
+       actionOpen: false,
+       editMode: false,
+       targetId: null,
+       targetBody: '',
+       targetIsMine: false,
+       targetIsDeleted: false,
+       targetCanDeleteAll: false,
+       openAction(id, body, isMine, isDeleted, isStaff) {
+         this.targetId = id;
+         this.targetBody = body || '';
+         this.targetIsMine = !!isMine;
+         this.targetIsDeleted = !!isDeleted;
+         this.targetCanDeleteAll = (!!isMine || !!isStaff) && !isDeleted;
+         this.editMode = false;
+         this.actionOpen = true;
+       }
+     }"
+     x-init="window.openChatAction = (id, body, isMine, isDeleted, isStaff) => openAction(id, body, isMine, isDeleted, isStaff)">
+
   <aside class="lg:col-span-4 rounded-[20px] border border-black/[0.09] bg-[#F7F7F7] p-3.5 space-y-2">
     {% for ch in channels %}
       <a href="/obrolan/?ch={{ ch.key|urlencode }}" class="block rounded-[14px] p-3.5 {% if active_channel.key == ch.key %}bg-[#7523C0] text-white{% else %}bg-white text-black{% endif %}">
@@ -13,31 +33,76 @@
       </a>
     {% endfor %}
   </aside>
+
   <section class="lg:col-span-8 rounded-[20px] border border-black/[0.09] bg-white flex flex-col justify-between overflow-hidden">
     <div class="border-b border-black/[0.08] px-5 py-4 flex items-center justify-between">
       <div>
         <h2 class="text-[16px] font-extrabold">{{ active_channel.title }}</h2>
         <p class="text-[12px] text-black/55">{{ active_channel.subtitle }}</p>
       </div>
-      <span class="rounded-full bg-[#7523C0]/[0.10] px-2.5 py-0.5 text-[10px] font-bold text-[#7523C0]">● Aktif</span>
+      <span class="rounded-full bg-[#7523C0]/[0.10] px-2.5 py-0.5 text-[10px] font-bold text-[#7523C0]">Aktif</span>
     </div>
+
     <div id="chat-feed"
-         class="flex-1 p-5 space-y-3 overflow-y-auto max-h-[380px]"
+         class="flex-1 p-5 space-y-3 overflow-y-auto max-h-[400px]"
          hx-get="/obrolan/messages/?channel={{ active_channel.key|urlencode }}"
          hx-trigger="every 3s"
          hx-swap="innerHTML">
       {% include "partials/chat_messages.html" with messages_list=chat_messages %}
     </div>
+
     <form method="POST" action="/obrolan/kirim/" enctype="multipart/form-data" class="border-t border-black/[0.08] p-3.5 flex flex-wrap items-center gap-2">
       {% csrf_token %}
       <input type="hidden" name="channel_key" value="{{ active_channel.key }}" />
-      <input type="text" name="body" placeholder="Tulis pesan ke grup kelas..." class="flex-1 min-w-[180px] rounded-full border border-black/[0.14] px-4 py-2 text-[13px]" />
+      <input type="text" name="body" placeholder="Tulis pesan..." class="flex-1 min-w-[160px] rounded-full border border-black/[0.14] px-4 py-2 text-[13px]" />
       <label class="cursor-pointer rounded-full border border-black/[0.14] px-3 py-2 text-[11.5px] font-semibold text-black/75 hover:bg-[#F7F7F7]">
-        📎 File
+        File
         <input type="file" name="attachment" class="hidden" />
       </label>
-      <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-2 text-[13px] font-semibold text-white">Kirim</button>
+      <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#611CA3]">Kirim</button>
     </form>
   </section>
+
+  <!-- Modal Opsi & Edit Pesan (tetap aman dari refresh HTMX 3 detik) -->
+  <div x-show="actionOpen" x-transition.opacity style="display: none;" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-4" @click.self="actionOpen = false">
+    <div class="w-full max-w-sm rounded-[20px] border border-black/[0.1] bg-white p-5 shadow-card space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[15px] font-extrabold text-black" x-text="editMode ? 'Edit Pesan' : 'Opsi Pesan'"></h3>
+        <button type="button" @click="actionOpen = false" class="text-[12px] font-semibold text-black/55 hover:text-black">Tutup</button>
+      </div>
+
+      <!-- Mode Edit -->
+      <form x-show="editMode" method="POST" :action="'/obrolan/' + targetId + '/edit/'" class="space-y-3">
+        {% csrf_token %}
+        <textarea name="body" x-model="targetBody" rows="3" required class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2.5 text-[13.5px] focus:border-[#7523C0] focus:outline-none"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" @click="editMode = false" class="rounded-full border border-black/[0.14] px-4 py-1.5 text-[12px] font-semibold">Batal</button>
+          <button type="submit" class="rounded-full bg-[#7523C0] px-5 py-1.5 text-[12px] font-semibold text-white">Simpan</button>
+        </div>
+      </form>
+
+      <!-- Mode Pilihan Aksi -->
+      <div x-show="!editMode" class="space-y-2">
+        <button x-show="targetIsMine && !targetIsDeleted" type="button" @click="editMode = true"
+                class="w-full rounded-[12px] border border-black/[0.1] bg-white px-4 py-2.5 text-left text-[13px] font-semibold text-black hover:bg-[#F7F7F7]">
+          Edit Pesan
+        </button>
+
+        <form method="POST" :action="'/obrolan/' + targetId + '/delete-me/'">
+          {% csrf_token %}
+          <button type="submit" class="w-full rounded-[12px] border border-black/[0.1] bg-white px-4 py-2.5 text-left text-[13px] font-semibold text-black hover:bg-[#F7F7F7]">
+            Hapus untuk Saya
+          </button>
+        </form>
+
+        <form x-show="targetCanDeleteAll" method="POST" :action="'/obrolan/' + targetId + '/delete-all/'" onsubmit="return confirm('Hapus pesan ini untuk semua orang?');">
+          {% csrf_token %}
+          <button type="submit" class="w-full rounded-[12px] bg-black px-4 py-2.5 text-left text-[13px] font-semibold text-white hover:bg-black/85">
+            Hapus untuk Semua Orang
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

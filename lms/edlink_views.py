@@ -1048,7 +1048,7 @@ def chat_messages_partial(request):
         course = get_object_or_404(Course, id=cid)
         if not user_can_access_course(request.user, course):
             return HttpResponseForbidden("Anda tidak terdaftar pada grup kelas ini.")
-        msgs = list(ChatMessage.objects.filter(channel_key=channel).select_related("user"))
+        msgs = list(ChatMessage.objects.filter(channel_key=channel).exclude(deleted_for=request.user).select_related("user"))
     else:
-        msgs = list(ChatMessage.objects.filter(user=request.user, channel_key=channel).select_related("user"))
+        msgs = list(ChatMessage.objects.filter(user=request.user, channel_key=channel).exclude(deleted_for=request.user).select_related("user"))
     return render(request, "partials/chat_messages.html", {"messages_list": msgs})

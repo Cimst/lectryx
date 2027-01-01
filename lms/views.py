@@ -1479,9 +1479,9 @@ def obrolan_view(request):
     active_key = request.GET.get("ch") or request.GET.get("channel") or channels[0]["key"]
     active_channel = next((ch for ch in channels if ch["key"] == active_key), channels[0])
     if active_channel["key"].startswith("course:"):
-        msgs = list(ChatMessage.objects.filter(channel_key=active_channel["key"]).select_related("user"))
+        msgs = list(ChatMessage.objects.filter(channel_key=active_channel["key"]).exclude(deleted_for=request.user).select_related("user"))
     else:
-        msgs = list(ChatMessage.objects.filter(user=request.user, channel_key=active_channel["key"]).select_related("user"))
+        msgs = list(ChatMessage.objects.filter(user=request.user, channel_key=active_channel["key"]).exclude(deleted_for=request.user).select_related("user"))
     return render(request, "extras/obrolan.html", {"channels": channels, "active_channel": active_channel, "chat_messages": msgs})
 
 
@@ -1511,6 +1511,43 @@ def send_chat(request):
             attachment=upload,
         )
     return redirect(f"/obrolan/?ch={ch}")
+
+
+@login_required
+@require_POST
+def edit_chat_message(request, msg_id):
+    msg = get_object_or_404(ChatMessage, id=msg_id)
+    if msg.user_id != request.user.id or msg.is_deleted_for_all:
+        return HttpResponseForbidden("Anda hanya dapat mengedit pesan Anda sendiri.")
+    new_body = (request.POST.get("body") or "").strip()
+    if new_body:
+        msg.body = new_body
+        msg.is_edited = True
+        msg.save(update_fields=["body", "is_edited"])
+    return redirect(f"/obrolan/?ch={msg.channel_key}")
+
+
+@login_required
+@require_POST
+def delete_chat_for_me(request, msg_id):
+    msg = get_object_or_404(ChatMessage, id=msg_id)
+    msg.deleted_for.add(request.user)
+    return redirect(f"/obrolan/?ch={msg.channel_key}")
+
+
+@login_required
+@require_POST
+def delete_chat_for_all(request, msg_id):
+    msg = get_object_or_404(ChatMessage, id=msg_id)
+    if msg.user_id != request.user.id and not request.user.is_staff:
+        return HttpResponseForbidden("Anda hanya dapat menghapus pesan Anda sendiri untuk semua orang.")
+    msg.is_deleted_for_all = True
+    msg.body = ""
+    if msg.attachment:
+        msg.attachment.delete(save=False)
+        msg.attachment = None
+    msg.save(update_fields=["is_deleted_for_all", "body", "attachment"])
+    return redirect(f"/obrolan/?ch={msg.channel_key}")
 
 
 @login_required
