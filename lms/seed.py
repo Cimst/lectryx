@@ -120,11 +120,34 @@ def ensure_demo_users_and_data():
 
     sem, _ = Semester.objects.get_or_create(name="Ganjil 2026", defaults={"is_active": True, "is_archived": False})
 
-    # Pastikan relasi dosen pengampu terpasang pada mata kuliah demo (termasuk DB existing)
+    # Tambahan 5 akun Dosen agar seluruh 7 mata kuliah punya akun pengampu lengkap di Panel Admin
+    extra_lecturers = [
+        ("IF301", "dosen_ahmad", "ahmad.dosen@unu-jogja.ac.id", "Dr. Ahmad", "Fauzi", "NIDN-0501018501"),
+        ("IF303", "dosen_budi", "budi.dosen@unu-jogja.ac.id", "Pak Budi", "Santoso", "NIDN-0503048703"),
+        ("IF305", "dosen_dewi", "dewi.dosen@unu-jogja.ac.id", "Bu Dewi", "Lestari", "NIDN-0505098805"),
+        ("IF306", "dosen_rina", "rina.dosen@unu-jogja.ac.id", "Dr. Rina", "Kartika", "NIDN-0506118606"),
+        ("IF307", "dosen_agus", "agus.dosen@unu-jogja.ac.id", "Pak Agus", "Pratama", "NIDN-0507128907"),
+    ]
     lecturer_assignments = {
         "IF304": dosen_user,
         "IF302": dosen_siti,
     }
+    for code, uname, email, fname, lname, nidn in extra_lecturers:
+        lu, created_lu = User.objects.get_or_create(
+            username=uname,
+            defaults={"email": email, "first_name": fname, "last_name": lname, "is_staff": False},
+        )
+        if created_lu:
+            lu.set_password("dosen123")
+            lu.save()
+        StudentProfile.objects.update_or_create(
+            user=lu, defaults={"role": "DOSEN", "nim": nidn, "program_study": "Dosen Informatika — FTI UNU Yogyakarta"}
+        )
+        lecturer_assignments[code] = lu
+
+    # Pastikan relasi dosen pengampu terpasang pada mata kuliah demo (termasuk DB existing)
+    for code, lect_obj in lecturer_assignments.items():
+        Course.objects.filter(semester=sem, code=code, lecturer__isnull=True).update(lecturer=lect_obj)
 
     if not sem.courses.exists():
         specs = [
@@ -331,6 +354,19 @@ def ensure_demo_users_and_data():
             student=zaki, course=if1,
             defaults={"tugas_score": 85, "uts_score": 82, "uas_score": 86, "kehadiran_score": 88, "updated_by": admin_user},
         )
+        from lms.models import KRSPlan, LecturerEvaluation
+        LecturerEvaluation.objects.get_or_create(
+            student=zaki,
+            course=if1,
+            defaults={"rating": 5, "comment": "Materi terstruktur dan contoh studi kasus mudah dipahami."},
+        )
+        nov_krs, nov_krs_created = KRSPlan.objects.get_or_create(
+            student=novisa,
+            semester=sem,
+            defaults={"status": "DIAJUKAN", "max_credits": 24, "note": "Mohon persetujuan KRS Semester Ganjil 2026."},
+        )
+        if nov_krs_created:
+            nov_krs.courses.set(list(sem.courses.all()))
 
     TuitionBill.objects.get_or_create(
         student=zaki, semester=sem, title="UKT Semester Ganjil 2026",

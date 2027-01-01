@@ -15,6 +15,8 @@ if os.getenv("VERCEL") or os.getenv("VERCEL_URL"):
             print("[Lectryx] Running initial migrate on Vercel...", file=sys.stderr)
             call_command("migrate", interactive=False, verbosity=1)
             print("[Lectryx] Initial migrate completed.", file=sys.stderr)
+        from lms.models import StudentProfile
+        if StudentProfile.objects.filter(role="DOSEN").count() < 7:
             try:
                 from lms.seed import ensure_demo_users_and_data
                 ensure_demo_users_and_data()
