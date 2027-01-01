@@ -36,25 +36,25 @@
           <p class="text-[15px] leading-[24px] text-black/65">
             Semua kebutuhan kuliah dalam satu tempat: cek jadwal dan syarat hadir 75%, kumpulkan tugas Google Classroom, simpan folder materi, sampai kerja kelompok.
           </p>
-          <div class="flex flex-wrap items-center gap-2.5 pt-1">
-            <a href="/auth/login/" class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#7523C0] px-5 py-3 text-[13.5px] font-semibold text-white shadow-brand hover:bg-[#611CA3]">
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 pt-1">
+            <a href="/auth/login/" class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#7523C0] px-5 py-3 text-[13.5px] font-semibold text-white shadow-brand hover:bg-[#611CA3]">
               Login Mahasiswa <svg class="inline-block size-3.5 shrink-0 align-[-0.18em]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </a>
-            <a href="/auth/login/dosen/" class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-black px-5 py-3 text-[13.5px] font-semibold text-white hover:bg-black/85">
+            <a href="/auth/login/dosen/" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-black px-5 py-3 text-[13.5px] font-semibold text-white hover:bg-black/85">
               Login Dosen
             </a>
-            <a href="/auth/login/admin/" class="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-black/[0.16] bg-white px-5 py-3 text-[13.5px] font-semibold text-black hover:bg-[#F7F7F7]">
+            <a href="/auth/login/admin/" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-black/[0.16] bg-white px-5 py-3 text-[13.5px] font-semibold text-black hover:bg-[#F7F7F7]">
               Login Admin
             </a>
           </div>
-          <div class="flex flex-wrap items-center gap-9 pt-2">
-            <div><p class="text-[22px] font-extrabold text-black">1 Tempat</p><p class="text-[12px] font-medium text-black/58">Jadwal, Tugas &amp; Materi</p></div>
-            <div><p class="text-[22px] font-extrabold text-black">≥75%</p><p class="text-[12px] font-medium text-black/58">Pantau Syarat Hadir</p></div>
-            <div><p class="text-[22px] font-extrabold text-black">Classroom</p><p class="text-[12px] font-medium text-black/58">Masuk &amp; Tarik Tugas</p></div>
+          <div class="grid grid-cols-3 gap-4 sm:flex sm:flex-wrap sm:items-center sm:gap-9 pt-2">
+            <div><p class="text-[19px] sm:text-[22px] font-extrabold text-black">1 Tempat</p><p class="text-[11px] sm:text-[12px] font-medium text-black/58">Jadwal &amp; Tugas</p></div>
+            <div><p class="text-[19px] sm:text-[22px] font-extrabold text-black">≥75%</p><p class="text-[11px] sm:text-[12px] font-medium text-black/58">Syarat Hadir</p></div>
+            <div><p class="text-[19px] sm:text-[22px] font-extrabold text-black">Classroom</p><p class="text-[11px] sm:text-[12px] font-medium text-black/58">Tarik Tugas</p></div>
           </div>
         </div>
 
-        <div id="preview-kartu" class="lg:col-span-7 relative min-h-[420px] flex items-center justify-center">
+        <div id="preview-kartu" class="lg:col-span-7 relative min-h-0 sm:min-h-[420px] flex items-center justify-center">
           <img src="/static/icons/lectryx-logo-purple.png" alt="" aria-hidden="true" class="pointer-events-none select-none hidden sm:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] max-w-[95%] object-contain opacity-[0.14]" />
           <div class="relative w-full max-w-[650px] grid sm:grid-cols-12 gap-4 items-center">
             <div class="sm:col-span-8 rounded-[22px] border border-[#7523C0]/[0.16] bg-white p-5 shadow-[0_12px_32px_rgba(0,0,0,0.12)] space-y-3.5">
