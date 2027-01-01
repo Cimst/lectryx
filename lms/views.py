@@ -391,7 +391,8 @@ def demo_student_login(request):
     _, zaki = ensure_demo_users_and_data()
     login(request, zaki, backend="django.contrib.auth.backends.ModelBackend")
     messages.success(request, "Masuk sebagai Mahasiswa: Muhammad Zaki Mubarok (Semester Ganjil 2026).")
-    return redirect("dashboard")
+    next_url = request.POST.get("next") or request.GET.get("next")
+    return safe_redirect_url(request, next_url, "dashboard")
 
 
 @require_POST
@@ -400,8 +401,9 @@ def demo_admin_login(request):
         return HttpResponseForbidden("Login demo dinonaktifkan pada mode produksi.")
     admin_user, _ = ensure_demo_users_and_data()
     login(request, admin_user, backend="django.contrib.auth.backends.ModelBackend")
-    messages.success(request, "Masuk sebagai Admin Lectryx (Akses penuh Django Admin & Monitoring).")
-    return redirect("panel_admin")
+    messages.success(request, "Masuk sebagai Admin Lectryx (Panel Admin & Kelola Kelas).")
+    next_url = request.POST.get("next") or request.GET.get("next")
+    return safe_redirect_url(request, next_url, "panel_admin")
 
 
 @require_POST
@@ -1164,6 +1166,18 @@ def akademik_view(request):
         }
         for c in courses
     ]
+    from lms.models import CourseGrade, KRSPlan
+
+    grades = list(CourseGrade.objects.filter(student=request.user).select_related("course"))
+    passed_credits = sum(g.course.credits for g in grades if g.grade_point > 0)
+    if passed_credits > 0:
+        ipk_value = round(sum(float(g.grade_point) * g.course.credits for g in grades) / passed_credits, 2)
+    else:
+        ipk_value = 0.0
+    credits_pct = min(100, round((passed_credits / 144) * 100)) if passed_credits else 0
+    krs_plan = KRSPlan.objects.filter(student=request.user, semester=semester).first() if semester else None
+    krs_status_label = krs_plan.get_status_display() if krs_plan else "Belum Diajukan"
+
     return render(
         request,
         "extras/akademik.html",
@@ -1176,6 +1190,10 @@ def akademik_view(request):
             "student_profile": student_profile,
             "meetings_range": range(1, 17),
             "edom_rows": edom_rows,
+            "ipk_value": ipk_value,
+            "passed_credits": passed_credits,
+            "credits_pct": credits_pct,
+            "krs_status_label": krs_status_label,
         },
     )
 
@@ -1482,7 +1500,7 @@ def update_profile(request):
 # ---------------------------------------------------------------------------
 @staff_required
 def panel_admin(request):
-    students = User.objects.filter(is_staff=False).exclude(profile__role="DOSEN").select_related("profile").order_by("first_name", "username")
+    students = User.objects.filter(is_staff=False).exclude(profile__role__in=["DOSEN", "WALI"]).select_related("profile").order_by("first_name", "username")
     lecturers = User.objects.filter(profile__role="DOSEN").select_related("profile").order_by("first_name", "username")
     courses = Course.objects.select_related("semester", "lecturer").prefetch_related("students")
     requests_list = AcademicRequest.objects.select_related("user", "course")
@@ -1622,7 +1640,7 @@ def admin_create_course(request):
     # Opsional: langsung masukkan mahasiswa yang dipilih saat pembuatan kelas
     student_ids = [int(sid) for sid in request.POST.getlist("student_ids") if sid.isdigit()]
     if student_ids:
-        eligible = User.objects.filter(id__in=student_ids, is_staff=False).exclude(profile__role="DOSEN")
+        eligible = User.objects.filter(id__in=student_ids, is_staff=False).exclude(profile__role__in=["DOSEN", "WALI"])
         course.students.add(*eligible)
 
     from lms.enterprise_views import log_system_action
@@ -1650,7 +1668,7 @@ def admin_manage_course_students(request, course_id):
         messages.error(request, "Pilih minimal satu mahasiswa terlebih dahulu.")
         return redirect("panel_admin")
 
-    eligible = list(User.objects.filter(id__in=student_ids, is_staff=False).exclude(profile__role="DOSEN"))
+    eligible = list(User.objects.filter(id__in=student_ids, is_staff=False).exclude(profile__role__in=["DOSEN", "WALI"]))
     if not eligible:
         messages.error(request, "Akun yang dipilih bukan mahasiswa yang valid.")
         return redirect("panel_admin")

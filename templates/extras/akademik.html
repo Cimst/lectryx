@@ -96,7 +96,7 @@
           </span>
           <div>
             <p class="text-[12.5px] font-bold text-black leading-snug">Hasil KHS</p>
-            <p class="text-[10.5px] text-black/55 mt-0.5">IPS Semester 3.78</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">IPK Saat Ini {{ ipk_value|floatformat:2 }}</p>
           </div>
         </button>
 
@@ -129,7 +129,7 @@
           </span>
           <div>
             <p class="text-[12.5px] font-bold text-black leading-snug">Kemajuan Belajar</p>
-            <p class="text-[10.5px] text-black/55 mt-0.5">86 / 144 SKS lulus</p>
+            <p class="text-[10.5px] text-black/55 mt-0.5">{{ passed_credits }} / 144 SKS lulus</p>
           </div>
         </button>
 
@@ -395,7 +395,7 @@
       <!-- 6. Hasil KHS -->
       <div x-show="panel === 'khs'" class="space-y-3">
         <div class="grid grid-cols-3 gap-3">
-          <div class="rounded-[14px] bg-[#7523C0]/[0.08] p-3.5 text-center"><p class="text-[11px] font-semibold text-black/60">IPS Sementara</p><p class="text-[22px] font-extrabold text-[#7523C0]">3.78</p></div>
+          <div class="rounded-[14px] bg-[#7523C0]/[0.08] p-3.5 text-center"><p class="text-[11px] font-semibold text-black/60">IPK Sementara</p><p class="text-[22px] font-extrabold text-[#7523C0]">{{ ipk_value|floatformat:2 }}</p></div>
           <div class="rounded-[14px] bg-[#F7F7F7] p-3.5 text-center"><p class="text-[11px] font-semibold text-black/60">SKS Diambil</p><p class="text-[22px] font-extrabold text-black">{{ total_sks }}</p></div>
           <div class="rounded-[14px] bg-[#F7F7F7] p-3.5 text-center"><p class="text-[11px] font-semibold text-black/60">Status</p><p class="text-[14px] font-extrabold text-black mt-1.5">Aktif</p></div>
         </div>
@@ -428,8 +428,8 @@
 
       <!-- 9. Kemajuan Belajar -->
       <div x-show="panel === 'kemajuan'" class="space-y-3">
-        <div class="flex items-center justify-between"><span class="text-[13.5px] font-bold">Total SKS Lulus</span><span class="text-[13.5px] font-extrabold text-[#7523C0]">86 / 144 SKS (60%)</span></div>
-        <div class="h-3 w-full rounded-full bg-black/[0.08] overflow-hidden"><div class="h-full w-[60%] rounded-full bg-[#7523C0]"></div></div>
+        <div class="flex items-center justify-between"><span class="text-[13.5px] font-bold">Total SKS Lulus</span><span class="text-[13.5px] font-extrabold text-[#7523C0]">{{ passed_credits }} / 144 SKS ({{ credits_pct }}%)</span></div>
+        <div class="h-3 w-full rounded-full bg-black/[0.08] overflow-hidden"><div class="h-full rounded-full bg-[#7523C0]" style="width: {{ credits_pct }}%"></div></div>
         <p class="text-[12.5px] text-black/65">Sisa 58 SKS lagi menuju kelulusan Sarjana Informatika. Semester ini Anda sedang mengambil {{ total_sks }} SKS.</p>
       </div>
 

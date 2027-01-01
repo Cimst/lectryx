@@ -55,6 +55,7 @@
         {% if demo_login_enabled %}
           <form method="POST" action="/auth/demo/">
             {% csrf_token %}
+            {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}" />{% endif %}
             <button type="submit" class="w-full rounded-full bg-black py-2.5 text-[13px] font-semibold text-white hover:bg-black/85">
               Masuk Demo Mahasiswa (Zaki — Ganjil 2026)
             </button>

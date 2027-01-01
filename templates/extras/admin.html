@@ -4,7 +4,7 @@
 {% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-black px-2.5 py-1 text-[11px] font-semibold text-white">Role Admin (Staff)</span>{% endblock %}
 
 {% block content %}
-<div class="space-y-6" x-data="{ adminTab: 'ringkasan' }" x-init="if (window.location.hash === '#kelola-kelas') adminTab = 'kelas'; else if (window.location.hash === '#siakad-admin') adminTab = 'siakad';">
+<div class="space-y-6" x-data="{ adminTab: 'ringkasan', syncHash() { if (window.location.hash === '#kelola-kelas') this.adminTab = 'kelas'; else if (window.location.hash === '#siakad-admin') this.adminTab = 'siakad'; } }" x-init="syncHash()" @hashchange.window="syncHash()">
   <!-- Shortcut Django Admin -->
   <section class="rounded-[22px] bg-[#7523C0] p-6 text-white shadow-brand flex flex-wrap items-center justify-between gap-4">
     <div>

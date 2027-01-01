@@ -29,6 +29,12 @@ html.lectryx-dark .bg-black\/\[0\.04\] {
   background-color: #161616 !important;
   color: #FFFFFF !important;
 }
+html.lectryx-dark .lectryx-cal-muted {
+  background-color: #121216 !important;
+  color: rgba(255, 255, 255, 0.45) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  opacity: 0.7 !important;
+}
 html.lectryx-dark .text-black,
 html.lectryx-dark .text-black\/80,
 html.lectryx-dark .text-black\/75,

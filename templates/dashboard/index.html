@@ -62,10 +62,11 @@
           <h3 class="text-[15px] font-bold text-black">Tugas 7 Hari ke Depan</h3>
           <span class="rounded-full bg-black px-3 py-1 text-[11px] font-semibold text-white">Hari Terpadat: {{ busiest_day }}</span>
         </div>
-        <div class="mt-4 grid h-[150px] grid-cols-7 items-end gap-3 px-2">
+        <div class="mt-4 grid h-[156px] grid-cols-7 items-end gap-3 px-2">
           {% for day in workload_7d %}
             <div class="flex flex-col items-center gap-1.5">
-              <div style="height: {{ day.height_px }}px" class="w-full max-w-[44px] rounded-[8px] {% if day.is_peak %}bg-black{% else %}bg-[#7523C0]/85{% endif %}"></div>
+              <span class="text-[10px] font-bold {% if day.count > 0 %}text-black{% else %}text-black/35{% endif %}">{{ day.count }}</span>
+              <div style="height: {% if day.count > 0 %}{{ day.height_px }}{% else %}10{% endif %}px" class="w-full max-w-[44px] rounded-[8px] {% if day.count == 0 %}bg-black/[0.08]{% elif day.is_peak %}bg-black{% else %}bg-[#7523C0]/85{% endif %}"></div>
               <span class="text-[11px] font-semibold text-black/65">{{ day.label }}</span>
             </div>
           {% endfor %}

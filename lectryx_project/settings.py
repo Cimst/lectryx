@@ -123,6 +123,8 @@ else:
         if not _tmp_db.exists() and _sqlite_path.exists():
             shutil.copy2(_sqlite_path, _tmp_db)
         _sqlite_path = _tmp_db
+        # Gunakan signed cookies di Vercel saat memakai SQLite /tmp agar sesi login tidak terputus antar-container
+        SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
@@ -183,7 +185,11 @@ if importlib.util.find_spec("whitenoise") is not None:
     }
 
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
+if IS_VERCEL:
+    MEDIA_ROOT = Path("/tmp/lectryx_media")
+    MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
+else:
+    MEDIA_ROOT = BASE_DIR / "media"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 16 * 1024 * 1024  # 16 MB
 FILE_UPLOAD_MAX_MEMORY_SIZE = 16 * 1024 * 1024
 
