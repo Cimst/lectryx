@@ -342,7 +342,7 @@
           <div class="flex items-end justify-between gap-4">
             <div>
               <p class="text-[21px] font-extrabold">{{ request.user.get_full_name|default:request.user.username }}</p>
-              <p class="text-[12.5px] opacity-85">NIM: {{ student_profile.nim|default:"230101001" }} • {{ student_profile.program_study|default:"Informatika — FTI" }}</p>
+              <p class="text-[12.5px] opacity-85">NIM: {{ student_profile.nim|default:"230101001" }}, {{ student_profile.program_study|default:"Informatika — FTI" }}</p>
               <p class="text-[12px] opacity-75 mt-0.5">{{ request.user.email }}</p>
             </div>
             <div class="rounded-[12px] bg-white p-2 text-black text-center">
@@ -355,10 +355,10 @@
 
       <!-- 3. Sinkron Google -->
       <div x-show="panel === 'google'" class="space-y-3">
-        <p class="text-[13px] text-black/70">Hubungkan akun Google OAuth 2.0 Anda untuk menarik daftar tugas dari Google Classroom (mode baca-saja / read-only) ke Daftar Tugas Lectryx.</p>
+        <p class="text-[13px] text-black/70">Hubungkan akun Google agar daftar tugas dari Google Classroom langsung tampil di Daftar Tugas Lectryx.</p>
         <div class="rounded-[14px] bg-[#F7F7F7] p-4 flex items-center justify-between gap-3">
           <div>
-            <p class="text-[13.5px] font-bold">Google Classroom API (Read-Only)</p>
+            <p class="text-[13.5px] font-bold">Google Classroom</p>
             <p class="text-[11.5px] text-black/60">100% gratis dengan fallback lokal jika kredensial .env belum diisi.</p>
           </div>
           <form method="POST" action="/radar/sync-classroom/">
@@ -376,7 +376,7 @@
             <div class="flex flex-wrap items-center justify-between rounded-[12px] bg-[#F7F7F7] px-4 py-3">
               <div>
                 <p class="text-[13.5px] font-bold">{{ row.course.code }} — {{ row.course.name }}</p>
-                <p class="text-[11.5px] text-black/60">{{ row.course.schedule_day }}, {{ row.course.time_range }} • {{ row.course.room }} • {{ row.course.lecturer_name }}</p>
+                <p class="text-[11.5px] text-black/60">{{ row.course.schedule_day }}, {{ row.course.time_range }}, {{ row.course.room }}, {{ row.course.lecturer_name }}</p>
               </div>
               <span class="rounded-full bg-white border border-black/[0.08] px-3 py-1 text-[11px] font-bold">{{ row.course.credits }} SKS</span>
             </div>
@@ -420,7 +420,7 @@
       <div x-show="panel === 'rekap'" class="space-y-2.5">
         {% for row in course_rows %}
           <div class="flex items-center justify-between rounded-[12px] bg-[#F7F7F7] px-4 py-3">
-            <div><p class="text-[13.5px] font-bold">{{ row.course.name }}</p><p class="text-[11px] text-black/55">{{ row.course.code }} • {{ row.course.credits }} SKS</p></div>
+            <div><p class="text-[13.5px] font-bold">{{ row.course.name }}</p><p class="text-[11px] text-black/55">{{ row.course.code }}, {{ row.course.credits }} SKS</p></div>
             <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11.5px] font-bold text-[#7523C0]">A- (Estimasi)</span>
           </div>
         {% endfor %}
@@ -448,7 +448,7 @@
       <div x-show="panel === 'konsultasi'" class="space-y-3">
         <div class="rounded-[16px] bg-[#F7F7F7] p-4 space-y-1">
           <p class="text-[14px] font-bold">Dosen Pembimbing Akademik (PA)</p>
-          <p class="text-[12.5px] text-black/65">Jadwal Bimbingan: Kamis, 13.00 – 15.00 WIB • Ruang Dosen FTI Lt. 3</p>
+          <p class="text-[12.5px] text-black/65">Jadwal Bimbingan: Kamis, 13.00 – 15.00 WIB, Ruang Dosen FTI Lt. 3</p>
         </div>
         <a href="/obrolan/" class="inline-flex rounded-full bg-[#7523C0] px-5 py-2.5 text-[12.5px] font-bold text-white">Kirim Pesan ke Dosen PA &rarr;</a>
       </div>
@@ -522,7 +522,7 @@
                 {% endfor %}
               </select>
             </div>
-            <p class="sm:col-span-2 text-[10.5px] text-black/60">Saat Admin menyetujui, status kehadiran pertemuan ini akan otomatis diperbarui menjadi <strong>IZIN / SAKIT</strong>.</p>
+            <p class="sm:col-span-2 text-[10.5px] text-black/60">Setelah disetujui Admin, status kehadiran pertemuan ini berubah menjadi <strong>IZIN / SAKIT</strong>.</p>
           </div>
 
           <input type="text" name="subject" required placeholder="Perihal pengajuan surat / izin" class="w-full rounded-[12px] border border-black/[0.14] px-3.5 py-2 text-[13px]" />

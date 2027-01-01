@@ -30,14 +30,14 @@
 </head>
 <body
   class="min-h-screen bg-white text-black antialiased"
-  x-data="{ cmdOpen: false, quickOpen: false }"
+  x-data="{ cmdOpen: false, quickOpen: false, mobileNavOpen: false }"
   @keydown.window.ctrl.k.prevent="cmdOpen = true; $nextTick(() => $refs.cmdInput && $refs.cmdInput.focus())"
   @keydown.window.meta.k.prevent="cmdOpen = true; $nextTick(() => $refs.cmdInput && $refs.cmdInput.focus())"
-  @keydown.window.escape="cmdOpen = false; quickOpen = false"
+  @keydown.window.escape="cmdOpen = false; quickOpen = false; mobileNavOpen = false"
 >
   <div class="flex min-h-screen">
-    <!-- Desktop Sidebar (256px persis Figma W04) -->
-    <aside class="hidden lg:flex lg:w-[256px] lg:shrink-0 lg:flex-col justify-between bg-[#7523C0]/[0.04] border-r border-[#7523C0]/[0.12] p-[18px]">
+    <!-- Desktop Sidebar (Sticky, Scrollable, 256px) -->
+    <aside class="hidden lg:flex lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:w-[256px] lg:shrink-0 lg:flex-col justify-between gap-4 bg-[#7523C0]/[0.04] border-r border-[#7523C0]/[0.12] p-[18px]">
       <div class="space-y-3.5">
         <a href="{% if user_role == 'ADMIN' %}/panel-admin/{% elif user_role == 'DOSEN' %}/absen-qr/dosen/{% elif user_role == 'WALI' %}/wali/{% else %}/dashboard/{% endif %}" class="flex items-center gap-2.5 px-1">
           <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[23px] w-[38px] object-contain" />
@@ -58,7 +58,7 @@
           {% if user_role == 'WALI' %}
           <a href="/wali/" class="flex items-center justify-between rounded-[11px] px-3 py-[8px] text-[12.5px] bg-black font-bold text-white">
             <span>Portal Orang Tua / Wali</span>
-            <span class="rounded-full bg-[#7523C0] px-2 py-0.5 text-[9px] uppercase">Read-Only</span>
+            <span class="rounded-full bg-[#7523C0] px-2 py-0.5 text-[9px] font-semibold">Hanya Baca</span>
           </a>
           {% elif user_role == 'DOSEN' %}
           <a href="/absen-qr/dosen/" class="flex items-center justify-between rounded-[11px] px-3 py-[8px] text-[12.5px] transition {% if '/absen-qr/dosen/' in p %}bg-black font-bold text-white{% else %}font-bold text-[#7523C0] bg-[#7523C0]/[0.08] hover:bg-[#7523C0]/[0.14]{% endif %}">
@@ -66,7 +66,7 @@
             <span class="rounded-full bg-[#7523C0] px-2 py-0.5 text-[9px] uppercase text-white">10 dtk</span>
           </a>
           <a href="/dosen/kelas/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if '/dosen/kelas/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Kelola Kelas &amp; Nilai</span></a>
-          <a href="/kelas/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if '/kelas/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Ruang Kelas &amp; Forum</span></a>
+          <a href="/kelas/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if p|slice:":7" == '/kelas/' %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Ruang Kelas &amp; Forum</span></a>
           <a href="/vault/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if '/vault/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Materi Kuliah</span></a>
           <a href="/obrolan/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if '/obrolan/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Grup Chat Kelas</span></a>
           <a href="/kampus-feed/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if '/kampus-feed/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Feed Kampus</span></a>
@@ -83,7 +83,7 @@
           <a href="/kampus-feed/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if '/kampus-feed/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Feed Kampus &amp; Beasiswa</span></a>
           <a href="/komunitas/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if '/komunitas/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Komunitas &amp; UKM</span></a>
           <a href="/admin/" target="_blank" class="flex items-center justify-between rounded-[11px] px-3 py-[7px] text-[12.5px] font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]">
-            <span>Django Admin ↗</span>
+            <span>Kelola Data Lanjutan ↗</span>
           </a>
           <a href="/archive/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if '/archive/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>Arsip Semester</span></a>
           <a href="/enterprise/" class="flex items-center gap-2.5 rounded-[11px] px-3 py-[7px] text-[12.5px] transition {% if '/enterprise/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/75 hover:bg-[#7523C0]/[0.08] hover:text-[#7523C0]{% endif %}"><span>OBE, MBKM, BKD &amp; Audit</span></a>
@@ -125,7 +125,7 @@
           </div>
           <div class="min-w-0">
             <p class="truncate text-[12px] font-bold text-black">{{ request.user.get_full_name|default:request.user.username }}</p>
-            <p class="truncate text-[10px] text-black/55">{% if user_role == 'ADMIN' %}Peran Admin{% elif user_role == 'DOSEN' %}Peran Dosen{% else %}Mahasiswa{% endif %}</p>
+            <p class="truncate text-[10px] text-black/55">{% if user_role == 'ADMIN' %}Peran Admin{% elif user_role == 'DOSEN' %}Peran Dosen{% elif user_role == 'WALI' %}Orang Tua / Wali{% else %}Mahasiswa{% endif %}</p>
           </div>
         </div>
         <form method="POST" action="/auth/logout/">
@@ -137,37 +137,42 @@
 
     <!-- Main Column -->
     <div class="flex flex-1 flex-col min-w-0">
-      <header class="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 border-b border-black/[0.08] bg-white/95 backdrop-blur px-4 lg:px-8">
-        <div class="flex items-center gap-3 min-w-0">
-          <a href="{% if user_role == 'ADMIN' %}/panel-admin/{% elif user_role == 'DOSEN' %}/absen-qr/dosen/{% else %}/dashboard/{% endif %}" class="lg:hidden flex items-center">
-            <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[22px] w-[36px] object-contain" />
+      <header class="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-2 sm:gap-3 border-b border-black/[0.08] bg-white/95 backdrop-blur px-3 sm:px-4 lg:px-8">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+          <button type="button" @click="mobileNavOpen = true"
+                  class="lg:hidden flex size-9 shrink-0 items-center justify-center rounded-full border border-black/[0.12] bg-white text-black hover:bg-[#F7F7F7]"
+                  aria-label="Buka Menu Navigasi" title="Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <a href="{% if user_role == 'ADMIN' %}/panel-admin/{% elif user_role == 'DOSEN' %}/absen-qr/dosen/{% elif user_role == 'WALI' %}/wali/{% else %}/dashboard/{% endif %}" class="lg:hidden flex shrink-0 items-center">
+            <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[20px] w-[32px] object-contain" />
           </a>
-          <h1 class="truncate text-[18px] md:text-[20px] font-extrabold text-black">{% block page_title %}Beranda Utama{% endblock %}</h1>
-          {% block page_badge %}{% endblock %}
+          <h1 class="truncate text-[15px] sm:text-[18px] lg:text-[20px] font-extrabold text-black min-w-0">{% block page_title %}Beranda Utama{% endblock %}</h1>
+          <div class="hidden xl:flex shrink-0 whitespace-nowrap">{% block page_badge %}{% endblock %}</div>
         </div>
 
-        <div class="flex items-center gap-2.5">
-          {% if user_role != 'DOSEN' %}
+        <div class="flex items-center gap-2 shrink-0">
+          {% if user_role != 'DOSEN' and user_role != 'WALI' %}
           <button type="button" @click="cmdOpen = true; $nextTick(() => $refs.cmdInput && $refs.cmdInput.focus())"
-                  class="flex items-center justify-between gap-3 rounded-full bg-black/[0.04] border border-black/[0.09] h-[40px] px-3.5 md:w-[280px] text-left hover:border-[#7523C0]/40 transition">
-            <span class="hidden sm:inline truncate text-[12px] text-black/50">Cari jadwal, tugas, atau materi...</span>
-            <span class="rounded-full bg-black/[0.06] px-2 py-0.5 text-[10px] font-semibold text-black shrink-0">Cari Cepat</span>
+                  class="flex items-center justify-between gap-2 rounded-full bg-black/[0.04] border border-black/[0.09] h-[38px] px-3 md:w-[220px] xl:w-[260px] text-left hover:border-[#7523C0]/40 transition shrink-0">
+            <span class="hidden md:inline truncate text-[12px] text-black/50">Cari jadwal, tugas, materi...</span>
+            <span class="rounded-full bg-black/[0.06] px-2 py-0.5 text-[10px] font-semibold text-black whitespace-nowrap shrink-0">Cari</span>
           </button>
 
           {% if user_role == 'MAHASISWA' %}
-          <button type="button" @click="quickOpen = true" class="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-semibold text-white hover:bg-[#611CA3]">
+          <button type="button" @click="quickOpen = true" class="hidden sm:inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-full bg-[#7523C0] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#611CA3]">
             + Catat Cepat
           </button>
           {% endif %}
           {% endif %}
 
           <button type="button" onclick="document.documentElement.classList.toggle('lectryx-dark'); localStorage.setItem('lectryx_dark', document.documentElement.classList.contains('lectryx-dark') ? '1' : '0')"
-                  class="flex size-10 items-center justify-center rounded-full border border-black/[0.1] bg-white hover:bg-[#F7F7F7]" aria-label="Mode Gelap" title="Mode Gelap">
+                  class="flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full border border-black/[0.1] bg-white hover:bg-[#F7F7F7]" aria-label="Mode Gelap" title="Mode Gelap">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
           </button>
 
-          {% if user_role != 'DOSEN' %}
-          <a href="/notifications/" class="relative flex size-10 items-center justify-center rounded-full border border-[#7523C0]/[0.16] bg-[#7523C0]/[0.08]" aria-label="Notifikasi">
+          {% if user_role != 'DOSEN' and user_role != 'WALI' %}
+          <a href="/notifications/" class="relative flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full border border-[#7523C0]/[0.16] bg-[#7523C0]/[0.08]" aria-label="Notifikasi">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7523C0" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             {% if unread_notifications > 0 %}
               <span class="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-black text-[9px] font-bold text-white">{{ unread_notifications }}</span>
@@ -193,18 +198,102 @@
     </div>
   </div>
 
+  <!-- Mobile Slide-Over Navigation Drawer (Semua Role + Logout) -->
+  <div x-show="mobileNavOpen" x-transition.opacity style="display: none;" class="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex" @click.self="mobileNavOpen = false">
+    <div class="w-[286px] max-w-[85vw] h-full bg-white border-r border-black/[0.1] p-4 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-black/[0.08]">
+          <div class="flex items-center gap-2">
+            <img src="/static/icons/lectryx-logo-purple.png" alt="Lectryx" class="h-[22px] w-[36px] object-contain" />
+            <span class="text-[18px] font-extrabold text-black">Menu Lectryx</span>
+          </div>
+          <button type="button" @click="mobileNavOpen = false" class="flex size-8 items-center justify-center rounded-full bg-black/[0.06] text-black text-[13px] font-bold" aria-label="Tutup Menu">✕</button>
+        </div>
+
+        <nav class="space-y-1" aria-label="Navigasi Drawer Mobile">
+          {% with p=request.path %}
+          {% if user_role == 'WALI' %}
+            <a href="/wali/" class="block rounded-[11px] px-3 py-2 text-[13px] font-bold bg-black text-white">Portal Orang Tua / Wali</a>
+          {% elif user_role == 'DOSEN' %}
+            <a href="/absen-qr/dosen/" class="block rounded-[11px] px-3 py-2 text-[13px] font-bold {% if '/absen-qr/dosen/' in p %}bg-black text-white{% else %}text-[#7523C0] bg-[#7523C0]/[0.08]{% endif %}">Tampilkan QR Absen (10 dtk)</a>
+            <a href="/dosen/kelas/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/dosen/kelas/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Kelola Kelas &amp; Nilai</a>
+            <a href="/kelas/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if p|slice:":7" == '/kelas/' %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Ruang Kelas &amp; Forum</a>
+            <a href="/vault/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/vault/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Materi Kuliah</a>
+            <a href="/obrolan/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/obrolan/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Grup Chat Kelas</a>
+            <a href="/kampus-feed/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/kampus-feed/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Feed Kampus</a>
+            <a href="/enterprise/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/enterprise/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">OBE, Library &amp; BKD</a>
+            <a href="/keamanan/2fa/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/keamanan/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Keamanan 2FA</a>
+          {% elif user_role == 'ADMIN' %}
+            <a href="/panel-admin/" class="block rounded-[11px] px-3 py-2 text-[13px] font-bold {% if '/panel-admin/' in p %}bg-black text-white{% else %}text-[#7523C0] bg-[#7523C0]/[0.08]{% endif %}">Panel Admin</a>
+            <a href="/dosen/kelas/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/dosen/kelas/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Kelola RPS, CBT &amp; Nilai</a>
+            <a href="/kampus-feed/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/kampus-feed/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Feed Kampus &amp; Beasiswa</a>
+            <a href="/komunitas/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/komunitas/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Komunitas &amp; UKM</a>
+            <a href="/admin/" target="_blank" class="block rounded-[11px] px-3 py-2 text-[13px] font-medium text-black/80">Kelola Data Lanjutan ↗</a>
+            <a href="/archive/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/archive/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Arsip Semester</a>
+            <a href="/enterprise/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/enterprise/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">OBE, MBKM, BKD &amp; Audit</a>
+            <a href="/keamanan/2fa/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/keamanan/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Keamanan 2FA</a>
+          {% else %}
+            <a href="/dashboard/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if p == '/dashboard/' %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Beranda</a>
+            <a href="/absen-qr/scan/" class="block rounded-[11px] px-3 py-2 text-[13px] font-bold {% if '/absen-qr/scan/' in p %}bg-[#7523C0] text-white{% else %}text-[#7523C0] bg-[#7523C0]/[0.08]{% endif %}">Scan QR Absen (10 dtk)</a>
+            <a href="/siakad/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/siakad/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">SIAKAD (KRS/KHS/UKT)</a>
+            <a href="/cbt/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/cbt/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Kuis &amp; Ujian CBT</a>
+            <a href="/kampus-feed/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/kampus-feed/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Feed Kampus &amp; Beasiswa</a>
+            <a href="/komunitas/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/komunitas/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Komunitas &amp; UKM</a>
+            <a href="/akademik/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/akademik/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Layanan Akademik</a>
+            <a href="/kelas/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if p|slice:":7" == '/kelas/' %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Ruang Kelas</a>
+            <a href="/campus/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/campus/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Jadwal &amp; Absen</a>
+            <a href="/kalender/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/kalender/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Kalender Kuliah</a>
+            <a href="/radar/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/radar/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Daftar Tugas</a>
+            <a href="/vault/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/vault/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Folder Materi</a>
+            <a href="/teams/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/teams/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Kerja Kelompok</a>
+            <a href="/obrolan/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/obrolan/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Obrolan &amp; Grup Kelas</a>
+            <a href="/exam-prep/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/exam-prep/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Persiapan Ujian</a>
+            <a href="/bantuan/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/bantuan/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Pusat Bantuan</a>
+            <a href="/enterprise/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/enterprise/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">OBE, MBKM, SKPI &amp; Library</a>
+            <a href="/keamanan/2fa/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/keamanan/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Keamanan 2FA</a>
+            <a href="/archive/" class="block rounded-[11px] px-3 py-2 text-[13px] {% if '/archive/' in p %}bg-[#7523C0] font-bold text-white{% else %}font-medium text-black/80{% endif %}">Arsip Semester</a>
+          {% endif %}
+          {% endwith %}
+        </nav>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-black/[0.08] space-y-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[#7523C0] text-[12px] font-bold text-white">{{ user_initials }}</div>
+          <div class="min-w-0">
+            <p class="truncate text-[12px] font-bold text-black">{{ request.user.get_full_name|default:request.user.username }}</p>
+            <p class="truncate text-[10px] text-black/55">{% if user_role == 'ADMIN' %}Peran Admin{% elif user_role == 'DOSEN' %}Peran Dosen{% elif user_role == 'WALI' %}Orang Tua / Wali{% else %}Mahasiswa{% endif %}</p>
+          </div>
+        </div>
+        <form method="POST" action="/auth/logout/">
+          {% csrf_token %}
+          <button type="submit" class="w-full rounded-full bg-black py-2 text-[12px] font-bold text-white">Keluar dari Akun</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Mobile Bottom Navigation Bar -->
   <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 h-[68px] bg-white border-t border-black/[0.09] px-3 flex items-center justify-around shadow-card" aria-label="Navigasi Mobile">
-    {% if user_role == 'DOSEN' %}
-      <a href="/absen-qr/dosen/" class="py-2 px-4 rounded-full bg-black text-white text-[12px] font-bold">QR Absen 10 Detik</a>
+    {% if user_role == 'WALI' %}
+      <a href="/wali/" class="py-2 px-4 rounded-full bg-[#7523C0] text-white text-[12px] font-bold whitespace-nowrap">Portal Wali</a>
+      <button type="button" @click="mobileNavOpen = true" class="py-2 px-3 text-[12px] font-semibold text-black/75">Menu</button>
       <form method="POST" action="/auth/logout/">
         {% csrf_token %}
         <button type="submit" class="py-2 px-4 rounded-full border border-black/[0.15] text-[12px] font-semibold text-black">Keluar</button>
       </form>
+    {% elif user_role == 'DOSEN' %}
+      <a href="/absen-qr/dosen/" class="py-2 px-3.5 rounded-full bg-black text-white text-[11.5px] font-bold whitespace-nowrap">QR 10 dtk</a>
+      <a href="/dosen/kelas/" class="py-2 px-2 text-[11px] font-semibold {% if '/dosen/kelas/' in request.path %}text-[#7523C0]{% else %}text-black/60{% endif %}">Kelas</a>
+      <button type="button" @click="mobileNavOpen = true" class="py-2 px-2 text-[11px] font-semibold text-black/75">Menu</button>
+      <form method="POST" action="/auth/logout/">
+        {% csrf_token %}
+        <button type="submit" class="py-2 px-3 rounded-full border border-black/[0.15] text-[11px] font-semibold text-black">Keluar</button>
+      </form>
     {% elif user_role == 'ADMIN' %}
-      <a href="/panel-admin/" class="py-2 px-2 text-[11px] font-semibold {% if '/panel-admin/' in request.path %}text-[#7523C0]{% else %}text-black/55{% endif %}">Panel Admin</a>
-      <a href="/panel-admin/#kelola-kelas" class="py-2 px-2 text-[11px] font-semibold text-black/75">Kelola Kelas</a>
-      <a href="/admin/" target="_blank" class="py-2 px-2 text-[11px] font-semibold text-black/75">Django Admin</a>
+      <a href="/panel-admin/" class="py-2 px-2 text-[11px] font-semibold {% if '/panel-admin/' in request.path %}text-[#7523C0]{% else %}text-black/55{% endif %}">Admin</a>
+      <a href="/dosen/kelas/" class="py-2 px-2 text-[11px] font-semibold text-black/75">Kelas</a>
+      <button type="button" @click="mobileNavOpen = true" class="py-2 px-2 text-[11px] font-bold text-[#7523C0]">Menu</button>
       <form method="POST" action="/auth/logout/">
         {% csrf_token %}
         <button type="submit" class="py-2 px-2 text-[11px] font-semibold text-black/60">Keluar</button>
@@ -213,8 +302,8 @@
       <a href="/dashboard/" class="py-2 px-2 text-[11px] font-semibold {% if request.path == '/dashboard/' %}text-[#7523C0]{% else %}text-black/55{% endif %}">Beranda</a>
       <a href="/campus/" class="py-2 px-2 text-[11px] font-semibold {% if '/campus/' in request.path %}text-[#7523C0]{% else %}text-black/55{% endif %}">Jadwal</a>
       <a href="/absen-qr/scan/" class="-mt-8 flex size-14 items-center justify-center rounded-full bg-[#7523C0] text-white text-[11px] font-extrabold shadow-brand" aria-label="Scan QR Absen">QR</a>
-      <a href="/vault/" class="py-2 px-2 text-[11px] font-semibold {% if '/vault/' in request.path %}text-[#7523C0]{% else %}text-black/55{% endif %}">Materi</a>
-      <a href="/teams/" class="py-2 px-2 text-[11px] font-semibold {% if '/teams/' in request.path %}text-[#7523C0]{% else %}text-black/55{% endif %}">Kelompok</a>
+      <a href="/siakad/" class="py-2 px-2 text-[11px] font-semibold {% if '/siakad/' in request.path %}text-[#7523C0]{% else %}text-black/55{% endif %}">SIAKAD</a>
+      <button type="button" @click="mobileNavOpen = true" class="py-2 px-2 text-[11px] font-bold text-black/75">Menu</button>
     {% endif %}
   </nav>
 
@@ -228,7 +317,7 @@
         <button type="button" @click="cmdOpen = false" class="rounded-full px-2.5 py-1 text-[11px] font-semibold text-black/60 hover:bg-[#F7F7F7]">Tutup</button>
       </div>
       <div id="cmd-results" class="max-h-[380px] overflow-y-auto p-4 text-[13px] text-black/60">
-        Ketik kata kunci (mis. <strong>ORM</strong>, <strong>Manajemen Proyek</strong>, atau <strong>#UTS</strong>) untuk pencarian instan.
+        Ketik kata kunci (mis. <strong>Statistika</strong>, <strong>Manajemen Proyek</strong>, atau <strong>#UTS</strong>) untuk mencari.
       </div>
     </div>
   </div>

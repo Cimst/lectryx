@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}SIAKAD & Administrasi — Lectryx{% endblock %}
 {% block page_title %}SIAKAD &amp; Administrasi Kampus{% endblock %}
-{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">KRS • KHS • UKT • KTM • Skripsi</span>{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">KRS, KHS, UKT, KTM &amp; Skripsi</span>{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
@@ -20,7 +20,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-[18px] font-extrabold text-black">Kartu Rencana Studi (KRS) — {{ semester.name|default:"-" }}</h2>
-        <p class="text-[12.5px] text-black/60">Pilih mata kuliah, sistem otomatis mengecek bentrok jadwal &amp; batas maksimal {{ krs_plan.max_credits|default:24 }} SKS.</p>
+        <p class="text-[12.5px] text-black/60">Pilih mata kuliah, jadwal yang bentrok dan batas {{ krs_plan.max_credits|default:24 }} SKS akan langsung dicek.</p>
       </div>
       {% if krs_plan %}
         <span class="rounded-full px-3.5 py-1.5 text-[11px] font-bold {% if krs_plan.status == 'DISETUJUI' %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">
@@ -32,7 +32,7 @@
     {% if krs_conflicts %}
       <div class="rounded-[14px] bg-black p-4 text-white text-[12.5px] space-y-1">
         <p class="font-extrabold">Peringatan Bentrok Jadwal Terdeteksi:</p>
-        {% for cf in krs_conflicts %}<p>• {{ cf }}</p>{% endfor %}
+        {% for cf in krs_conflicts %}<p>- {{ cf }}</p>{% endfor %}
       </div>
     {% endif %}
 
@@ -54,7 +54,7 @@
                      class="size-4 accent-[#7523C0]" />
               <div>
                 <p class="text-[13.5px] font-bold text-black">{{ c.code }} — {{ c.name }}</p>
-                <p class="text-[11.5px] text-black/60">{{ c.schedule_day }}, {{ c.time_range }} • {{ c.room }} • {{ c.lecturer.get_full_name|default:c.lecturer_name }}</p>
+                <p class="text-[11.5px] text-black/60">{{ c.schedule_day }}, {{ c.time_range }}, {{ c.room }}, {{ c.lecturer.get_full_name|default:c.lecturer_name }}</p>
               </div>
             </div>
             <span class="rounded-full bg-[#7523C0]/[0.10] px-3 py-1 text-[11px] font-bold text-[#7523C0]">{{ c.credits }} SKS</span>
@@ -118,24 +118,24 @@
       <div class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-[16px] font-extrabold text-black">KHS — {{ b.semester.name }}</h3>
-          <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11.5px] font-bold text-[#7523C0]">IPS: {{ b.ips|floatformat:2 }} • {{ b.sks }} SKS</span>
+          <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11.5px] font-bold text-[#7523C0]">IPS: {{ b.ips|floatformat:2 }}, {{ b.sks }} SKS</span>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-[12.5px]">
+        <div class="overflow-x-auto -mx-2 px-2">
+          <table class="w-full min-w-[540px] text-left text-[12.5px]">
             <thead class="border-b border-black/[0.08] text-black/55">
-              <tr><th class="py-2">Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Tugas</th><th>UTS</th><th>UAS</th><th>Akhir</th><th>Huruf</th></tr>
+              <tr><th class="py-2 pr-3 whitespace-nowrap">Kode</th><th class="pr-3">Mata Kuliah</th><th class="px-2">SKS</th><th class="px-2">Tugas</th><th class="px-2">UTS</th><th class="px-2">UAS</th><th class="px-2">Akhir</th><th class="pl-2 whitespace-nowrap">Huruf</th></tr>
             </thead>
             <tbody class="divide-y divide-black/[0.06]">
               {% for g in b.grades %}
                 <tr>
-                  <td class="py-2.5 font-bold">{{ g.course.code }}</td>
-                  <td class="font-semibold">{{ g.course.name }}</td>
-                  <td>{{ g.course.credits }}</td>
-                  <td>{{ g.tugas_score|floatformat:0 }}</td>
-                  <td>{{ g.uts_score|floatformat:0 }}</td>
-                  <td>{{ g.uas_score|floatformat:0 }}</td>
-                  <td class="font-bold">{{ g.final_score|floatformat:1 }}</td>
-                  <td><span class="rounded-full bg-black px-2.5 py-0.5 text-[11px] font-bold text-white">{{ g.letter_grade }}</span></td>
+                  <td class="py-2.5 pr-3 font-bold whitespace-nowrap">{{ g.course.code }}</td>
+                  <td class="pr-3 font-semibold">{{ g.course.name }}</td>
+                  <td class="px-2">{{ g.course.credits }}</td>
+                  <td class="px-2">{{ g.tugas_score|floatformat:0 }}</td>
+                  <td class="px-2">{{ g.uts_score|floatformat:0 }}</td>
+                  <td class="px-2">{{ g.uas_score|floatformat:0 }}</td>
+                  <td class="px-2 font-bold">{{ g.final_score|floatformat:1 }}</td>
+                  <td class="pl-2 whitespace-nowrap"><span class="rounded-full bg-black px-2.5 py-0.5 text-[11px] font-bold text-white">{{ g.letter_grade }}</span></td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -166,7 +166,7 @@
               <span class="rounded-full px-3 py-0.5 text-[10.5px] font-bold {% if bill.status == 'LUNAS' %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">{{ bill.get_status_display }}</span>
             </div>
             <p class="text-[13px] font-bold text-[#7523C0]">Rp {{ bill.amount }}</p>
-            <p class="text-[11.5px] text-black/60">Virtual Account: <code class="font-bold text-black">{{ bill.virtual_account }}</code> • Jatuh Tempo: {{ bill.due_date|date:"d M Y" }}</p>
+            <p class="text-[11.5px] text-black/60">Virtual Account: <code class="font-bold text-black">{{ bill.virtual_account }}</code>, Jatuh Tempo: {{ bill.due_date|date:"d M Y" }}</p>
           </div>
           {% if bill.status != 'LUNAS' and user_role == 'MAHASISWA' %}
             <div class="flex flex-wrap items-center gap-2">
@@ -225,7 +225,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-[17px] font-extrabold text-black">Kartu Ujian (UTS / UAS)</h2>
-          <p class="text-[12px] text-black/60">Syarat otomatis: Kehadiran ≥ 75% per mata kuliah &amp; status UKT Lunas.</p>
+          <p class="text-[12px] text-black/60">Syarat ujian: Kehadiran minimal 75% per mata kuliah dan UKT sudah lunas.</p>
         </div>
         <span class="rounded-full px-3 py-1 text-[11px] font-bold {% if has_unpaid_bill %}bg-black text-white{% else %}bg-[#7523C0]/[0.12] text-[#7523C0]{% endif %}">
           UKT: {% if has_unpaid_bill %}Belum Lunas{% else %}Lunas ✓{% endif %}
@@ -236,7 +236,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-[#F7F7F7] px-4 py-3 text-[12.5px]">
             <div>
               <p class="font-bold text-black">{{ row.course.code }} — {{ row.course.name }}</p>
-              <p class="text-[11px] text-black/60">{{ row.course.schedule_day }}, {{ row.course.time_range }} • Kehadiran: {{ row.summary.ratio }}%</p>
+              <p class="text-[11px] text-black/60">{{ row.course.schedule_day }}, {{ row.course.time_range }}, Kehadiran: {{ row.summary.ratio }}%</p>
             </div>
             <span class="rounded-full px-3 py-1 text-[11px] font-bold {% if row.eligible %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">
               {% if row.eligible %}LAYAK UJIAN ✓{% else %}BELUM LAYAK{% endif %}

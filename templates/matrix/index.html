@@ -4,7 +4,7 @@
 {% block content %}
 <div class="space-y-5" x-data="{ createModal: false }">
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <p class="text-[13px] text-black/60">Bagi tugas kelompok bersama teman satu tim. Sub-tugas yang diberikan otomatis masuk ke Daftar Tugas anggota.</p>
+    <p class="text-[13px] text-black/60">Bagi tugas kelompok bersama teman satu tim. Bagian yang dibagikan langsung masuk ke Daftar Tugas anggota.</p>
     <button type="button" @click="createModal = true" class="rounded-full bg-[#7523C0] px-5 py-2 text-[12px] font-semibold text-white">+ Buat Ruang Kelompok</button>
   </div>
   <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -16,7 +16,7 @@
         </div>
         <h2 class="text-[17px] font-extrabold text-black">{{ team.name }}</h2>
         <div class="h-2 w-full rounded-full bg-black/[0.08] overflow-hidden"><div style="width: {{ team.progress_pct }}%" class="h-full rounded-full bg-[#7523C0]"></div></div>
-        <p class="text-[11px] text-black/55">{{ team.members.count }} Anggota • {{ team.done_count }}/{{ team.subtasks.count }} Sub-tugas Selesai</p>
+        <p class="text-[11px] text-black/55">{{ team.members.count }} Anggota, {{ team.done_count }}/{{ team.subtasks.count }} Sub-tugas Selesai</p>
       </a>
     {% empty %}
       <div class="md:col-span-3 rounded-[18px] bg-[#F7F7F7] p-8 text-center text-[13px] text-black/55">Belum ada ruang kerja kelompok.</div>

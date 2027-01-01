@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Kelola Kelas Dosen — Lectryx{% endblock %}
 {% block page_title %}Portal Kelola Kelas Dosen{% endblock %}
-{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">RPS/BAP • Tugas • CBT • Nilai KHS</span>{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">RPS/BAP, Tugas, CBT &amp; Nilai</span>{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
@@ -26,7 +26,7 @@
   <!-- 1. RPS, Tautan Video Conference & Berita Acara Perkuliahan (BAP) -->
   <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-4">
     <div>
-      <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold text-[#7523C0]">SESI 1–16 • RPS &amp; BAP</span>
+      <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold text-[#7523C0]">Sesi 1-16 - RPS &amp; BAP</span>
       <h2 class="mt-1.5 text-[18px] font-extrabold text-black">RPS, Video Conference &amp; Berita Acara Perkuliahan</h2>
     </div>
 
@@ -40,7 +40,7 @@
       </div>
       <div class="sm:col-span-2">
         <label class="block text-[11px] font-bold mb-1">Topik RPS *</label>
-        <input type="text" name="topic" required placeholder="Contoh: Arsitektur MTV & Django ORM" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
+        <input type="text" name="topic" required placeholder="Contoh: Analisis Metode Penelitian" class="w-full rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
       </div>
       <div>
         <label class="block text-[11px] font-bold mb-1">Link Kelas Live (Zoom/Meet)</label>
@@ -95,7 +95,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-[14.5px] font-extrabold text-black">{{ asg.title }}</p>
-              <p class="text-[11.5px] text-black/60">Tenggat: {{ asg.due_date|date:"d M Y H:i" }} • {{ asg.submissions.count }} jawaban masuk</p>
+              <p class="text-[11.5px] text-black/60">Tenggat: {{ asg.due_date|date:"d M Y H:i" }}, {{ asg.submissions.count }} jawaban masuk</p>
             </div>
             <a href="/dosen/tugas/{{ asg.id }}/plagiarism/" class="rounded-full border border-[#7523C0]/30 bg-[#7523C0]/[0.08] px-3.5 py-1 text-[11px] font-bold text-[#7523C0] hover:bg-[#7523C0] hover:text-white transition">Cek Kemiripan / Plagiarisme</a>
           </div>
@@ -135,7 +135,7 @@
       <input type="number" name="duration_minutes" min="5" max="180" value="20" placeholder="Durasi (menit)" class="rounded-[10px] border border-black/[0.14] bg-white px-3 py-2 text-[12.5px]" />
       <button type="submit" class="rounded-full bg-[#7523C0] px-4 py-2 text-[12px] font-bold text-white">+ Buat Kuis CBT</button>
       <label class="sm:col-span-4 inline-flex items-center gap-2 text-[12px] font-semibold text-black/75">
-        <input type="checkbox" name="shuffle_questions" checked class="accent-[#7523C0]" /> Acak urutan soal otomatis per mahasiswa
+        <input type="checkbox" name="shuffle_questions" checked class="accent-[#7523C0]" /> Acak urutan soal untuk tiap mahasiswa
       </label>
     </form>
 
@@ -145,7 +145,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-[14.5px] font-extrabold text-black">{{ qz.title }}</p>
-              <p class="text-[11.5px] text-black/60">{{ qz.duration_minutes }} menit • {{ qz.questions.count }} soal • {{ qz.attempts.count }} pengerjaan</p>
+              <p class="text-[11.5px] text-black/60">{{ qz.duration_minutes }} menit, {{ qz.questions.count }} soal, {{ qz.attempts.count }} pengerjaan</p>
             </div>
           </div>
 
@@ -187,7 +187,7 @@
                 <div class="rounded-[10px] bg-[#7523C0]/[0.07] px-3 py-2 text-[11.5px] flex flex-wrap items-center justify-between gap-2">
                   <span class="font-bold text-[#7523C0]">
                     {{ att.student.get_full_name|default:att.student.username }}: {{ att.score|floatformat:0 }}/{{ att.max_score|floatformat:0 }}
-                    {% if att.tab_switch_count > 0 %}• ⚠️ Pindah Tab {{ att.tab_switch_count }}x{% endif %}
+                    {% if att.tab_switch_count > 0 %}, ⚠️ Pindah Tab {{ att.tab_switch_count }}x{% endif %}
                   </span>
                   {% if not att.is_graded %}
                     <form method="POST" action="/dosen/cbt/attempt/{{ att.id }}/grade-essay/" class="flex flex-wrap items-center gap-1.5">
@@ -215,7 +215,7 @@
   <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-4">
     <div>
       <h2 class="text-[18px] font-extrabold text-black">Input Nilai KHS Mahasiswa ({{ active_course.code }})</h2>
-      <p class="text-[12px] text-black/60">Bobot otomatis: Tugas 25% + UTS 30% + UAS 35% + Kehadiran 10% → otomatis masuk ke KHS &amp; IPK Mahasiswa.</p>
+      <p class="text-[12px] text-black/60">Bobot nilai: Tugas 25% + UTS 30% + UAS 35% + Kehadiran 10%, langsung masuk ke KHS &amp; IPK.</p>
     </div>
     <div class="space-y-2.5">
       {% for row in student_grade_rows %}
@@ -224,7 +224,7 @@
           <input type="hidden" name="student_id" value="{{ row.student.id }}" />
           <div class="sm:col-span-2">
             <p class="font-bold text-black">{{ row.student.get_full_name|default:row.student.username }}</p>
-            <p class="text-[10.5px] text-black/55">Absen: {{ row.att.ratio }}%{% if row.grade %} • Akhir: <strong>{{ row.grade.final_score }} ({{ row.grade.letter_grade }})</strong>{% endif %}</p>
+            <p class="text-[10.5px] text-black/55">Absen: {{ row.att.ratio }}%{% if row.grade %}, Akhir: <strong>{{ row.grade.final_score }} ({{ row.grade.letter_grade }})</strong>{% endif %}</p>
           </div>
           <input type="number" name="tugas_score" step="0.5" min="0" max="100" value="{{ row.grade.tugas_score|default:80 }}" placeholder="Tugas" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />
           <input type="number" name="uts_score" step="0.5" min="0" max="100" value="{{ row.grade.uts_score|default:80 }}" placeholder="UTS" class="rounded-[8px] border border-black/[0.14] bg-white px-2.5 py-1.5" />

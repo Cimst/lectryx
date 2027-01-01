@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Akademik Plus (OBE, MBKM, SKPI, E-Library) — Lectryx{% endblock %}
 {% block page_title %}Akademik Plus &amp; Enterprise{% endblock %}
-{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">OBE • MBKM • SKPI • E-Library • BKD • Audit</span>{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">OBE, MBKM, SKPI, Perpustakaan &amp; BKD</span>{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
@@ -23,7 +23,7 @@
   <section class="rounded-[22px] border border-black/[0.09] bg-white p-6 space-y-5">
     <div>
       <h2 class="text-[18px] font-extrabold text-black">Pemetaan OBE — Capaian Pembelajaran Lulusan (CPL &amp; CPMK)</h2>
-      <p class="text-[12.5px] text-black/60">Pencapaian CPL dihitung otomatis dari nilai mata kuliah yang dipetakan untuk kebutuhan akreditasi prodi.</p>
+      <p class="text-[12.5px] text-black/60">Pencapaian CPL dihitung langsung dari nilai mata kuliah yang sudah dipetakan.</p>
     </div>
     {% if user_role == 'ADMIN' or user_role == 'DOSEN' %}
       <form method="POST" action="/enterprise/obe/save/" class="grid gap-2.5 sm:grid-cols-4 rounded-[16px] bg-[#F7F7F7] p-4 text-[12px]">
@@ -51,7 +51,7 @@
           <p class="text-[13px] font-semibold text-black">{{ card.cpl.description }}</p>
           <div class="flex flex-wrap gap-1.5 pt-1">
             {% for m in card.cpmks %}
-              <span class="rounded-full bg-[#F7F7F7] border border-black/[0.08] px-2.5 py-0.5 text-[10.5px] font-semibold">{{ m.course.code }} • {{ m.code }}</span>
+              <span class="rounded-full bg-[#F7F7F7] border border-black/[0.08] px-2.5 py-0.5 text-[10.5px] font-semibold">{{ m.course.code }}, {{ m.code }}</span>
             {% endfor %}
           </div>
         </div>
@@ -90,7 +90,7 @@
         <div class="rounded-[14px] bg-[#F7F7F7] p-4 flex flex-wrap items-center justify-between gap-3 text-[12.5px]">
           <div>
             <p class="font-extrabold text-black">{{ m.title }} ({{ m.converted_credits }} SKS)</p>
-            <p class="text-[11.5px] text-black/60">{{ m.student.get_full_name|default:m.student.username }} • {{ m.get_program_type_display }} • Mitra: {{ m.partner_org }}{% if m.target_course %} → {{ m.target_course.code }}{% endif %}</p>
+            <p class="text-[11.5px] text-black/60">{{ m.student.get_full_name|default:m.student.username }}, {{ m.get_program_type_display }}, Mitra: {{ m.partner_org }}{% if m.target_course %} → {{ m.target_course.code }}{% endif %}</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="rounded-full px-3 py-1 text-[11px] font-bold {% if m.status == 'DISETUJUI' %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">{{ m.get_status_display }}{% if m.converted_score %} ({{ m.converted_score|floatformat:0 }}){% endif %}</span>
@@ -143,7 +143,7 @@
         <div class="rounded-[14px] bg-[#F7F7F7] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
           <div>
             <p class="font-bold text-black">{{ a.title }} <span class="text-[#7523C0]">(+{{ a.points }} poin)</span></p>
-            <p class="text-[11px] text-black/60">{{ a.student.get_full_name|default:a.student.username }} • {{ a.get_category_display }}{% if a.organizer %} • {{ a.organizer }}{% endif %}</p>
+            <p class="text-[11px] text-black/60">{{ a.student.get_full_name|default:a.student.username }}, {{ a.get_category_display }}{% if a.organizer %}, {{ a.organizer }}{% endif %}</p>
           </div>
           <div class="flex items-center gap-2">
             <span class="rounded-full px-3 py-0.5 text-[10.5px] font-bold {% if a.status == 'TERVERIFIKASI' %}bg-[#7523C0] text-white{% else %}bg-black text-white{% endif %}">{{ a.get_status_display }}</span>
@@ -189,9 +189,9 @@
       {% for b in books %}
         <div class="rounded-[16px] border border-black/[0.08] p-4 flex flex-col justify-between gap-3">
           <div>
-            <span class="rounded-full bg-[#7523C0]/[0.12] px-2.5 py-0.5 text-[10px] font-bold text-[#7523C0]">{{ b.category }} • ISBN {{ b.isbn }}</span>
+            <span class="rounded-full bg-[#7523C0]/[0.12] px-2.5 py-0.5 text-[10px] font-bold text-[#7523C0]">{{ b.category }}, ISBN {{ b.isbn }}</span>
             <p class="mt-1 text-[14.5px] font-extrabold text-black">{{ b.title }}</p>
-            <p class="text-[12px] text-black/60">{{ b.author }} • Tersedia: <strong>{{ b.available_copies }}/{{ b.total_copies }}</strong></p>
+            <p class="text-[12px] text-black/60">{{ b.author }}, Tersedia: <strong>{{ b.available_copies }}/{{ b.total_copies }}</strong></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             {% if b.ebook_url %}<a href="{{ b.ebook_url }}" target="_blank" rel="noopener noreferrer" class="rounded-full border border-black/[0.15] px-3 py-1 text-[11px] font-bold text-black">Baca E-Book ↗</a>{% endif %}
@@ -211,7 +211,7 @@
         <p class="text-[13.5px] font-extrabold text-black">Riwayat Peminjaman Saya</p>
         {% for ln in my_loans %}
           <div class="rounded-[12px] bg-[#F7F7F7] px-4 py-2.5 flex items-center justify-between text-[12px]">
-            <div><p class="font-bold">{{ ln.book.title }}</p><p class="text-[11px] text-black/55">Tenggat: {{ ln.due_date|date:"d M Y" }} • {{ ln.get_status_display }}</p></div>
+            <div><p class="font-bold">{{ ln.book.title }}</p><p class="text-[11px] text-black/55">Tenggat: {{ ln.due_date|date:"d M Y" }}, {{ ln.get_status_display }}</p></div>
             {% if ln.status == 'DIPINJAM' %}
               <form method="POST" action="/enterprise/library/loan/{{ ln.id }}/return/">
                 {% csrf_token %}<button type="submit" class="rounded-full bg-black px-3.5 py-1 text-[11px] font-bold text-white">Kembalikan</button>
@@ -257,7 +257,7 @@
             <span class="font-bold text-black ml-1.5">{{ lg.target_repr }}</span>
             {% if lg.detail %}<p class="text-[11px] text-black/60 mt-0.5">{{ lg.detail }}</p>{% endif %}
           </div>
-          <span class="text-[11px] text-black/55">{{ lg.actor.username|default:"sistem" }} • {{ lg.created_at|date:"d M Y H:i" }}</span>
+          <span class="text-[11px] text-black/55">{{ lg.actor.username|default:"sistem" }}, {{ lg.created_at|date:"d M Y H:i" }}</span>
         </div>
       {% empty %}
         <p class="text-[13px] text-black/50">Belum ada catatan audit sistem.</p>

@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Ruang Kelas — Lectryx{% endblock %}
 {% block page_title %}Ruang Kelas{% endblock %}
-{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">RPS/BAP • Tugas • CBT • Forum • Polling</span>{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">RPS/BAP, Tugas, CBT, Forum &amp; Polling</span>{% endblock %}
 
 {% block content %}
 <div class="grid gap-5 lg:grid-cols-12">
   <aside class="lg:col-span-4 space-y-2">
     {% for c in courses %}
       <a href="/kelas/{{ c.id }}/" class="block rounded-[16px] border p-4 {% if selected_course and selected_course.id == c.id %}bg-[#7523C0] text-white border-[#7523C0]{% else %}bg-white text-black border-black/[0.09]{% endif %}">
-        <p class="text-[11px] font-bold opacity-80">{{ c.code }} • {{ c.schedule_day }}</p>
+        <p class="text-[11px] font-bold opacity-80">{{ c.code }}, {{ c.schedule_day }}</p>
         <p class="mt-1 text-[15px] font-extrabold">{{ c.name }}</p>
         <p class="text-[11.5px] opacity-80">{{ c.lecturer.get_full_name|default:c.lecturer_name }}</p>
       </a>
@@ -20,7 +20,7 @@
       <div class="rounded-[20px] bg-black p-6 text-white flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-[22px] font-extrabold">{{ selected_course.name }}</h2>
-          <p class="text-[13px] text-white/80">{{ selected_course.lecturer.get_full_name|default:selected_course.lecturer_name }} • {{ selected_course.room }} • {{ selected_course.schedule_day }} {{ selected_course.time_range }}</p>
+          <p class="text-[13px] text-white/80">{{ selected_course.lecturer.get_full_name|default:selected_course.lecturer_name }}, {{ selected_course.room }}, {{ selected_course.schedule_day }} {{ selected_course.time_range }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <a href="/obrolan/?channel=course:{{ selected_course.id }}" class="rounded-full bg-white px-4 py-1.5 text-[11.5px] font-bold text-black">Grup Chat Kelas</a>
@@ -97,7 +97,7 @@
         </div>
         {% for qz in quizzes %}
           <div class="flex items-center justify-between rounded-[14px] bg-[#F7F7F7] px-4 py-3 text-[13px]">
-            <div><p class="font-bold text-black">{{ qz.title }}</p><p class="text-[11px] text-black/55">{{ qz.duration_minutes }} menit • {{ qz.questions.count }} soal</p></div>
+            <div><p class="font-bold text-black">{{ qz.title }}</p><p class="text-[11px] text-black/55">{{ qz.duration_minutes }} menit, {{ qz.questions.count }} soal</p></div>
             {% if user_role == 'MAHASISWA' %}
               <a href="/cbt/{{ qz.id }}/take/" class="rounded-full bg-[#7523C0] px-4 py-1.5 text-[11.5px] font-bold text-white">Kerjakan →</a>
             {% endif %}

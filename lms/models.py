@@ -399,6 +399,18 @@ class Notification(models.Model):
     is_read = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    @property
+    def category_label(self):
+        labels = {
+            "ATTENDANCE_ALERT": "Kehadiran <75%",
+            "DEADLINE_H1": "Pengingat Tugas",
+            "TASK_REMINDER": "Pengingat Tugas",
+            "INFO": "Info Kampus",
+            "ADMIN": "Info Admin",
+            "SYSTEM": "Info Sistem",
+        }
+        return labels.get(self.category, self.category.replace("_", " ").title())
+
     class Meta:
         ordering = ["-created_at"]
 

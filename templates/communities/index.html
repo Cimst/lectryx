@@ -20,7 +20,7 @@
     <div class="space-y-2">
       {% for c in communities %}
         <a href="/komunitas/{{ c.id }}/" class="block rounded-[16px] border p-4 {% if selected and selected.id == c.id %}bg-[#7523C0] text-white border-[#7523C0]{% else %}bg-white text-black border-black/[0.09]{% endif %}">
-          <p class="text-[10.5px] font-bold opacity-80">{{ c.get_category_display }} • {{ c.members.count }} anggota</p>
+          <p class="text-[10.5px] font-bold opacity-80">{{ c.get_category_display }}, {{ c.members.count }} anggota</p>
           <p class="text-[15px] font-extrabold mt-0.5">{{ c.name }}</p>
         </a>
       {% empty %}

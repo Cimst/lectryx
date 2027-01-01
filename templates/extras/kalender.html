@@ -22,7 +22,7 @@
               <div class="min-h-[90px] rounded-[14px] border p-2 space-y-1 {% if cell.is_today %}border-[#7523C0] bg-[#7523C0]/[0.06]{% elif cell.in_month %}border-black/[0.08] bg-white{% else %}border-transparent bg-[#F7F7F7]/60 opacity-45{% endif %}">
                 <span class="text-[12px] font-extrabold {% if cell.is_today %}text-[#7523C0]{% endif %}">{{ cell.date.day }}</span>
                 {% for c in cell.courses|slice:":2" %}<div class="truncate rounded-[6px] bg-[#7523C0]/[0.12] px-1.5 py-0.5 text-[10px] font-semibold text-[#7523C0]">{{ c.name }}</div>{% endfor %}
-                {% for t in cell.tasks|slice:":2" %}<a href="/radar/" class="block truncate rounded-[6px] bg-black px-1.5 py-0.5 text-[10px] font-semibold text-white">• {{ t.title }}</a>{% endfor %}
+                {% for t in cell.tasks|slice:":2" %}<a href="/radar/" class="block truncate rounded-[6px] bg-black px-1.5 py-0.5 text-[10px] font-semibold text-white">- {{ t.title }}</a>{% endfor %}
               </div>
             {% endfor %}
           </div>

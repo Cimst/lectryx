@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Kuis &amp; Ujian Online (CBT) — Lectryx{% endblock %}
 {% block page_title %}Kuis &amp; Ujian Online (CBT){% endblock %}
-{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">Timer • Acak Soal • Auto-Grading</span>{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">Timer, Acak Soal &amp; Nilai Langsung</span>{% endblock %}
 
 {% block content %}
 <div class="space-y-5">
@@ -17,7 +17,7 @@
         </div>
         {% if card.quiz.description %}<p class="text-[12.5px] text-black/65">{{ card.quiz.description }}</p>{% endif %}
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-black/[0.07]">
-          <span class="text-[12px] font-semibold text-black/60">{{ card.quiz.questions.count }} soal{% if card.quiz.shuffle_questions %} • Acak{% endif %}</span>
+          <span class="text-[12px] font-semibold text-black/60">{{ card.quiz.questions.count }} soal{% if card.quiz.shuffle_questions %}, Acak{% endif %}</span>
           {% if user_role == 'MAHASISWA' %}
             {% if card.my_attempt %}
               <div class="flex items-center gap-2">

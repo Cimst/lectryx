@@ -6,7 +6,7 @@
   <div class="rounded-[20px] bg-black p-6 text-white">
     <p class="text-[11px] font-bold text-white/75">{{ assignment.course.code }} — {{ assignment.course.name }}</p>
     <h2 class="text-[20px] font-extrabold">{{ assignment.title }}</h2>
-    <p class="text-[12.5px] text-white/80 mt-1">Perbandingan otomatis kemiripan teks antar jawaban mahasiswa (ambang peringatan ≥ 50%).</p>
+    <p class="text-[12.5px] text-white/80 mt-1">Perbandingan kemiripan teks antar jawaban mahasiswa (tanda peringatan jika ≥ 50%).</p>
   </div>
   <div class="space-y-2.5">
     {% for p in pairs %}

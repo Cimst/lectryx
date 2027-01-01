@@ -38,7 +38,7 @@
                 <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold {% if t.days_left <= 1 and t.status != 'DONE' %}bg-black text-white{% else %}bg-[#7523C0]/[0.12] text-[#7523C0]{% endif %}">{{ t.due_badge }}</span>
               </div>
               <p class="text-[14px] font-bold text-black">{{ t.title }}</p>
-              <p class="text-[11px] text-black/55">{% if t.course %}{{ t.course.name }} • {% endif %}{{ t.due_date|date:"d M Y H:i" }}</p>
+              <p class="text-[11px] text-black/55">{% if t.course %}{{ t.course.name }}, {% endif %}{{ t.due_date|date:"d M Y H:i" }}</p>
               {% if t.revision_log %}<p class="rounded-[10px] bg-[#F7F7F7] px-2.5 py-1.5 text-[11px] text-black/70">{{ t.revision_log }}</p>{% endif %}
               <div class="flex flex-wrap gap-1 pt-1">
                 {% for st_key in status_options %}
@@ -68,9 +68,9 @@
         <div class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-[#F7F7F7] px-4 py-3">
           <div>
             <p class="text-[14px] font-bold text-black">{{ t.title }}</p>
-            <p class="text-[11px] text-black/55">{{ t.source_label }} • {{ t.due_date|date:"d M Y H:i" }}</p>
+            <p class="text-[11px] text-black/55">{{ t.source_label }}, {{ t.due_date|date:"d M Y H:i" }}</p>
           </div>
-          <span class="rounded-full bg-[#7523C0] px-3 py-1 text-[11px] font-semibold text-white">{{ t.due_badge }} • {{ t.status }}</span>
+          <span class="rounded-full bg-[#7523C0] px-3 py-1 text-[11px] font-semibold text-white">{{ t.due_badge }}, {{ t.status }}</span>
         </div>
       {% empty %}
         <p class="py-8 text-center text-[13px] text-black/55">Belum ada tugas.</p>

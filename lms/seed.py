@@ -179,7 +179,7 @@ def ensure_demo_users_and_data():
         )
         Task.objects.get_or_create(
             student=zaki,
-            title="Rangkuman Bab 4 Django ORM & Migrasi",
+            title="Rangkuman Bab 4 Metode Penelitian",
             defaults={
                 "course": course_map["IF304"],
                 "source": "GCLASSROOM",
@@ -201,11 +201,11 @@ def ensure_demo_users_and_data():
         VaultItem.objects.get_or_create(
             course=course_map["IF304"],
             meeting_no=4,
-            title="Ringkasan Django ORM & Model Relasional",
+            title="Ringkasan Bab 4 Analisis Usaha",
             defaults={
                 "uploaded_by": admin_user,
                 "item_type": "MARKDOWN",
-                "markdown_content": "# Django ORM & MTV\n\n- **Model**: Definisi tabel relasional (`Semester`, `Course`, `Attendance`).\n- **Django Admin**: Manajemen data master otomatis dengan `filter_horizontal`.\n\n```python\nCourse.objects.filter(students=request.user)\n```",
+                "markdown_content": "# Ringkasan Bab 4\n\n- **Wawancara Mendalam**: Menggali alasan dan pengalaman responden secara utuh.\n- **Observasi Lapangan**: Membandingkan data wawancara dengan kondisi nyata.",
                 "tags": "#UTS,#Penting",
             },
         )
@@ -216,7 +216,7 @@ def ensure_demo_users_and_data():
             defaults={
                 "uploaded_by": admin_user,
                 "item_type": "MARKDOWN",
-                "markdown_content": "## Poin Penting UTS\n\n1. Product Backlog MVP\n2. RBAC Admin & Mahasiswa\n3. Mitigasi Risiko API Berbayar",
+                "markdown_content": "## Poin Penting UTS\n\n1. Perencanaan jadwal & anggaran\n2. Pembagian peran anggota tim\n3. Evaluasi risiko proyek",
                 "tags": "#UTS",
             },
         )
@@ -226,7 +226,7 @@ def ensure_demo_users_and_data():
             name="Tim Lectryx Pemrograman Web",
             defaults={
                 "course": course_map["IF304"],
-                "description": "Pengembangan Web LMS Mandiri Lectryx berbasis Python Django 5.",
+                "description": "Penyusunan makalah analisis usaha UMKM dan presentasi kelompok.",
                 "docs_url": "https://docs.google.com",
                 "github_url": "https://github.com",
                 "created_by": zaki,
@@ -234,14 +234,14 @@ def ensure_demo_users_and_data():
         )
         team.members.add(zaki, novisa)
         if not team.subtasks.exists():
-            TeamSubtask.objects.create(team=team, title="Setup Django 5, ORM & Django Admin", pic=zaki, due_date=now + timedelta(days=1), weight=3, is_done=True)
+            TeamSubtask.objects.create(team=team, title="Susun kerangka makalah & kuesioner wawancara", pic=zaki, due_date=now + timedelta(days=1), weight=3, is_done=True)
             sub2 = TeamSubtask.objects.create(team=team, title="UI Knowledge Vault & Exam Prep", pic=novisa, due_date=now + timedelta(days=2), weight=2, is_done=False)
             Task.objects.create(student=novisa, course=course_map["IF304"], title=f"[{team.name}] {sub2.title}", source="STUDY_MATRIX", status="TODO", due_date=sub2.due_date, subtask=sub2)
 
         ClassroomPost.objects.get_or_create(
             course=course_map["IF304"],
             author=admin_user,
-            title="Selamat Datang di Lectryx LMS Mandiri (Django 5)",
+            title="Selamat Datang di Lectryx",
             defaults={"content": "Seluruh jadwal, presensi batas 75%, materi resmi, dan tugas Google Classroom kini terpusat di sini."},
         )
         ChatMessage.objects.get_or_create(
@@ -253,8 +253,8 @@ def ensure_demo_users_and_data():
         Flashcard.objects.get_or_create(
             user=zaki,
             course=course_map["IF304"],
-            front_text="Apa keunggulan utama Django Admin untuk MVP LMS Mandiri?",
-            defaults={"back_text": "Menyediakan antarmuka CRUD master data semester, kelas, dan enrollment mahasiswa siap pakai tanpa membuat panel dari nol."},
+            front_text="Apa tujuan utama peneliti memakai wawancara mendalam?",
+            defaults={"back_text": "Untuk menggali alasan, pengalaman, dan sudut pandang responden secara lebih utuh."},
         )
         AcademicRequest.objects.get_or_create(
             user=zaki,
@@ -279,42 +279,42 @@ def ensure_demo_users_and_data():
             course=if4,
             meeting_no=1,
             defaults={
-                "topic": "Arsitektur MTV Django 5 & ORM Relasional",
-                "rps_objectives": "Mahasiswa mampu merancang model database & migrasi Django.",
+                "topic": "Analisis Perencanaan & Risiko Proyek",
+                "rps_objectives": "Mahasiswa mampu menyusun rencana proyek dan pembagian kerja tim.",
                 "meeting_url": "https://meet.google.com/lectryx-if304",
-                "bap_summary": "Pembahasan setup proyek Django 5, Model ORM, dan Django Admin.",
+                "bap_summary": "Pembahasan metode wawancara lapangan dan evaluasi studi kasus UMKM.",
                 "bap_filled_by": dosen_user,
                 "bap_filled_at": timezone.now(),
             },
         )
         ClassAssignment.objects.get_or_create(
             course=if4,
-            title="Praktikum 1: Implementasi Model & Django Admin",
+            title="Tugas 1: Makalah Analisis Usaha UMKM",
             defaults={
                 "created_by": dosen_user,
-                "description": "Unggah laporan PDF atau tautan repositori implementasi CRUD Django 5.",
+                "description": "Unggah laporan dalam format PDF maksimal 10 halaman beserta lampiran foto.",
                 "due_date": timezone.now() + timedelta(days=3),
             },
         )
         qz, qz_created = Quiz.objects.get_or_create(
             course=if4,
-            title="Kuis 1: Dasar Django 5 & Keamanan Web",
+            title="Kuis 1: Manajemen Proyek & Metodologi",
             defaults={
                 "created_by": dosen_user,
-                "description": "Kuis pilihan ganda 15 menit dengan acak soal otomatis.",
+                "description": "Kuis pilihan ganda 15 menit dengan urutan soal acak.",
                 "duration_minutes": 15,
                 "shuffle_questions": True,
             },
         )
         if qz_created:
             QuizQuestion.objects.create(
-                quiz=qz, q_type="PG", prompt="Pola arsitektur utama pada framework Python Django adalah?",
+                quiz=qz, q_type="PG", prompt="Mengapa wawancara mendalam penting dalam penelitian kualitatif?",
                 option_a="MVC murni", option_b="MTV (Model-Template-View)", option_c="MVVM", option_d="SOA",
                 correct_option="B", points=50, order=1,
             )
             QuizQuestion.objects.create(
                 quiz=qz, q_type="PG", prompt="Mekanisme pencegahan titip absen QR pada Lectryx menggunakan?",
-                option_a="QR statis 1 semester", option_b="Token HMAC-SHA256 berotasi 10 detik", option_c="Input manual mahasiswa", option_d="Email konfirmasi",
+                option_a="QR statis 1 semester", option_b="Kode QR dinamis berganti tiap 10 detik", option_c="Input manual mahasiswa", option_d="Email konfirmasi",
                 correct_option="B", points=50, order=2,
             )
         ClassroomPoll.objects.get_or_create(
@@ -341,7 +341,7 @@ def ensure_demo_users_and_data():
     )
     proj, proj_created = ThesisProject.objects.get_or_create(
         student=zaki, project_type="SKRIPSI",
-        defaults={"title": "Rancang Bangun Platform LMS Mandiri Berbasis Python Django 5", "advisor": dosen_user, "status": "BIMBINGAN"},
+        defaults={"title": "Strategi Pengelolaan Waktu Belajar Mahasiswa Aktif Organisasi di UNU Yogyakarta", "advisor": dosen_user, "status": "BIMBINGAN"},
     )
     if proj_created:
         GuidanceLog.objects.create(
@@ -397,7 +397,7 @@ def ensure_demo_users_and_data():
     if if4:
         CourseCPMK.objects.get_or_create(
             course=if4, cpl=cpl1, code="CPMK-1",
-            defaults={"description": "Mampu membangun LMS menggunakan arsitektur MTV Python Django 5."},
+            defaults={"description": "Mampu merancang dan mengevaluasi manajemen proyek secara terstruktur."},
         )
     SKPIActivity.objects.get_or_create(
         student=zaki, title="Juara 1 Lomba Web Development FTI 2026",
@@ -405,7 +405,7 @@ def ensure_demo_users_and_data():
     )
     LibraryBook.objects.get_or_create(
         isbn="978-602-0001-01",
-        defaults={"title": "Mastering Python Django 5 & Arsitektur Web", "author": "Dr. Hendra Wijaya", "category": "Informatika", "total_copies": 5, "available_copies": 5},
+        defaults={"title": "Dasar Manajemen Proyek & Metodologi Riset", "author": "Dr. Hendra Wijaya", "category": "Informatika", "total_copies": 5, "available_copies": 5},
     )
     LibraryBook.objects.get_or_create(
         isbn="978-602-0001-02",

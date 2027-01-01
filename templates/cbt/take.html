@@ -13,7 +13,7 @@
       <p class="text-[11px] font-bold text-white/80">{{ quiz.course.code }} — {{ quiz.course.name }}</p>
       <p class="text-[16px] font-extrabold">{{ quiz.title }}</p>
     </div>
-    <p class="text-[12px] font-semibold">Durasi: {{ quiz.duration_minutes }} menit • {{ questions|length }} soal</p>
+    <p class="text-[12px] font-semibold">Durasi: {{ quiz.duration_minutes }} menit, {{ questions|length }} soal</p>
   </div>
 
   {% for q in questions %}

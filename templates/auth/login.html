@@ -9,10 +9,10 @@
     </a>
     <div class="space-y-4">
       <h1 class="text-[36px] font-extrabold leading-[1.2]">Sekali Masuk,<br />Semua Kelas &amp; Tugas Rapi.</h1>
-      <p class="text-[15px] leading-relaxed text-white/85">Platform LMS mandiri berbasis Python Django dengan peran Admin &amp; Mahasiswa serta integrasi Google OAuth (Allauth) dan Google Classroom.</p>
+      <p class="text-[15px] leading-relaxed text-white/85">Semua kebutuhan kuliah dalam satu tempat untuk Mahasiswa, Dosen, dan Admin, lengkap dengan akses akun Google dan Google Classroom.</p>
       <ul class="space-y-2.5 pt-2 text-[14px] font-medium text-white">
-        <li>✓ Panel Django Admin kelola semester, kelas &amp; mahasiswa</li>
-        <li>✓ Pelacak presensi otomatis dengan batas aman 75% UAS</li>
+        <li>✓ Panel Admin untuk kelola semester, kelas, dan mahasiswa</li>
+        <li>✓ Pantau kehadiran tiap kelas dengan syarat hadir 75%</li>
         <li>✓ Sinkronisasi tugas Google Classroom &amp; kerja kelompok</li>
       </ul>
     </div>
@@ -45,7 +45,7 @@
       <div class="space-y-2.5 pt-2 border-t border-black/[0.08]">
         {% if google_oauth_enabled %}
           <a href="/accounts/google/login/" class="block text-center w-full rounded-full border border-black/[0.16] bg-white py-2.5 text-[13px] font-semibold text-black hover:bg-[#F7F7F7]">
-            Lanjutkan dengan Akun Google (Django Allauth)
+            Lanjutkan dengan Akun Google
           </a>
         {% else %}
           <div class="rounded-[12px] border border-black/[0.1] bg-[#F7F7F7] px-3.5 py-2.5 text-center text-[12px] text-black/60">
@@ -68,7 +68,7 @@
         <span>Portal terpisah:</span>
         <div class="flex items-center gap-3">
           <a href="/auth/login/dosen/" class="font-bold text-[#7523C0] hover:underline">Login Dosen</a>
-          <span class="text-black/30">•</span>
+          <span class="text-black/30">/</span>
           <a href="/auth/login/admin/" class="font-bold text-black hover:underline">Login Admin</a>
         </div>
       </div>

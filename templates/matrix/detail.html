@@ -31,7 +31,7 @@
             </form>
             <div>
               <p class="text-[14px] font-bold {% if sub.is_done %}line-through text-black/45{% else %}text-black{% endif %}">{{ sub.title }}</p>
-              <p class="text-[11px] text-black/55">PIC: <strong>{{ sub.pic.get_full_name|default:sub.pic.username }}</strong> • {{ sub.due_date|date:"d M Y" }}</p>
+              <p class="text-[11px] text-black/55">PIC: <strong>{{ sub.pic.get_full_name|default:sub.pic.username }}</strong>, {{ sub.due_date|date:"d M Y" }}</p>
             </div>
           </div>
           <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">Bobot {{ sub.weight }}</span>

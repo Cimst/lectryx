@@ -4,16 +4,16 @@
 {% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-black px-2.5 py-1 text-[11px] font-semibold text-white">Role Admin (Staff)</span>{% endblock %}
 
 {% block content %}
-<div class="space-y-6">
+<div class="space-y-6" x-data="{ adminTab: 'ringkasan' }" x-init="if (window.location.hash === '#kelola-kelas') adminTab = 'kelas'; else if (window.location.hash === '#siakad-admin') adminTab = 'siakad';">
   <!-- Shortcut Django Admin -->
   <section class="rounded-[22px] bg-[#7523C0] p-6 text-white shadow-brand flex flex-wrap items-center justify-between gap-4">
     <div>
-      <h2 class="text-[20px] font-extrabold">Pusat Kendali Admin LMS Mandiri (Django 5)</h2>
-      <p class="text-[13px] text-white/85">Kelola data master Semester, Mata Kuliah, Enrollment Mahasiswa, dan pantau mahasiswa dengan kehadiran &lt;75%.</p>
+      <h2 class="text-[20px] font-extrabold">Panel Admin Lectryx</h2>
+      <p class="text-[13px] text-white/85">Kelola semester, mata kuliah, peserta mahasiswa, dan pantau kehadiran di bawah 75%.</p>
     </div>
     <div class="flex flex-wrap gap-2">
       <a href="/panel-admin/absensi/export-csv/" class="rounded-full bg-white px-5 py-2.5 text-[12.5px] font-bold text-[#7523C0]">Export Rekap CSV &darr;</a>
-      <a href="/admin/" target="_blank" class="rounded-full bg-black px-5 py-2.5 text-[12.5px] font-semibold text-white">Buka Django Admin ↗</a>
+      <a href="/admin/" target="_blank" class="rounded-full bg-black px-5 py-2.5 text-[12.5px] font-semibold text-white">Buka Panel Data ↗</a>
       <a href="/admin/lms/course/add/" target="_blank" class="rounded-full border border-white/30 bg-white/10 px-4 py-2.5 text-[12.5px] font-semibold text-white">+ Tambah Kelas</a>
     </div>
   </section>
@@ -22,12 +22,21 @@
   <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
     <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Total Mahasiswa</p><p class="text-[26px] font-extrabold text-[#7523C0]">{{ students|length }}</p></div>
     <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Total Kelas</p><p class="text-[26px] font-extrabold text-black">{{ courses|length }}</p></div>
-    <div class="rounded-[18px] bg-black p-4 text-white"><p class="text-[12px] font-semibold text-white/75">Waspada Absen &lt;75%</p><p class="text-[26px] font-extrabold">{{ low_attendance_logs|length }}</p></div>
+    <div class="rounded-[18px] bg-black p-4 text-white"><p class="text-[12px] font-semibold text-white/75">Kehadiran &lt;75%</p><p class="text-[26px] font-extrabold">{{ low_attendance_logs|length }}</p></div>
     <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Pengajuan Surat/Izin</p><p class="text-[26px] font-extrabold text-black">{{ requests_list|length }}</p></div>
   </section>
 
+  <!-- Sub-Navigasi Tab Panel Admin (Memecah 9 Bagian agar Ringkas & Mudah Diakses) -->
+  <nav class="flex flex-wrap items-center gap-2 rounded-[16px] border border-black/[0.08] bg-white p-2" aria-label="Tab Panel Admin">
+    <button type="button" @click="adminTab = 'ringkasan'" :class="adminTab === 'ringkasan' ? 'bg-[#7523C0] text-white font-bold' : 'text-black/70 hover:bg-black/[0.04] font-semibold'" class="rounded-full px-4 py-2 text-[12px] whitespace-nowrap transition">Ringkasan &amp; Absen</button>
+    <button type="button" @click="adminTab = 'kelas'" :class="adminTab === 'kelas' ? 'bg-[#7523C0] text-white font-bold' : 'text-black/70 hover:bg-black/[0.04] font-semibold'" class="rounded-full px-4 py-2 text-[12px] whitespace-nowrap transition">Kelas &amp; Mahasiswa</button>
+    <button type="button" @click="adminTab = 'surat'" :class="adminTab === 'surat' ? 'bg-[#7523C0] text-white font-bold' : 'text-black/70 hover:bg-black/[0.04] font-semibold'" class="rounded-full px-4 py-2 text-[12px] whitespace-nowrap transition">Surat, Audit &amp; EDOM</button>
+    <button type="button" @click="adminTab = 'siakad'" :class="adminTab === 'siakad' ? 'bg-[#7523C0] text-white font-bold' : 'text-black/70 hover:bg-black/[0.04] font-semibold'" class="rounded-full px-4 py-2 text-[12px] whitespace-nowrap transition">SIAKAD (KRS &amp; UKT)</button>
+    <button type="button" @click="adminTab = 'impor'" :class="adminTab === 'impor' ? 'bg-[#7523C0] text-white font-bold' : 'text-black/70 hover:bg-black/[0.04] font-semibold'" class="rounded-full px-4 py-2 text-[12px] whitespace-nowrap transition">Impor CSV &amp; PDDikti</button>
+  </nav>
+
   <!-- Manajemen Kelas & Enrollment Mahasiswa (Tugas Utama Admin) -->
-  <section id="kelola-kelas" class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-5">
+  <section id="kelola-kelas" x-show="adminTab === 'kelas'" class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold text-[#7523C0]">TUGAS UTAMA ADMIN</span>
@@ -104,7 +113,7 @@
             <div>
               <p class="text-[14px] font-extrabold text-black">{{ c.code }} — {{ c.name }}</p>
               <p class="text-[11.5px] text-black/60">
-                {{ c.semester.name }} • {{ c.schedule_day }}, {{ c.time_range }} • {{ c.room }} • Dosen: <strong>{{ c.lecturer.get_full_name|default:c.lecturer_name }}</strong>
+                {{ c.semester.name }}, {{ c.schedule_day }}, {{ c.time_range }}, {{ c.room }}, Dosen: <strong>{{ c.lecturer.get_full_name|default:c.lecturer_name }}</strong>
               </p>
             </div>
             <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[11px] font-bold text-[#7523C0]">{{ c.students.count }} Mahasiswa</span>
@@ -152,7 +161,7 @@
 
   <!-- Peringatan Indikasi Titip Absen (Perangkat Ganda) -->
   {% if suspicious_attendances %}
-    <section class="rounded-[20px] border-2 border-[#7523C0] bg-[#7523C0]/[0.05] p-5 space-y-3">
+    <section x-show="adminTab === 'ringkasan'" class="rounded-[20px] border-2 border-[#7523C0] bg-[#7523C0]/[0.05] p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-[16px] font-extrabold text-[#7523C0]">Indikasi Titip Absen / Perangkat Ganda ({{ suspicious_attendances|length }})</h3>
@@ -166,7 +175,7 @@
             <div class="space-y-0.5">
               <p class="text-[13.5px] font-bold text-black">{{ att.student.get_full_name|default:att.student.username }} — {{ att.course.code }} (P{{ att.meeting_no }})</p>
               <p class="text-[11.5px] text-black/70">{{ att.suspicious_reason }}</p>
-              <p class="text-[10.5px] text-black/50">IP: {{ att.ip_address|default:"-" }} • {{ att.checked_at|date:"d M Y H:i" }}</p>
+              <p class="text-[10.5px] text-black/50">IP: {{ att.ip_address|default:"-" }}, {{ att.checked_at|date:"d M Y H:i" }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <form method="POST" action="/panel-admin/absensi/update/">
@@ -189,7 +198,7 @@
   {% endif %}
 
   <!-- Log Monitoring Presensi <75% (Tabel 3 & Tabel 8 Makalah) -->
-  <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+  <section x-show="adminTab === 'ringkasan'" class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
     <h3 class="text-[16px] font-extrabold text-black">Log Monitoring Presensi Mahasiswa (&lt;75% Syarat UAS)</h3>
     {% for log in low_attendance_logs %}
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-black p-4 text-white">
@@ -197,7 +206,7 @@
           <p class="text-[14px] font-bold">{{ log.student.get_full_name|default:log.student.username }} — {{ log.course.name }}</p>
           <p class="text-[12px] text-white/75">{{ log.summary.hadir }} Hadir dari {{ log.summary.total }} pertemuan ({{ log.summary.alpha }} Alpha)</p>
         </div>
-        <span class="rounded-full bg-[#7523C0] px-3 py-1 text-[11px] font-bold">{{ log.summary.ratio }}% • Waspada UAS</span>
+        <span class="rounded-full bg-[#7523C0] px-3 py-1 text-[11px] font-bold">{{ log.summary.ratio }}% (Kurang)</span>
       </div>
     {% empty %}
       <p class="py-4 text-center text-[13px] text-black/55">Semua mahasiswa saat ini aman di atas batas kehadiran 75%.</p>
@@ -205,7 +214,7 @@
   </section>
 
   <!-- Manajemen & Edit Data Absensi (Khusus Admin) -->
-  <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-4">
+  <section x-show="adminTab === 'ringkasan'" class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
         <h3 class="text-[16px] font-extrabold text-black">Manajemen &amp; Edit Data Absensi (Hak Akses Penuh Admin)</h3>
@@ -252,7 +261,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-black/[0.07] px-4 py-2.5 text-[12.5px]">
           <div>
             <span class="font-bold">{{ att.student.get_full_name|default:att.student.username }}</span>
-            <span class="text-black/60">• {{ att.course.code }} (P{{ att.meeting_no }})</span>
+            <span class="text-black/60">- {{ att.course.code }} (P{{ att.meeting_no }})</span>
           </div>
           <div class="flex items-center gap-2">
             {% if att.is_suspicious %}
@@ -269,7 +278,7 @@
   </section>
 
   <!-- Verifikasi Pengajuan Surat/Izin -->
-  <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
+  <section x-show="adminTab === 'surat'" class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
     <h3 class="text-[16px] font-extrabold text-black">Verifikasi Bukti Izin &amp; Pengajuan Surat</h3>
     {% for req in requests_list %}
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-[#F7F7F7] px-4 py-3">
@@ -278,10 +287,10 @@
             <p class="text-[13.5px] font-bold">{{ req.subject }}</p>
             <span class="rounded-full bg-white border border-black/[0.1] px-2 py-0.5 text-[9.5px] font-bold text-black/70">{{ req.req_type }}</span>
             {% if req.course and req.meeting_no %}
-              <span class="rounded-full bg-[#7523C0]/[0.12] px-2 py-0.5 text-[9.5px] font-bold text-[#7523C0]">{{ req.course.code }} • P{{ req.meeting_no }}</span>
+              <span class="rounded-full bg-[#7523C0]/[0.12] px-2 py-0.5 text-[9.5px] font-bold text-[#7523C0]">{{ req.course.code }}, P{{ req.meeting_no }}</span>
             {% endif %}
           </div>
-          <p class="text-[11.5px] text-black/60">{{ req.user.get_full_name|default:req.user.username }}{% if req.note %} • {{ req.note }}{% endif %}</p>
+          <p class="text-[11.5px] text-black/60">{{ req.user.get_full_name|default:req.user.username }}{% if req.note %}, {{ req.note }}{% endif %}</p>
           {% if req.status == 'DITOLAK' and req.rejection_reason %}
             <p class="text-[11px] font-semibold text-black">Alasan ditolak: {{ req.rejection_reason }}</p>
           {% endif %}
@@ -320,17 +329,17 @@
   </section>
 
   <!-- Jejak Audit Perubahan Absensi & Rekap EDOM Anonim -->
-  <div class="grid gap-6 lg:grid-cols-2">
+  <div x-show="adminTab === 'surat'" class="grid gap-6 lg:grid-cols-2">
     <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-3">
       <h3 class="text-[16px] font-extrabold text-black">Jejak Audit Perubahan Absensi</h3>
       <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
         {% for log in audit_logs %}
           <div class="rounded-[12px] bg-[#F7F7F7] px-3.5 py-2.5 text-[12px] space-y-0.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold">{{ log.student.get_full_name|default:log.student.username }} • {{ log.course.code }} P{{ log.meeting_no }}</span>
+              <span class="font-bold">{{ log.student.get_full_name|default:log.student.username }}, {{ log.course.code }} P{{ log.meeting_no }}</span>
               <span class="rounded-full bg-[#7523C0]/[0.12] px-2 py-0.5 text-[10px] font-bold text-[#7523C0]">{{ log.old_status|default:"BARU" }} &rarr; {{ log.new_status }}</span>
             </div>
-            <p class="text-[11px] text-black/60">Oleh: {{ log.changed_by.username|default:"sistem" }} • {{ log.created_at|date:"d M Y H:i" }}{% if log.reason %} • {{ log.reason }}{% endif %}</p>
+            <p class="text-[11px] text-black/60">Oleh: {{ log.changed_by.username|default:"sistem" }}, {{ log.created_at|date:"d M Y H:i" }}{% if log.reason %}, {{ log.reason }}{% endif %}</p>
           </div>
         {% empty %}
           <p class="py-4 text-center text-[12.5px] text-black/50">Belum ada perubahan absensi oleh Admin.</p>
@@ -345,7 +354,7 @@
           <div class="flex items-center justify-between rounded-[12px] bg-[#F7F7F7] px-3.5 py-2.5 text-[12.5px]">
             <div>
               <p class="font-bold">{{ ed.course__code }} — {{ ed.course__name }}</p>
-              <p class="text-[11px] text-black/60">{{ ed.course__lecturer_name }} • {{ ed.total_votes }} responden</p>
+              <p class="text-[11px] text-black/60">{{ ed.course__lecturer_name }}, {{ ed.total_votes }} responden</p>
             </div>
             <span class="rounded-full bg-black px-3 py-1 text-[11.5px] font-bold text-white">{{ ed.avg_rating|floatformat:2 }} / 5</span>
           </div>
@@ -357,7 +366,7 @@
   </div>
 
   <!-- SIAKAD Admin: Persetujuan KRS, Tagihan UKT & Verifikasi Bimbingan -->
-  <section id="siakad-admin" class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-5">
+  <section id="siakad-admin" x-show="adminTab === 'siakad'" class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-5">
     <div>
       <span class="rounded-full bg-[#7523C0]/[0.12] px-3 py-1 text-[10.5px] font-bold text-[#7523C0]">SIAKAD ADMIN</span>
       <h3 class="mt-1.5 text-[17px] font-extrabold text-black">Persetujuan KRS, Keuangan UKT &amp; Bimbingan TA</h3>
@@ -370,7 +379,7 @@
         <div class="rounded-[14px] bg-[#F7F7F7] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[12px]">
           <div>
             <p class="font-bold text-black">{{ kp.student.get_full_name|default:kp.student.username }} — {{ kp.semester.name }} ({{ kp.total_credits }} SKS)</p>
-            <p class="text-black/60">Status: <strong>{{ kp.get_status_display }}</strong> • {{ kp.courses.count }} kelas dipilih</p>
+            <p class="text-black/60">Status: <strong>{{ kp.get_status_display }}</strong>, {{ kp.courses.count }} kelas dipilih</p>
           </div>
           {% if kp.status == 'DIAJUKAN' %}
             <div class="flex items-center gap-1.5">
@@ -410,7 +419,7 @@
         <div class="rounded-[12px] border border-black/[0.08] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
           <div>
             <p class="font-bold">{{ b.student.get_full_name|default:b.student.username }} — {{ b.title }} (Rp {{ b.amount }})</p>
-            <p class="text-[11px] text-black/55">VA: {{ b.virtual_account }} • Status: <strong>{{ b.get_status_display }}</strong></p>
+            <p class="text-[11px] text-black/55">VA: {{ b.virtual_account }}, Status: <strong>{{ b.get_status_display }}</strong></p>
           </div>
           {% if b.status != 'LUNAS' %}
             <form method="POST" action="/panel-admin/ukt/{{ b.id }}/verify/">
@@ -440,10 +449,10 @@
   </section>
 
   <!-- Operasional Lanjutan: Multi-Prodi, Impor CSV Massal & Ekspor PDDikti Neo Feeder -->
-  <section class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-4">
+  <section x-show="adminTab === 'impor'" class="rounded-[20px] border border-black/[0.09] bg-white p-5 space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <span class="rounded-full bg-black px-3 py-1 text-[10.5px] font-bold text-white">MULTI-PRODI • CSV MASSAL • PDDIKTI</span>
+        <span class="rounded-full bg-black px-3 py-1 text-[10.5px] font-bold text-white">Multi-Prodi, Impor CSV &amp; PDDIKTI</span>
         <h3 class="mt-1.5 text-[17px] font-extrabold text-black">Impor Massal CSV &amp; Ekspor PDDikti / Neo Feeder</h3>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -469,7 +478,7 @@
       <form method="POST" action="/panel-admin/import/mahasiswa-csv/" enctype="multipart/form-data" class="rounded-[14px] bg-[#F7F7F7] p-4 space-y-2">
         {% csrf_token %}
         <p class="font-extrabold text-black">Impor Mahasiswa Massal (CSV)</p>
-        <p class="text-[11px] text-black/55">Kolom: <code>username,email,full_name,nim,program_study,password</code></p>
+        <p class="text-[11px] text-black/55 break-all">Kolom: <code class="break-all">username,email,full_name,nim,program_study,password</code></p>
         <input type="file" name="csv_file" accept=".csv" required class="w-full text-[11.5px]" />
         <button type="submit" class="w-full rounded-full bg-[#7523C0] py-1.5 font-bold text-white">Impor Mahasiswa</button>
       </form>
@@ -477,7 +486,7 @@
       <form method="POST" action="/panel-admin/import/nilai-csv/" enctype="multipart/form-data" class="rounded-[14px] bg-[#F7F7F7] p-4 space-y-2">
         {% csrf_token %}
         <p class="font-extrabold text-black">Impor Nilai KHS Massal (CSV)</p>
-        <p class="text-[11px] text-black/55">Kolom: <code>username,course_code,tugas,uts,uas,kehadiran</code></p>
+        <p class="text-[11px] text-black/55 break-all">Kolom: <code class="break-all">username,course_code,tugas,uts,uas,kehadiran</code></p>
         <input type="file" name="csv_file" accept=".csv" required class="w-full text-[11.5px]" />
         <button type="submit" class="w-full rounded-full bg-[#7523C0] py-1.5 font-bold text-white">Impor Nilai KHS</button>
       </form>

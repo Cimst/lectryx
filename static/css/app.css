@@ -30,14 +30,53 @@ html.lectryx-dark .bg-black\/\[0\.04\] {
   color: #FFFFFF !important;
 }
 html.lectryx-dark .text-black,
+html.lectryx-dark .text-black\/80,
 html.lectryx-dark .text-black\/75,
 html.lectryx-dark .text-black\/70,
 html.lectryx-dark .text-black\/65,
 html.lectryx-dark .text-black\/60,
 html.lectryx-dark .text-black\/58,
 html.lectryx-dark .text-black\/55,
-html.lectryx-dark .text-black\/50 {
+html.lectryx-dark .text-black\/50,
+html.lectryx-dark .text-black\/45 {
   color: rgba(255, 255, 255, 0.88) !important;
+}
+/* Kontras tinggi aksen ungu di Mode Gelap (WCAG AA+ di atas #0D0D0D) */
+html.lectryx-dark .text-\[\#7523C0\] {
+  color: #D8B4FE !important;
+}
+/* Tombol & kartu gelap tetap terpisah jelas di Mode Gelap */
+html.lectryx-dark .bg-black {
+  background-color: #1F1F24 !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #FFFFFF !important;
+}
+/* Input, Select, Textarea jelas & kontras di Mode Gelap */
+html.lectryx-dark input,
+html.lectryx-dark select,
+html.lectryx-dark textarea {
+  background-color: #16161A !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+html.lectryx-dark input::placeholder,
+html.lectryx-dark textarea::placeholder {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+/* Markdown tetap terbaca terang di Mode Gelap */
+html.lectryx-dark .markdown-body h1,
+html.lectryx-dark .markdown-body h2,
+html.lectryx-dark .markdown-body h3,
+html.lectryx-dark .markdown-body p,
+html.lectryx-dark .markdown-body li,
+html.lectryx-dark .markdown-body td,
+html.lectryx-dark .markdown-body th {
+  color: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+html.lectryx-dark .markdown-body code {
+  background: rgba(216, 180, 254, 0.16) !important;
+  color: #D8B4FE !important;
 }
 
 .markdown-body h1, .markdown-body h2, .markdown-body h3 {

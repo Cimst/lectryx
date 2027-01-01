@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Sesi QR Absensi Dosen — Lectryx{% endblock %}
 {% block page_title %}Sesi QR Absensi Dosen{% endblock %}
-{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">Khusus Dosen • Rotasi 10 Detik</span>{% endblock %}
+{% block page_badge %}<span class="hidden sm:inline-flex rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white">Khusus Dosen, QR 10 Detik</span>{% endblock %}
 
 {% block content %}
 <div class="grid gap-6 lg:grid-cols-12 items-start">
@@ -44,10 +44,10 @@
 
     <div class="rounded-[16px] bg-[#F7F7F7] p-4 space-y-1.5 text-[12px] text-black/70">
       <p class="font-bold text-black">Keamanan Anti Titip Absen:</p>
-      <p>• Token QR memakai tanda tangan kriptografi <code>HMAC-SHA256</code>.</p>
-      <p>• Token diperbarui otomatis setiap <strong>10 detik</strong>.</p>
-      <p>• Foto QR yang dikirim ke WhatsApp langsung <strong>kedaluwarsa (expired)</strong> setelah 10 detik.</p>
-      <p>• Saat Anda klik <strong>Tutup Sesi</strong>, mahasiswa terdaftar yang belum scan otomatis dicatat <strong>ALPHA</strong>.</p>
+      <p>- Kode QR dibuat khusus per sesi dan tidak bisa dipalsukan.</p>
+      <p>- Kode QR berganti setiap <strong>10 detik</strong>.</p>
+      <p>- Foto QR yang dikirim ke WhatsApp akan <strong>kedaluwarsa</strong> setelah 10 detik.</p>
+      <p>- Saat klik <strong>Tutup Sesi</strong>, mahasiswa yang belum scan langsung dicatat <strong>ALPHA</strong>.</p>
     </div>
   </section>
 
@@ -62,9 +62,9 @@
           <h2 class="mt-2 text-[20px] font-extrabold text-black">
             {{ active_session.course.code }} — {{ active_session.course.name }}
           </h2>
-          <p class="text-[12.5px] text-black/60">Pertemuan {{ active_session.meeting_no }} • {{ active_session.course.room }}</p>
+          <p class="text-[12.5px] text-black/60">Pertemuan {{ active_session.meeting_no }}, {{ active_session.course.room }}</p>
         </div>
-        <form method="POST" action="/api/qr/sessions/{{ active_session.id }}/close/" onsubmit="return confirm('Tutup sesi ini? Mahasiswa terdaftar yang belum scan QR akan otomatis dicatat ALPHA.');">
+        <form method="POST" action="/api/qr/sessions/{{ active_session.id }}/close/" onsubmit="return confirm('Tutup sesi ini? Mahasiswa yang belum scan QR akan dicatat ALPHA.');">
           {% csrf_token %}
           <button type="submit" class="rounded-full bg-black px-4 py-2 text-[12px] font-bold text-white hover:bg-black/85">
             Tutup Sesi &amp; Auto-Alpha
@@ -81,7 +81,7 @@
         <!-- Countdown 10 Detik -->
         <div class="w-full max-w-md space-y-2">
           <div class="flex items-center justify-between text-[12.5px] font-bold">
-            <span class="text-black/70">Token diperbarui otomatis dalam:</span>
+            <span class="text-black/70">Kode QR berganti dalam:</span>
             <span id="qr-countdown-label" class="text-[#7523C0] text-[15px]">{{ token_payload.remaining_seconds }} detik</span>
           </div>
           <div class="h-2.5 w-full rounded-full bg-black/[0.08] overflow-hidden">

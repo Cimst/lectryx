@@ -11,7 +11,7 @@
 <div class="space-y-5">
   {% if semester and semester.is_archived %}
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-black px-5 py-3.5 text-white">
-      <p class="text-[13px] font-semibold">Mode Arsip (Hanya Baca) — Semester {{ semester.name }} telah ditutup.</p>
+      <p class="text-[13px] font-semibold">Mode Arsip - Semester {{ semester.name }} telah ditutup.</p>
       <a href="/archive/" class="rounded-full bg-white px-3.5 py-1.5 text-[11px] font-bold text-black">Kelola Semester</a>
     </div>
   {% endif %}
@@ -20,7 +20,7 @@
   <section class="flex flex-col gap-4 rounded-[22px] bg-[#7523C0] px-7 py-5 text-white shadow-brand md:flex-row md:items-center md:justify-between">
     {% if active_card %}
       <div class="space-y-1.5">
-        <span class="inline-flex rounded-full border border-white/25 bg-white/[0.14] px-2.5 py-0.5 text-[10px] font-semibold tracking-wide">KELAS BERLANGSUNG SEKARANG</span>
+        <span class="inline-flex rounded-full border border-white/25 bg-white/[0.14] px-2.5 py-0.5 text-[10px] font-semibold">Sedang berlangsung</span>
         <h2 class="text-[20px] md:text-[22px] font-extrabold">{{ active_card.course.name }}</h2>
         <p class="text-[13px] text-white/85">
           {{ active_card.course.room }}, {{ active_card.course.time_range }} WIB — Kehadiran saat ini: {{ active_card.summary.ratio }}%
@@ -41,14 +41,14 @@
     {% else %}
       <div>
         <h2 class="text-[20px] font-extrabold">Belum ada kelas terdaftar di semester aktif</h2>
-        <p class="text-[13px] text-white/85">Admin dapat menambahkan mata kuliah &amp; enrollment melalui Panel Admin / Django Admin.</p>
+        <p class="text-[13px] text-white/85">Admin bisa menambahkan mata kuliah dan peserta kelas lewat Panel Admin.</p>
       </div>
     {% endif %}
   </section>
 
   <!-- 4 KPI Strip -->
   <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-    <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Rata-rata Kehadiran</p><p class="text-[26px] font-extrabold text-[#7523C0]">{{ kpi.avg_attendance }}%</p><p class="text-[11px] font-medium text-[#7523C0]">Batas Aman 75% Aktif</p></div>
+    <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Rata-rata Kehadiran</p><p class="text-[26px] font-extrabold text-[#7523C0]">{{ kpi.avg_attendance }}%</p><p class="text-[11px] font-medium text-[#7523C0]">Batas hadir 75%</p></div>
     <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Belum Dikumpulkan</p><p class="text-[26px] font-extrabold text-black">{{ kpi.pending_tasks }} Tugas</p><p class="text-[11px] font-medium text-[#7523C0]">{{ kpi.urgent_tasks }} Mendesak</p></div>
     <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Folder Materi</p><p class="text-[26px] font-extrabold text-black">{{ kpi.total_materials }} File</p><p class="text-[11px] font-medium text-[#7523C0]">Mudah Dicari</p></div>
     <div class="rounded-[18px] border border-black/[0.09] bg-white p-4"><p class="text-[12px] font-semibold text-black/60">Progres Kelompok</p><p class="text-[26px] font-extrabold text-black">{{ kpi.team_progress }}%</p><p class="text-[11px] font-medium text-[#7523C0]">{{ kpi.team_done }}/{{ kpi.team_total }} Bagian Selesai</p></div>
@@ -59,7 +59,7 @@
     <div class="space-y-4 lg:col-span-8">
       <div class="rounded-[20px] border border-black/[0.09] bg-white p-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-[15px] font-bold text-black">Kepadatan Tugas 7 Hari ke Depan</h3>
+          <h3 class="text-[15px] font-bold text-black">Tugas 7 Hari ke Depan</h3>
           <span class="rounded-full bg-black px-3 py-1 text-[11px] font-semibold text-white">Hari Terpadat: {{ busiest_day }}</span>
         </div>
         <div class="mt-4 grid h-[150px] grid-cols-7 items-end gap-3 px-2">
